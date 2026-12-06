@@ -396,7 +396,7 @@ function newsList(){
   const lists = NEWS.map(n => n.items.slice()), out = [];
   while (lists.some(l => l.length)) for (const l of lists) if (l.length) out.push(l.shift());
   // d'abord les sujets « à chaud » (repris par plusieurs médias), puis les articles avec photo
-  const h = out.filter(hot).sort((a, b) => b.buzz - a.buzz || (b.t || 0) - (a.t || 0)), rest = out.filter(i => !hot(i));
+  const h = out.filter(hot).sort((a, b) => okImg(b.img) - okImg(a.img) || b.buzz - a.buzz || (b.t || 0) - (a.t || 0)), rest = out.filter(i => !hot(i));
   return h.concat(rest.filter(i => okImg(i.img)), rest.filter(i => !okImg(i.img)));
 }
 function news(){
