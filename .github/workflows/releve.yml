@@ -1,38 +1,48 @@
-# Relevé des marchés toutes les 5 minutes, publié sur GitHub Pages.
-# (GitHub peut décaler les tâches programmées de quelques minutes quand ses serveurs sont chargés.)
+# Relevé des marchés toutes les 5 minutes.
+# Les tâches programmées de GitHub partent souvent avec beaucoup de retard : chaque passage
+# reste donc actif environ 55 min et refait le relevé toutes les 5 min lui-même. Le résultat
+# (data.json seul) est poussé dans la branche « data », que la page relit toutes les 2 min.
 name: Relevé des marchés
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '3,33 * * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 concurrency:
   group: releve
   cancel-in-progress: false
 jobs:
   releve:
     runs-on: windows-latest   # le script des vignettes utilise le décodeur d'images de Windows
-    timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Relevé (prix, actualités, vignettes)
-        run: node build.mjs
+      - name: Relevés toutes les 5 min pendant 55 min
+        shell: bash
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OUT_DIR: site
-          PREV_URL: https://mohkhedim69-prog.github.io/tableau-marches/data.json
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-      - id: deploy
-        uses: actions/deploy-pages@v4
+          NEWS_MIN: 10
+        run: |
+          curl -sfL -o prev.json "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/data/data.json?t=$(date +%s)" || rm -f prev.json
+          fin=$((SECONDS + 3300))
+          while [ $SECONDS -lt $fin ]; do
+            debut=$SECONDS
+            if [ -s prev.json ]; then export PREV_FILE=prev.json; fi
+            if node build.mjs && node -e 'const d=require("./site/data.json"); const c=d.assets.filter(a=>a.cat==="crypto").length; if (d.assets.length < 50 || c < 15) process.exit(1)'; then
+              cp site/data.json prev.json
+              rm -rf pub && mkdir pub && cp site/data.json pub/
+              ( cd pub && git init -q -b data && git add data.json \
+                && git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Relevé $(date -u +%H:%M) UTC" \
+                && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data ) \
+                && echo "Publié à $(date -u +%H:%M:%S)" || echo "Envoi raté"
+            else
+              echo "Relevé incomplet, pas publié"
+            fi
+            attente=$((300 - (SECONDS - debut)))
+            if [ $attente -gt 0 ] && [ $((SECONDS + attente)) -lt $fin ]; then sleep $attente; else break; fi
+          done

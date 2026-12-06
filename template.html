@@ -105,6 +105,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .art .im[data-c=skins]{background:linear-gradient(135deg,#6b5bd6,#3b2f8f)}
 .art .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .num{position:absolute;left:10px;top:10px;z-index:1;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:2px 10px;font:700 13px "Space Grotesk",sans-serif;color:var(--ink);box-shadow:0 4px 10px -4px rgba(0,0,0,.25)}
+.hot{position:absolute;right:10px;top:10px;z-index:1;background:linear-gradient(135deg,#ff6a3d,#e0245e);color:#fff;border-radius:999px;padding:3px 10px;font:700 12px "Space Grotesk",sans-serif;box-shadow:0 6px 14px -6px rgba(224,36,94,.7);letter-spacing:.01em}
 .art .tx{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
 .art h3{margin:0;font-size:17px;line-height:1.3;font-weight:700;text-wrap:pretty}
 .art p{margin:0;font-size:14px;color:var(--mute);line-height:1.45}
@@ -211,7 +212,7 @@ footer{padding:10px 0 40px;text-align:center;font-size:14px;color:var(--mute)}
     <li><b>Actions, indices, matières premières, taux, devises</b> : Yahoo Finance (gratuit, non officiel). Cours souvent <b>différés de 15 à 20 minutes</b> ; hors séance, c'est la dernière clôture. Volume des actions = titres échangés à la dernière séance × prix. Or, pétrole et autres matières : contrats à terme les plus proches.</li>
     <li><b>Skins CS2</b> : ventes réalisées sur Skinport (un site d'échange de skins ; le marché Steam ne donne pas d'historique sans compte). Le prix est la médiane des ventes des dernières 24 h. Les variations comparent des médianes : 24 h contre 7 j, 7 j contre 30 j, 30 j contre 90 j. C'est une tendance, pas un cours exact. L'indice CS2 additionne les 100 objets les plus échangés en valeur (base 100 il y a 90 jours).</li>
     <li><b>Dinar algérien</b> : <b>taux officiel</b> (interbancaire). Le taux du marché parallèle (« square ») est très différent et n'est pas affiché.</li>
-    <li><b>Gros titres</b> : flux publics du Figaro Bourse, de La Tribune, d'Investing.com, du Monde, de RFI, de France 24, de BFM Crypto, du Journal du Coin, de Cryptoast, de Coin Academy et de Cryptonaute (plus au plus deux titres de TSA Algérie sur l'énergie et la macro). Seuls les titres qui parlent de marchés, d'argent ou d'entreprises sont gardés ; la politique est écartée. Cliquer ouvre l'article sur le site du média.</li>
+    <li><b>Gros titres</b> : flux publics du Figaro Bourse, de La Tribune, d'Investing.com, du Monde, de RFI, de France 24, de BFM Crypto, du Journal du Coin, de Cryptoast, de Coin Academy, de Cryptonaute, de Cointribune et de BFM Éco (plus au plus deux titres de TSA Algérie sur l'énergie et la macro). Seuls les titres qui parlent de marchés, d'argent ou d'entreprises sont gardés ; la politique est écartée. Le badge « À chaud » signale un sujet repris par au moins deux médias différents dans les dernières 24 h. Les titres sont relus toutes les 10 min environ. Cliquer ouvre l'article sur le site du média.</li>
     <li><b>Grands mouvements</b> : la variation sur 24 h ou 7 jours est comparée à la variation habituelle de l'actif (écart type de ses variations quotidiennes sur environ 3 mois). « 3× l'habitude » veut dire un mouvement trois fois plus fort que d'ordinaire. Les skins CS2 n'y figurent pas (pas d'historique quotidien). L'article affiché est le titre du jour qui cite l'actif, s'il y en a un : ce n'est pas forcément la cause.</li>
     <li><b>Mise à jour</b> : <span id="maj-note">voir l'état en haut de page.</span></li>
     <li>Une liste choisie à l'avance n'est pas tout le marché : les classements ne portent que sur les actifs de cette page.</li>
@@ -312,7 +313,7 @@ function status(){
     ? `<span><span class="dot"></span>Cryptos en direct (${esc(when(lastLive))}, votre heure)</span><span>Autres marchés et articles : relevé du ${esc(gen)}</span>`
     : `<span><span class="dot"></span>Relevé du ${esc(gen)} (votre heure)</span><span>${esc(A.length)} actifs suivis</span>`;
   $('#maj-note').textContent = live
-    ? "les cryptos se mettent à jour seules toutes les 2 minutes ; le reste vient du dernier relevé, que la page relit toute seule toutes les 5 minutes sur la version GitHub."
+    ? "les cryptos se mettent à jour seules toutes les 2 minutes ; le reste vient du relevé refait toutes les 5 minutes environ (les cours des Bourses ont eux-mêmes 15 à 20 min de décalage chez Yahoo), que la page relit seule toutes les 2 minutes."
     : "la page affiche le dernier relevé (refait toutes les 5 minutes sur la version GitHub, toutes les 4 heures sur claude.ai). « Actualiser » tente de recharger les cryptos en direct ; si le navigateur le bloque, les chiffres restent ceux du relevé.";
 }
 
@@ -387,20 +388,23 @@ function chart(){
 // Gros titres
 let NEWS = (DATA && DATA.news) || [];
 let theme = '', shown = 13;
+// « À chaud » : même sujet repris par au moins 2 médias différents dans les dernières 24 h
+const hot = i => i.buzz >= 2 && (!i.t || Date.now() / 1000 - i.t < 86400);
 function newsList(){
   if (theme) return (NEWS.find(n => n.id === theme) || {items:[]}).items;
   // mélange équilibré : chaque thème tour à tour, du plus récent au plus ancien
   const lists = NEWS.map(n => n.items.slice()), out = [];
   while (lists.some(l => l.length)) for (const l of lists) if (l.length) out.push(l.shift());
-  // les articles avec photo d'abord (l'ordre par thème est gardé dans chaque groupe)
-  return out.filter(i => okImg(i.img)).concat(out.filter(i => !okImg(i.img)));
+  // d'abord les sujets « à chaud » (repris par plusieurs médias), puis les articles avec photo
+  const h = out.filter(hot).sort((a, b) => b.buzz - a.buzz || (b.t || 0) - (a.t || 0)), rest = out.filter(i => !hot(i));
+  return h.concat(rest.filter(i => okImg(i.img)), rest.filter(i => !okImg(i.img)));
 }
 function news(){
   if (!NEWS.length) { $('#titres').hidden = true; return; }
   $('#a-filtres').innerHTML = [['', 'Tout']].concat(NEWS.map(n => [n.id, n.label])).map(([id, l]) => `<button type="button" data-n="${esc(id)}" aria-pressed="${id === theme}">${esc(l)}</button>`).join('');
   const all = newsList(), list = all.slice(0, shown);
   $('#a-liste').innerHTML = list.map((i, k) => `<li><a class="art glass" href="${okUrl(i.link) ? esc(i.link) : '#'}" target="_blank" rel="noopener noreferrer">
-      <div class="im" data-c="${esc(i.cat)}"><span class="num">N° ${k+1}</span>${okImg(i.img) ? `<img src="${i.img}" alt="" loading="lazy">` : `<span class="ph"><svg viewBox="0 0 120 40" aria-hidden="true"><polyline points="0,32 18,26 34,30 52,16 70,20 88,8 104,14 120,4" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><b>${esc(i.src)}</b><small>${esc(i.label)}</small></span>`}</div>
+      <div class="im" data-c="${esc(i.cat)}"><span class="num">N° ${k+1}</span>${hot(i) ? `<span class="hot">À chaud · ${i.buzz} médias</span>` : ''}${okImg(i.img) ? `<img src="${i.img}" alt="" loading="lazy">` : `<span class="ph"><svg viewBox="0 0 120 40" aria-hidden="true"><polyline points="0,32 18,26 34,30 52,16 70,20 88,8 104,14 120,4" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><b>${esc(i.src)}</b><small>${esc(i.label)}</small></span>`}</div>
       <div class="tx"><h3>${esc(i.title)}</h3>${i.desc && k < 1 ? `<p>${esc(i.desc)}</p>` : ''}
       <div class="mt"><span><b>${esc(i.src)}</b></span>${i.t ? `<span>${esc(ago(i.t))}</span>` : ''}<span>${esc(i.label)}</span><span class="go">Lire l'article →</span></div></div></a></li>`).join('');
   $('#a-plus').parentNode.hidden = all.length <= shown;
@@ -427,7 +431,10 @@ if (!still) {
 // (Sur claude.ai ce fichier n'existe pas : l'appel échoue sans rien changer.)
 async function reloadData(){
   try {
-    const r = await fetch('data.json?t=' + Date.now(), {cache: 'no-store'});
+    // sur github.io : copie brute du dépôt (branche data, refaite toutes les 5 min, sans attendre Pages)
+    const src = /.github.io$/.test(location.hostname) ? 'https://raw.githubusercontent.com/mohkhedim69-prog/tableau-marches/data/data.json' : 'data.json';
+    let r = await fetch(src + '?t=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok && src !== 'data.json') r = await fetch('data.json?t=' + Date.now(), {cache: 'no-store'});
     if (!r.ok) return false;
     const d = await r.json();
     if (!d || !Array.isArray(d.assets) || !(d.generated > DATA.generated)) return false;
@@ -475,9 +482,9 @@ else {
   $('#a-filtres').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { theme = b.dataset.n; shown = 13; news(); } });
   $('#a-plus').addEventListener('click', () => { shown += 12; news(); });
   $('#maj').addEventListener('click', async () => { await reloadData(); refresh(true); });
-  refresh(false);
+  refresh(false); reloadData();
   setInterval(() => { if (live && !document.hidden) refresh(false); }, 120000);
-  setInterval(() => { if (!document.hidden) reloadData().then(ok => { if (ok && live) refresh(false); }); }, 300000);
+  setInterval(() => { if (!document.hidden) reloadData().then(ok => { if (ok && live) refresh(false); }); }, 120000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) reloadData(); });
 }
 }

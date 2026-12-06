@@ -116,11 +116,13 @@ const FEEDS = [
   ['crypto', 'Cryptos', 'https://cryptoast.fr/feed/', 'Cryptoast', '', 6],
   ['crypto', 'Cryptos', 'https://coinacademy.fr/feed/', 'Coin Academy', '', 6],
   ['crypto', 'Cryptos', 'https://cryptonaute.fr/feed/', 'Cryptonaute', '', 5],
+  ['crypto', 'Cryptos', 'https://www.cointribune.com/feed/', 'Cointribune', '', 4],
   ['crypto', 'Cryptos', 'https://fr.investing.com/rss/news_301.rss', 'Investing.com', '', 4],
   ['matieres', 'Pétrole, or, matières', 'https://fr.investing.com/rss/news_11.rss', 'Investing.com', '', 5],
   ['monde', 'Économie mondiale', 'https://fr.investing.com/rss/news_14.rss', 'Investing.com', 'eco', 4],
   ['monde', 'Économie mondiale', 'https://fr.investing.com/rss/news_1.rss', 'Investing.com', 'eco', 3],
   ['monde', 'Économie mondiale', 'https://www.rfi.fr/fr/economie/rss', 'RFI', 'eco', 5],
+  ['monde', 'Économie mondiale', 'https://www.bfmtv.com/rss/economie/', 'BFM Éco', 'eco', 4],
   ['monde', 'Économie mondiale', 'https://www.france24.com/fr/%C3%A9co-tech/rss', 'France 24', 'eco', 4],
   ['monde', 'Économie mondiale', 'https://www.lefigaro.fr/rss/figaro_economie.xml', 'Le Figaro', 'eco', 4],
   ['monde', 'Économie mondiale', 'https://www.lemonde.fr/economie/rss_full.xml', 'Le Monde', 'eco', 4],
@@ -150,8 +152,9 @@ async function fetchTimeout(url, ms, headers = UA) {
   try { return await fetch(url, { headers, signal: c.signal, redirect: 'follow' }); } finally { clearTimeout(id); }
 }
 
-async function news() {
-  const items = [], seen = new Set();
+async function news(prevNews = []) {
+  const items = [], seen = new Set(), pool = [];
+  const known = new Map(prevNews.flatMap(g => g.items || []).map(i => [i.link, i]));
   for (const [cat, label, url, src, filtre, max] of FEEDS) {
     try {
       const xml = await (await fetchTimeout(url, 15000)).text();
@@ -167,8 +170,8 @@ async function news() {
         if (PUB.test(title) || POLITIQUE.test(title) || HORS_SUJET.test(title)) continue;
         if (filtre === 'eco' && !ECO.test(title + ' ' + desc)) continue;
         if (filtre === 'dz' && !DZ.test(title + ' ' + desc)) continue;
-        seen.add(key); items.push({ cat, label, src, title, link, t, desc, imgUrl: imageOf(m[1]) });
-        if (++n >= (max || PER_FEED)) break;
+        seen.add(key); pool.push({ src, title, t });
+        if (n < (max || PER_FEED)) { n++; items.push({ cat, label, src, title, link, t, desc, imgUrl: imageOf(m[1]) }); }
       }
     } catch (e) { console.error('Flux', src, e.message); }
   }
@@ -176,7 +179,9 @@ async function news() {
   // (la page publiée ne peut pas charger d'images d'autres sites).
   const dir = join(here, '.vignettes');
   await rm(dir, { recursive: true, force: true }); await mkdir(dir, { recursive: true });
-  const todo = items;
+  // une image déjà faite (ou déjà cherchée sans succès) n'est pas retéléchargée
+  for (const i of items) { const p = known.get(i.link); if (p && p.imgTried) { i.img = p.img || undefined; i.imgTried = true; i.reuse = true; } }
+  const todo = items.filter(i => !i.reuse);
   let k = 0;
   async function download(url, n) {
     try {
@@ -212,16 +217,35 @@ async function news() {
   try { execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', join(here, 'resize.ps1'), dir], { stdio: 'ignore', timeout: 120000 }); }
   catch (e) { console.error('Vignettes', e.message); }
   const files = new Set(await readdir(dir));
-  for (const i of items) {
+  for (const i of todo) {
+    i.imgTried = true;
     if (i.n != null && files.has(`out_${i.n}.jpg`)) i.img = 'data:image/jpeg;base64,' + (await readFile(join(dir, `out_${i.n}.jpg`))).toString('base64');
     delete i.n; delete i.imgUrl;
   }
+  for (const i of items) delete i.reuse;
   await rm(dir, { recursive: true, force: true });
+  buzz(items, pool);
   // regroupées par thème, dans l'ordre des flux
   const groups = [];
   for (const i of items) { let g = groups.find(x => x.id === i.cat); if (!g) groups.push(g = { id: i.cat, label: i.label, items: [] }); g.items.push(i); }
   for (const g of groups) g.items.sort((a, b) => (b.t || 0) - (a.t || 0));
   return groups;
+}
+
+// « À chaud » : un sujet repris par plusieurs médias différents dans les dernières 24 h.
+// Deux titres parlent du même sujet s'ils partagent au moins deux mots importants.
+const VIDES = new Set('avec dans pour plus moins apres avant depuis entre leur leurs cette selon sous mais comme sont fait faire font tout tous toute toutes encore deja quand alors aussi chez notre votre elle elles nous vous ils dont etre avoir premier premiere nouveau nouvelle nouvelles nouveaux contre pourquoi comment quels quelle quelles jour jours mois annee semaine hausse baisse euros dollars dollar millions milliards fois face vers lors'.split(' '));
+const mots = t => new Set(t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !VIDES.has(w) && !/^d+$/.test(w)));
+function buzz(items, pool = items) {
+  const now = Date.now() / 1000, recent = pool.filter(i => !i.t || now - i.t < 86400);
+  const M = new Map(recent.map(i => [i, mots(i.title)]));
+  for (const i of items) if (!M.has(i) && (!i.t || now - i.t < 86400)) M.set(i, mots(i.title));
+  for (const i of items) {
+    const w = M.get(i); if (!w) { i.buzz = 1; continue; }
+    const src = new Set([i.src.replace(/ (Bourse|Argent|Crypto)$/, '')]);
+    for (const [j, wj] of M) { if (j === i) continue; let c = 0; for (const x of w) if (wj.has(x) && ++c >= 2) break; if (c >= 2) src.add(j.src.replace(/ (Bourse|Argent|Crypto)$/, '')); }
+    i.buzz = src.size;
+  }
 }
 
 // Skins CS2 : statistiques de ventes Skinport (médianes 24 h / 7 j / 30 j / 90 j)
@@ -313,16 +337,17 @@ async function main() {
   let skinsN = 0;
   try { const sk = await skins(); out.push(...sk); skinsN = sk.length; } catch (e) { console.error('Skins CS2', e.message); }
 
-  // Actualités : refaites au plus toutes les 30 min (pour ne pas solliciter les médias à chaque relevé).
-  // PREV_URL = adresse du data.json déjà en ligne (GitHub Pages) ; sans elle, on refait toujours.
+  // Actualités : refaites au plus toutes les NEWS_MIN minutes (10 par défaut) ; les vignettes déjà faites
+  // sont reprises du relevé précédent (PREV_FILE = fichier local, sinon PREV_URL = data.json en ligne).
+  let prev = null;
+  try {
+    if (process.env.PREV_FILE) prev = JSON.parse(await readFile(process.env.PREV_FILE, 'utf8'));
+    else if (process.env.PREV_URL) prev = await (await fetchTimeout(process.env.PREV_URL + '?t=' + Date.now(), 20000)).json();
+  } catch { prev = null; /* premier relevé */ }
+  const NEWS_MIN = +(process.env.NEWS_MIN || 10);
   let actus = null, newsAt = Math.floor(Date.now() / 1000);
-  if (process.env.PREV_URL) {
-    try {
-      const prev = await (await fetchTimeout(process.env.PREV_URL + '?t=' + Date.now(), 15000)).json();
-      if (prev.news && prev.newsAt && Date.now() / 1000 - prev.newsAt < 30 * 60) { actus = prev.news; newsAt = prev.newsAt; console.log('Actualités reprises du relevé précédent.'); }
-    } catch { /* premier relevé ou site absent */ }
-  }
-  if (!actus) actus = await news();
+  if (prev && prev.news && prev.newsAt && Date.now() / 1000 - prev.newsAt < NEWS_MIN * 60) { actus = prev.news; newsAt = prev.newsAt; console.log('Actualités reprises du relevé précédent.'); }
+  if (!actus) actus = await news(prev && prev.news || []);
   const data = { generated: Math.floor(Date.now() / 1000), newsAt, eurusd, assets: out, news: actus };
   const tpl = await readFile(join(here, 'template.html'), 'utf8');
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
