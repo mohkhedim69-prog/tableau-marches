@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau des marchés</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un desk financier clair et net, chiffré, sans promesse ni conseil.
+   IDEA: une vitrine de glace : chaque marché est une plaque givrée posée sur un fond de banquise.
+   PICTURE: cubes de glace en 3D qui flottent derrière l'accueil, tuiles qui s'inclinent, grand graphique sur verre dépoli.
+   COLOUR and TYPE: ciel glacé #eaf7fd, encre #0b2a3c, bleu glacier #1f8fd6 ; hausses vert d'eau, baisses framboise ; Space Grotesk + Inter.
+   LAYOUT: barre de navigation givrée, accueil (constat + tuiles + graphique), gros titres illustrés, classements, tous les marchés, sources. */
+:root{color-scheme:light;--ink:#0b2a3c;--mute:#55707f;--blue:#1f8fd6;--up:#06835c;--down:#d4145a;--line:rgba(11,42,60,.1);
+ --glass:linear-gradient(140deg,rgba(255,255,255,.82),rgba(255,255,255,.5));
+ --shadow:0 1px 0 rgba(255,255,255,.95) inset,0 -1px 0 rgba(140,190,215,.25) inset,0 26px 50px -28px rgba(10,60,95,.45),0 6px 14px -6px rgba(10,60,95,.14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+ background:radial-gradient(1200px 700px at 8% -10%,#c3e9fa 0,transparent 60%),radial-gradient(900px 600px at 100% 10%,#d7e9ff 0,transparent 55%),radial-gradient(900px 700px at 50% 110%,#d2f3ef 0,transparent 60%),#eef8fc}
+h1,h2,h3,.big{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.015em}
+h1{font-size:clamp(30px,4.6vw,52px);line-height:1.05;margin:0 0 12px;text-wrap:balance;max-width:22ch;font-weight:700}
+h2{font-size:clamp(22px,2.6vw,30px);margin:0;font-weight:700}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+.band{padding:clamp(22px,3vw,40px) 0}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.9);border-radius:18px;box-shadow:var(--shadow)}
+.up{color:var(--up)}.down{color:var(--down)}
+.mute{color:var(--mute)}
+.sm{font-size:13px}
+/* navigation */
+.nav{position:sticky;top:0;z-index:20;padding:10px 0}
+.nav .glass{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:8px 10px 8px 14px;border-radius:16px}
+.brand{display:flex;align-items:center;gap:8px;font:700 19px "Space Grotesk",sans-serif;text-decoration:none;margin-right:auto}
+.links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.links a{flex:none;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:600;font-size:15px;color:var(--mute)}
+.links a:hover{background:rgba(31,143,214,.1);color:var(--ink)}
+.btn{min-height:44px;padding:0 18px;border:0;border-radius:12px;font-weight:700;color:#fff;background:linear-gradient(180deg,#3aa6ea,#1679c0);box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 10px 20px -10px rgba(22,121,192,.8)}
+.btn:disabled{opacity:.6}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+/* accueil */
+.hero{position:relative;padding-top:clamp(18px,3vw,40px)}
+.warn{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:14px;margin-bottom:22px;font-size:15px}
+.warn b{color:var(--down)}
+.status{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;color:var(--mute);font-size:14px;margin-bottom:6px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9fb6c2;margin-right:6px;vertical-align:0}
+.live .dot{background:var(--up);box-shadow:0 0 0 4px rgba(6,131,92,.15);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(6,131,92,0)}}
+.ice{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1;perspective:900px}
+.cube{position:absolute;width:var(--s);height:var(--s);transform-style:preserve-3d;animation:float 18s ease-in-out infinite;animation-delay:var(--d)}
+.cube i{position:absolute;inset:0;border-radius:14%;background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(170,220,245,.35));border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 0 18px rgba(120,190,230,.35)}
+.cube i:nth-child(1){transform:translateZ(calc(var(--s)/2))}.cube i:nth-child(2){transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.cube i:nth-child(3){transform:rotateY(90deg) translateZ(calc(var(--s)/2))}.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+.cube i:nth-child(5){transform:rotateX(90deg) translateZ(calc(var(--s)/2))}.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+@keyframes float{0%,100%{transform:translateY(0) rotateX(-22deg) rotateY(32deg)}50%{transform:translateY(-22px) rotateX(-12deg) rotateY(212deg)}}
+@media(prefers-reduced-motion:reduce){.cube{animation:none;transform:rotateX(-22deg) rotateY(32deg)}.live .dot{animation:none}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;margin:24px 0;perspective:1000px}
+.tile{text-align:left;padding:12px 14px 10px;min-height:44px;border-radius:16px;transition:transform .25s,box-shadow .25s;transform-style:preserve-3d}
+.mv[aria-pressed=true],.tile[aria-pressed=true]{outline:2px solid var(--blue);outline-offset:-2px}
+.tile .n{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .p{font:700 20px "Space Grotesk",sans-serif;white-space:nowrap;transform:translateZ(18px)}
+.tile .c{font-size:14px;font-weight:700}
+.tile svg{display:block;width:100%;height:28px;margin-top:4px}
+.panel{padding:18px clamp(14px,2vw,26px) 10px}
+.ph{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+.ph .big{font-size:clamp(28px,4vw,42px);font-weight:700}
+.chg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:15px;font-weight:700;margin-top:2px}
+.chg span{white-space:nowrap}
+.fig{position:relative;min-height:300px;margin-top:8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-125%);display:none;box-shadow:0 8px 20px -8px rgba(0,0,0,.4)}
+.axis{fill:var(--mute);font-size:12px}
+/* puces de filtre */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.55);font-weight:600;font-size:14px;box-shadow:0 4px 10px -6px rgba(10,60,95,.3)}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+/* grands mouvements */
+.movers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;margin:18px 0 8px;perspective:1000px}
+.mv{text-align:left;padding:14px 16px;border-radius:18px;display:flex;flex-direction:column;gap:6px;transition:transform .25s}
+.mv .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.mv .nm{font-size:16px}
+.mv .big{font-size:26px;font-weight:700;white-space:nowrap}
+.mv .x{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(31,143,214,.12);color:#11689f;white-space:nowrap}
+.mv svg{display:block;width:100%;height:40px}
+.mv .why{font-size:13px;line-height:1.35;color:var(--mute);border-top:1px solid var(--line);padding-top:6px}
+.mv .why a{color:var(--ink);font-weight:600;text-decoration:none}.mv .why a:hover{text-decoration:underline}
+.caution{font-size:14px;color:var(--mute);margin:0}
+/* gros titres */
+.news{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;list-style:none;margin:0;padding:0}
+.art{display:flex;flex-direction:column;overflow:hidden;text-decoration:none;transition:transform .25s,box-shadow .25s}
+.art:hover{transform:translateY(-4px)}
+.art .im{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#cfeefe,#e8f0ff);display:grid;place-items:center;font:700 34px "Space Grotesk",sans-serif;color:rgba(11,42,60,.25)}
+.art .im .ph{display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;text-align:center;padding:12px}
+.art .im .ph svg{width:46%;max-width:150px;opacity:.85}
+.art .im .ph b{font:700 20px "Space Grotesk",sans-serif;letter-spacing:-.01em}
+.art .im .ph small{font:600 12px Inter,sans-serif;opacity:.85}
+.art .im[data-c=marches]{background:linear-gradient(135deg,#1f8fd6,#0b4f86)}
+.art .im[data-c=crypto]{background:linear-gradient(135deg,#f0a43a,#c2410c)}
+.art .im[data-c=monde],.art .im[data-c=eco]{background:linear-gradient(135deg,#14a38b,#0b5f63)}
+.art .im[data-c=algerie]{background:linear-gradient(135deg,#1f9d55,#11603a)}
+.art .im[data-c=matieres]{background:linear-gradient(135deg,#c9a227,#7a5a10)}
+.art .im[data-c=skins]{background:linear-gradient(135deg,#6b5bd6,#3b2f8f)}
+.art .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.num{position:absolute;left:10px;top:10px;z-index:1;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:2px 10px;font:700 13px "Space Grotesk",sans-serif;color:var(--ink);box-shadow:0 4px 10px -4px rgba(0,0,0,.25)}
+.art .tx{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.art h3{margin:0;font-size:17px;line-height:1.3;font-weight:700;text-wrap:pretty}
+.art p{margin:0;font-size:14px;color:var(--mute);line-height:1.45}
+.art .mt{margin-top:auto;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 10px}
+.art .go{color:var(--blue);font-weight:700;white-space:nowrap}
+.news li:first-child{grid-column:1/-1}
+@media(min-width:760px){.news li:first-child .art{flex-direction:row}.news li:first-child .im{flex:0 0 55%;aspect-ratio:auto;min-height:300px}.news li:first-child h3{font-size:clamp(22px,2.4vw,30px)}.news li:first-child .tx{padding:22px 24px}}
+.more{margin-top:14px;text-align:center}
+.more button{min-height:44px;padding:0 20px;border-radius:12px;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.6);font-weight:700;box-shadow:var(--shadow)}
+/* classements */
+.ranks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.rank{padding:16px 18px}
+.rank h3{margin:0 0 8px;font-size:17px}
+.rank ol{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.rank li:first-child{border-top:0}
+.rank .bar{grid-column:1/-1;height:5px;border-radius:3px;background:currentColor;opacity:.7}
+.rank .v{font-weight:700;white-space:nowrap;text-align:right}
+.nm{font-weight:600;color:var(--ink)}.cd{font-size:12px;color:var(--mute)}
+/* table */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.95);border-radius:12px;background:rgba(255,255,255,.7);color:var(--ink);flex:1 1 220px;box-shadow:inset 0 2px 6px rgba(10,60,95,.08)}
+.tbl{overflow:hidden;padding:0}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;font-weight:600;color:var(--mute);text-align:right;padding:12px 10px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}
+th:first-child{text-align:left;padding-left:16px}
+th[aria-sort=ascending]::after{content:" ▲"}th[aria-sort=descending]::after{content:" ▼"}
+td{padding:10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td:first-child{text-align:left;white-space:normal;padding-left:16px}
+tbody tr{cursor:pointer}tbody tr:hover{background:rgba(31,143,214,.07)}
+td.sp svg{width:110px;height:30px;display:block;margin-left:auto}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+.notes{font-size:15px;color:var(--mute);padding:22px 26px}
+.notes li{margin:6px 0}.notes b{color:var(--ink)}
+footer{padding:10px 0 40px;text-align:center;font-size:14px;color:var(--mute)}
+@media(max-width:700px){
+ .links{order:3;width:100%}
+ table,thead,tbody{display:block}thead{display:none}
+ tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+ td{border:0;padding:0}td:first-child{padding-left:0}
+ td.c24::before{content:"24 h ";color:var(--mute);font-weight:400}td.c7::before{content:"7 j ";color:var(--mute);font-weight:400}td.c30::before{content:"30 j ";color:var(--mute);font-weight:400}
+ .cells{display:flex;gap:12px;grid-column:1/-1;font-size:14px}
+ td.sp{grid-column:1/-1}td.sp svg{width:100%;margin:2px 0 0}
+ td.vol{display:none}
+ .fig{min-height:240px}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap"><div class="glass">
+  <a class="brand" href="#accueil"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd3f7"/><stop offset="1" stop-color="#1f8fd6"/></linearGradient></defs><path d="M13 2 23 7.5v11L13 24 3 18.5v-11z" fill="url(#lg)"/><path d="M13 2v22M3 7.5l10 5.5 10-5.5" stroke="#fff" stroke-opacity=".7" fill="none"/></svg>Marchés</a>
+  <div class="links"><a href="#accueil">Grands mouvements</a><a href="#titres">Gros titres</a><a href="#classements">Classements</a><a href="#tous">Tous les marchés</a><a href="#sources">Sources</a></div>
+  <button class="btn" id="maj" type="button">Actualiser</button>
+</div></div></nav>
+
+<header class="hero" id="accueil"><div class="ice" aria-hidden="true" id="ice"></div><div class="wrap">
+  <div class="warn glass"><span><b>Ceci n'est pas un conseil en investissement.</b> Données à titre d'information : les prix peuvent baisser autant que monter, et une tendance passée ne dit rien de la suite.</span></div>
+  <div class="status" id="statut"><span class="dot"></span>Chargement…</div>
+  <h1 id="titre">Où les marchés bougent le plus</h1>
+  <p class="caution">Les actifs ci-dessous bougent bien plus que d'habitude. Un grand mouvement veut dire un grand risque, dans les deux sens : ce n'est ni un signal d'achat ni un signal de vente.</p>
+  <div class="movers" id="mouvements"></div>
+  <h2 style="margin-top:26px">Les repères</h2>
+  <div class="tiles" id="tuiles"></div>
+  <section class="panel glass" id="graphique">
+    <div class="ph"><h2 id="g-nom">—</h2><span class="big" id="g-prix">—</span></div>
+    <div class="chg" id="g-chg"></div>
+    <div class="fig" id="g-fig"><svg id="g-svg" aria-label="Graphique de l'actif choisi"></svg><div class="tip" id="g-tip"></div></div>
+  </section>
+</div></header>
+
+<section class="band" id="titres"><div class="wrap">
+  <div class="head"><h2>Les gros titres</h2><div class="chips" id="a-filtres" role="group" aria-label="Thème"></div></div>
+  <ol class="news" id="a-liste"></ol>
+  <div class="more"><button type="button" id="a-plus">Voir plus d'articles</button></div>
+  <p class="sm mute" style="margin-top:14px">Articles des médias cités, avec leur lien direct. Ce sont les avis de ces médias, pas des recommandations de cette page.</p>
+</div></section>
+
+<section class="band" id="classements"><div class="wrap">
+  <div class="head"><h2>Classements</h2>
+    <div class="chips" id="periode" role="group" aria-label="Période"><button type="button" data-p="c24" aria-pressed="false">24 h</button><button type="button" data-p="c7" aria-pressed="true">7 jours</button><button type="button" data-p="c30" aria-pressed="false">30 jours</button></div></div>
+  <div class="ranks">
+    <div class="rank glass" id="hausses"><h3>Plus fortes hausses</h3><ol></ol></div>
+    <div class="rank glass" id="baisses"><h3>Plus fortes baisses</h3><ol></ol></div>
+    <div class="rank glass" id="volumes"><h3>Plus gros volumes échangés ($)</h3><ol></ol></div>
+  </div>
+</div></section>
+
+<section class="band" id="tous"><div class="wrap">
+  <div class="head"><h2>Tous les marchés</h2></div>
+  <div class="tools">
+    <div class="chips" id="filtres" role="group" aria-label="Catégorie"></div>
+    <input type="search" id="cherche" placeholder="Chercher (ex. Bitcoin, CAC, couteau, or)" aria-label="Chercher un actif">
+  </div>
+  <div class="glass tbl"><table id="table"><thead><tr>
+    <th data-k="name">Actif</th><th data-k="price">Prix</th><th data-k="c24">24 h</th><th data-k="c7" aria-sort="descending">7 j</th><th data-k="c30">30 j</th><th data-k="sp">Tendance</th><th data-k="vol">Volume ($)</th>
+  </tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="sources"><div class="wrap"><div class="glass notes">
+  <h2 style="color:var(--ink);margin-bottom:8px">Sources et limites</h2>
+  <ul>
+    <li><b>Cryptos</b> : CoinGecko (gratuit, sans clé), les 30 premières par capitalisation hors stablecoins et jetons « enveloppés ». Variations sur 24 h glissantes. Volume = échanges des dernières 24 h en dollars.</li>
+    <li><b>Actions, indices, matières premières, taux, devises</b> : Yahoo Finance (gratuit, non officiel). Cours souvent <b>différés de 15 à 20 minutes</b> ; hors séance, c'est la dernière clôture. Volume des actions = titres échangés à la dernière séance × prix. Or, pétrole et autres matières : contrats à terme les plus proches.</li>
+    <li><b>Skins CS2</b> : ventes réalisées sur Skinport (un site d'échange de skins ; le marché Steam ne donne pas d'historique sans compte). Le prix est la médiane des ventes des dernières 24 h. Les variations comparent des médianes : 24 h contre 7 j, 7 j contre 30 j, 30 j contre 90 j. C'est une tendance, pas un cours exact. L'indice CS2 additionne les 100 objets les plus échangés en valeur (base 100 il y a 90 jours).</li>
+    <li><b>Dinar algérien</b> : <b>taux officiel</b> (interbancaire). Le taux du marché parallèle (« square ») est très différent et n'est pas affiché.</li>
+    <li><b>Gros titres</b> : flux publics du Figaro Bourse, de La Tribune, d'Investing.com, du Monde, de RFI, de France 24, de BFM Crypto, du Journal du Coin, de Cryptoast, de Coin Academy et de Cryptonaute (plus au plus deux titres de TSA Algérie sur l'énergie et la macro). Seuls les titres qui parlent de marchés, d'argent ou d'entreprises sont gardés ; la politique est écartée. Cliquer ouvre l'article sur le site du média.</li>
+    <li><b>Grands mouvements</b> : la variation sur 24 h ou 7 jours est comparée à la variation habituelle de l'actif (écart type de ses variations quotidiennes sur environ 3 mois). « 3× l'habitude » veut dire un mouvement trois fois plus fort que d'ordinaire. Les skins CS2 n'y figurent pas (pas d'historique quotidien). L'article affiché est le titre du jour qui cite l'actif, s'il y en a un : ce n'est pas forcément la cause.</li>
+    <li><b>Mise à jour</b> : <span id="maj-note">voir l'état en haut de page.</span></li>
+    <li>Une liste choisie à l'avance n'est pas tout le marché : les classements ne portent que sur les actifs de cette page.</li>
+  </ul>
+  <p><b>Ceci n'est pas un conseil en investissement.</b> Cette page ne recommande aucun achat ni aucune vente et ne promet aucun gain. Renseignez-vous sur les risques et sur la loi de votre pays avant toute opération.</p>
+</div></div></section>
+<footer>Données publiques gratuites · aucune connexion à un compte · aucun ordre passé depuis cette page</footer>
+
+<script>
+{
+const DATA = /*__DATA__*/null;
+const CAT = {indice:'Indice',action:'Action',crypto:'Crypto',matiere:'Matière première',taux:'Taux',devise:'Devise',skin:'Skin CS2'};
+const CATS = [['','Tout'],['indice','Indices'],['action','Actions'],['crypto','Cryptos'],['matiere','Matières premières'],['skin','Skins CS2'],['taux','Taux'],['devise','Devises']];
+const SYM = {USD:'$',EUR:'€',GBP:'£',JPY:'¥',USX:'¢'};
+const TZ = undefined; // heure locale de la personne qui regarde
+const KEYS = ['^GSPC','^FCHI','^IXIC','bitcoin','ethereum','GC=F','BZ=F','EURUSD=X','^TNX','^VIX'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl = u => typeof u === 'string' && /^https:\/\//.test(u);
+const okImg = u => typeof u === 'string' && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u);
+let A = DATA ? DATA.assets : [];
+let per = 'c7', cat = '', q = '', sortK = 'c7', sortD = -1, sel = 'bitcoin', live = false, lastLive = null;
+
+const nf = (v, d) => v.toLocaleString('fr-FR', {minimumFractionDigits:d, maximumFractionDigits:d});
+function fmtP(a, v = a.price){
+  if (v == null) return '—';
+  if (a.cat === 'taux') return nf(v, 2) + ' %';
+  const d = v >= 1000 ? (a.cat === 'devise' ? 2 : 0) : v >= 10 ? 2 : v >= 1 ? (a.cat === 'devise' ? 4 : 3) : v >= 0.01 ? 4 : 6;
+  const n = nf(v, d);
+  if (a.cat === 'indice' || a.cat === 'devise' || !a.cur) return n;
+  const s = SYM[a.cur]; return s ? n + ' ' + s : n + ' ' + a.cur;
+}
+const fmtC = v => v == null || isNaN(v) ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v), Math.abs(v) < 10 ? 2 : 1) + ' %';
+const cls = v => v > 0 ? 'up' : v < 0 ? 'down' : '';
+function fmtV(v){ if (!v) return '—'; for (const [k,s] of [[1e12,' T'],[1e9,' Md'],[1e6,' M'],[1e3,' k']]) if (v >= k) return nf(v/k, v/k < 10 ? 1 : 0) + s + ' $'; return nf(v,0) + ' $'; }
+const when = t => new Date(t*1000).toLocaleString('fr-FR', {timeZone:TZ, day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+function ago(t){ const m = Math.round((Date.now()/1000 - t)/60); if (!(m >= 0)) return ''; if (m < 60) return 'il y a ' + m + ' min'; const h = Math.round(m/60); return h < 48 ? 'il y a ' + h + ' h' : 'il y a ' + Math.round(h/24) + ' j'; }
+
+function last30(a){ if (!a.hist || !a.hist.length) return []; if (a.cat === 'skin') return a.hist; const end = a.hist[a.hist.length-1][0]; return a.hist.filter(p => p[0] >= end - 30*86400); }
+function spark(a){
+  const p = last30(a); if (p.length < 2) return '<svg></svg>';
+  const ys = p.map(x => x[1]), lo = Math.min(...ys), hi = Math.max(...ys), r = hi - lo || 1;
+  const pts = p.map((x,i) => (i/(p.length-1)*100).toFixed(1) + ',' + (28 - (x[1]-lo)/r*26).toFixed(1)).join(' ');
+  const c = ys[ys.length-1] >= ys[0] ? 'var(--up)' : 'var(--down)';
+  return `<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+}
+const byId = id => A.find(a => a.id === id);
+
+// Grands mouvements : variation comparée à l'agitation habituelle de chaque actif
+// (écart type des variations quotidiennes sur ~3 mois). Rien d'autre qu'un calcul sur les prix.
+function usualMove(a){
+  if (!a.hist || a.hist.length < 25 || a.cat === 'skin') return null;
+  const r = []; for (let i = 1; i < a.hist.length; i++) { const p = a.hist[i-1][1], c = a.hist[i][1]; if (p > 0 && c > 0 && a.hist[i][0] - a.hist[i-1][0] > 3600*12) r.push(Math.log(c/p)); }
+  if (r.length < 20) return null;
+  const m = r.reduce((s,x) => s+x, 0)/r.length; return Math.sqrt(r.reduce((s,x) => s+(x-m)**2, 0)/(r.length-1)) * 100;
+}
+const ALIAS = {'GC=F':['l’or',"l'or",'once d'],'SI=F':['argent métal',"l'argent"],'BZ=F':['pétrole','brent','opep'],'CL=F':['pétrole','wti','opep'],'NG=F':['gaz'],
+  '^GSPC':['wall street','s&p'],'^IXIC':['nasdaq','wall street'],'^DJI':['dow jones','wall street'],'^FCHI':['cac 40','bourse de paris'],'^GDAXI':['dax'],'^N225':['nikkei','japon'],
+  '^HSI':['hang seng','hong kong'],'000001.SS':['shanghai','chine'],'^VIX':['volatilité','vix'],'EURDZD=X':['dinar'],'USDDZD=X':['dinar'],'EURUSD=X':['euro','dollar'],'^TNX':['taux','obligation','obligations'],
+  'bitcoin':['bitcoin','btc'],'ethereum':['ethereum','ether'],'ripple':['xrp','ripple'],'solana':['solana'],'binancecoin':['bnb','binance'],'dogecoin':['dogecoin','doge'],'cs2:index':['skin','cs2','caisse']};
+function newsFor(a){
+  const all = ((DATA && DATA.news) || []).flatMap(n => n.items);
+  let keys = ALIAS[a.id];
+  if (!keys) { if (a.cat === 'devise' || a.cat === 'taux') return null; const w = a.name.split(/[\s(/]+/)[0]; keys = w.length >= 4 ? [w.toLowerCase()] : []; }
+  if (!keys.length) return null;
+  // mot entier : « euro » ne doit pas trouver « européennes »
+  const res = keys.map(k => new RegExp('(^|[^a-zà-ÿ])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-zà-ÿ])', 'i'));
+  return all.filter(i => res.some(r => r.test(i.title))).sort((x,y) => (y.t||0) - (x.t||0))[0] || null;
+}
+function movers(){
+  const out = [];
+  for (const a of A) {
+    const sd = usualMove(a); if (!sd) continue;
+    const z24 = a.c24 != null ? Math.abs(a.c24)/sd : 0, z7 = a.c7 != null ? Math.abs(a.c7)/(sd*Math.sqrt(a.cat === 'crypto' || a.cat === 'devise' ? 7 : 5)) : 0;
+    const per = z24 >= z7 ? 'c24' : 'c7', z = Math.max(z24, z7);
+    if (z >= 1.8 && z < 15) out.push({a, z, per}); // au-delà de 15× : sans doute une erreur de données
+  }
+  return out.sort((x,y) => y.z - x.z).slice(0, 9);
+}
+function moversView(){
+  const M = movers(), box = $('#mouvements');
+  box.innerHTML = M.map(({a, z, per}) => { const n = newsFor(a), v = a[per];
+    return `<div class="mv glass" role="button" tabindex="0" data-id="${esc(a.id)}" aria-pressed="${a.id===sel}">
+      <div class="top"><span><span class="nm">${esc(a.name)}</span> <span class="cd">${esc(CAT[a.cat])}</span></span><span class="x">${esc(nf(z,1))}× l'habitude</span></div>
+      <div class="top"><span class="big ${cls(v)}">${esc(fmtC(v))}</span><span class="mute sm">sur ${per === 'c24' ? '24 h' : '7 jours'} · ${esc(fmtP(a))}</span></div>
+      ${spark(a).replace('viewBox="0 0 100 30"','viewBox="0 0 100 30" style="height:40px"')}
+      <div class="why">${n && okUrl(n.link) ? `Dans l'actu : <a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">${esc(n.title)}</a> <span class="cd">(${esc(n.src)})</span>` : 'Pas d’article lié dans les titres du jour.'}</div></div>`; }).join('')
+    || '<p class="mute">Aucun mouvement inhabituel en ce moment : les marchés suivis bougent dans leurs proportions habituelles.</p>';
+  const t = $('#titre');
+  t.textContent = M.length ? `${M.length} marché${M.length > 1 ? 's bougent' : ' bouge'} bien plus que d'habitude` : 'Les marchés bougent dans leurs proportions habituelles';
+}
+function headline(){ moversView(); }
+
+function status(){
+  const el = $('#statut'); el.className = 'status' + (live ? ' live' : '');
+  const gen = DATA ? when(DATA.generated) : '—';
+  el.innerHTML = live
+    ? `<span><span class="dot"></span>Cryptos en direct (${esc(when(lastLive))}, votre heure)</span><span>Autres marchés et articles : relevé du ${esc(gen)}</span>`
+    : `<span><span class="dot"></span>Relevé du ${esc(gen)} (votre heure)</span><span>${esc(A.length)} actifs suivis</span>`;
+  $('#maj-note').textContent = live
+    ? "les cryptos se mettent à jour seules toutes les 2 minutes ; le reste vient du dernier relevé, que la page relit toute seule toutes les 5 minutes sur la version GitHub."
+    : "la page affiche le dernier relevé (refait toutes les 5 minutes sur la version GitHub, toutes les 4 heures sur claude.ai). « Actualiser » tente de recharger les cryptos en direct ; si le navigateur le bloque, les chiffres restent ceux du relevé.";
+}
+
+function tiles(){
+  $('#tuiles').innerHTML = KEYS.map(byId).filter(Boolean).map(a => `<button class="tile glass" type="button" data-id="${esc(a.id)}" aria-pressed="${a.id===sel}">
+    <div class="n">${esc(a.name)}</div><div class="p">${esc(fmtP(a))}</div><div class="c ${cls(a.c24)}">${esc(fmtC(a.c24))} <span class="mute" style="font-weight:400">24 h</span></div>${spark(a)}</button>`).join('');
+}
+
+function ranks(){
+  const lab = {c24:'24 h', c7:'7 jours', c30:'30 jours'}[per];
+  const ok = A.filter(a => a[per] != null && !isNaN(a[per]));
+  const row = (a, v, txt, max) => `<li data-id="${esc(a.id)}" class="${cls(v)}"><span><span class="nm">${esc(a.name)}</span> <span class="cd">${esc(CAT[a.cat])}</span></span><span class="v">${esc(txt)}</span><span class="bar" style="width:${Math.max(3, Math.abs(v)/max*100).toFixed(1)}%"></span></li>`;
+  const up = ok.filter(a => a[per] > 0).sort((x,y) => y[per]-x[per]).slice(0,8);
+  const dn = ok.filter(a => a[per] < 0).sort((x,y) => x[per]-y[per]).slice(0,8);
+  const mx = Math.max(1e-9, ...up.map(a=>a[per]), ...dn.map(a=>-a[per]));
+  $('#hausses ol').innerHTML = up.map(a => row(a, a[per], fmtC(a[per]), mx)).join('') || `<li class="empty">Aucune hausse sur ${lab}</li>`;
+  $('#baisses ol').innerHTML = dn.map(a => row(a, a[per], fmtC(a[per]), mx)).join('') || `<li class="empty">Aucune baisse sur ${lab}</li>`;
+  $('#hausses h3').textContent = 'Plus fortes hausses · ' + lab; $('#baisses h3').textContent = 'Plus fortes baisses · ' + lab;
+  const vo = A.filter(a => a.vol).sort((x,y) => y.vol-x.vol).slice(0,8), vm = vo[0] ? vo[0].vol : 1;
+  $('#volumes ol').innerHTML = vo.map(a => `<li data-id="${esc(a.id)}"><span><span class="nm">${esc(a.name)}</span> <span class="cd">${esc(CAT[a.cat])}</span></span><span class="v">${esc(fmtV(a.vol))}</span><span class="bar" style="width:${(a.vol/vm*100).toFixed(1)}%;color:var(--blue)"></span></li>`).join('');
+}
+
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function table(){
+  const words = norm(q);
+  let rows = A.filter(a => (!cat || a.cat === cat) && (!words || norm(a.name+' '+a.code+' '+CAT[a.cat]).includes(words)));
+  const k = sortK === 'sp' ? 'c30' : sortK;
+  rows.sort((x,y) => { const a = x[k], b = y[k]; if (a == null) return 1; if (b == null) return -1; return (typeof a === 'string' ? a.localeCompare(b,'fr') : a-b) * sortD; });
+  document.querySelectorAll('#table th').forEach(th => th.dataset.k === sortK ? th.setAttribute('aria-sort', sortD > 0 ? 'ascending' : 'descending') : th.removeAttribute('aria-sort'));
+  $('#table tbody').innerHTML = rows.map(a => `<tr data-id="${esc(a.id)}" tabindex="0">
+    <td><div class="nm">${esc(a.name)}</div><div class="cd">${esc(a.code)} · ${esc(CAT[a.cat])}${a.rank ? ' · n° ' + esc(a.rank) : ''}</div></td>
+    <td><b>${esc(fmtP(a))}</b></td>
+    <td class="c24 ${cls(a.c24)}">${esc(fmtC(a.c24))}</td><td class="c7 ${cls(a.c7)}">${esc(fmtC(a.c7))}</td><td class="c30 ${cls(a.c30)}">${esc(fmtC(a.c30))}</td>
+    <td class="sp">${spark(a)}</td><td class="vol">${esc(fmtV(a.vol))}</td></tr>`).join('') || '<tr><td class="empty" colspan="7">Aucun actif ne correspond.</td></tr>';
+  if (matchMedia('(max-width:700px)').matches) document.querySelectorAll('#table tbody tr[data-id]').forEach(tr => {
+    const w = document.createElement('div'); w.className = 'cells'; tr.querySelectorAll('.c24,.c7,.c30').forEach(td => w.appendChild(td)); tr.insertBefore(w, tr.querySelector('.sp'));
+  });
+}
+
+const svg = $('#g-svg'), fig = $('#g-fig'), tip = $('#g-tip');
+function chart(){
+  const a = byId(sel) || A[0]; if (!a) return;
+  $('#g-nom').textContent = a.name; $('#g-prix').textContent = fmtP(a);
+  const lk = okUrl(a.link) ? ` · <a href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">voir sur ${esc(a.src)}</a>` : '';
+  $('#g-chg').innerHTML = [['24 h','c24'],['7 j','c7'],['30 j','c30']].map(([l,k]) => `<span class="${cls(a[k])}">${esc(fmtC(a[k]))} <span class="mute" style="font-weight:400">${l}</span></span>`).join('')
+    + `<span class="mute" style="font-weight:400">${esc(CAT[a.cat])} · ${esc(a.src)}${a.cat === 'skin' ? ' · médianes des ventes' : ''}${lk}</span>`;
+  const p = a.hist || [], W = svg.clientWidth, H = svg.clientHeight;
+  if (p.length < 2 || !W) { svg.innerHTML = ''; return; }
+  const L = W < 520 ? 4 : 8, R = W < 520 ? 56 : 70, T = 14, B = 26;
+  const ys = p.map(x => x[1]), lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi-lo)*0.1 || hi*0.01 || 1;
+  const y0 = lo - pad, y1 = hi + pad, t0 = p[0][0], t1 = p[p.length-1][0];
+  const X = t => L + (t-t0)/(t1-t0||1)*(W-L-R), Y = v => T + (1-(v-y0)/(y1-y0))*(H-T-B);
+  const up = ys[ys.length-1] >= ys[0], c = up ? '#06835c' : '#d4145a';
+  const line = p.map((x,i) => (i?'L':'M') + X(x[0]).toFixed(1) + ',' + Y(x[1]).toFixed(1)).join('');
+  let ax = '';
+  for (let i = 0; i <= 3; i++) { const v = y0 + (y1-y0)*i/3, y = Y(v); ax += `<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="rgba(11,42,60,.08)"/><text class="axis" x="${W-R+8}" y="${y+4}">${esc(fmtP({cat: a.cat === 'taux' ? 'taux' : 'indice'}, v))}</text>`; }
+  const n = W < 520 ? 3 : 5;
+  for (let i = 0; i < n; i++) { const t = t0 + (t1-t0)*i/(n-1); ax += `<text class="axis" x="${X(t)}" y="${H-6}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${esc(new Date(t*1000).toLocaleDateString('fr-FR',{day:'numeric',month:'short',timeZone:TZ}))}</text>`; }
+  svg.innerHTML = `<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".28"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient><filter id="gs" x="-5%" y="-20%" width="110%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="${c}" flood-opacity=".3"/></filter></defs>`
+    + ax + `<path d="${line}L${X(t1)},${H-B}L${X(t0)},${H-B}Z" fill="url(#ga)"/><path d="${line}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" filter="url(#gs)"/><circle id="g-pt" r="5" fill="${c}" stroke="#fff" stroke-width="2.5" style="display:none"/>`;
+  svg.onpointermove = e => {
+    const r = svg.getBoundingClientRect(), mx = e.clientX - r.left; let best = p[0];
+    for (const x of p) if (Math.abs(X(x[0])-mx) < Math.abs(X(best[0])-mx)) best = x;
+    const cx = X(best[0]), cy = Y(best[1]), pt = svg.querySelector('#g-pt');
+    pt.setAttribute('cx', cx); pt.setAttribute('cy', cy); pt.style.display = '';
+    tip.textContent = (a.cat === 'skin' ? 'vers le ' : '') + new Date(best[0]*1000).toLocaleDateString('fr-FR',{day:'numeric',month:'long',timeZone:TZ}) + ' · ' + fmtP(a, best[1]);
+    tip.style.display = 'block'; tip.style.left = Math.min(Math.max(cx, 90), W-90) + 'px'; tip.style.top = cy + 'px';
+  };
+  svg.onpointerleave = () => { tip.style.display = 'none'; const pt = svg.querySelector('#g-pt'); if (pt) pt.style.display = 'none'; };
+}
+
+// Gros titres
+let NEWS = (DATA && DATA.news) || [];
+let theme = '', shown = 13;
+function newsList(){
+  if (theme) return (NEWS.find(n => n.id === theme) || {items:[]}).items;
+  // mélange équilibré : chaque thème tour à tour, du plus récent au plus ancien
+  const lists = NEWS.map(n => n.items.slice()), out = [];
+  while (lists.some(l => l.length)) for (const l of lists) if (l.length) out.push(l.shift());
+  // les articles avec photo d'abord (l'ordre par thème est gardé dans chaque groupe)
+  return out.filter(i => okImg(i.img)).concat(out.filter(i => !okImg(i.img)));
+}
+function news(){
+  if (!NEWS.length) { $('#titres').hidden = true; return; }
+  $('#a-filtres').innerHTML = [['', 'Tout']].concat(NEWS.map(n => [n.id, n.label])).map(([id, l]) => `<button type="button" data-n="${esc(id)}" aria-pressed="${id === theme}">${esc(l)}</button>`).join('');
+  const all = newsList(), list = all.slice(0, shown);
+  $('#a-liste').innerHTML = list.map((i, k) => `<li><a class="art glass" href="${okUrl(i.link) ? esc(i.link) : '#'}" target="_blank" rel="noopener noreferrer">
+      <div class="im" data-c="${esc(i.cat)}"><span class="num">N° ${k+1}</span>${okImg(i.img) ? `<img src="${i.img}" alt="" loading="lazy">` : `<span class="ph"><svg viewBox="0 0 120 40" aria-hidden="true"><polyline points="0,32 18,26 34,30 52,16 70,20 88,8 104,14 120,4" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><b>${esc(i.src)}</b><small>${esc(i.label)}</small></span>`}</div>
+      <div class="tx"><h3>${esc(i.title)}</h3>${i.desc && k < 1 ? `<p>${esc(i.desc)}</p>` : ''}
+      <div class="mt"><span><b>${esc(i.src)}</b></span>${i.t ? `<span>${esc(ago(i.t))}</span>` : ''}<span>${esc(i.label)}</span><span class="go">Lire l'article →</span></div></div></a></li>`).join('');
+  $('#a-plus').parentNode.hidden = all.length <= shown;
+}
+
+function filters(){ $('#filtres').innerHTML = CATS.filter(([c]) => !c || A.some(a => a.cat === c)).map(([c, l]) => `<button type="button" data-c="${c}" aria-pressed="${c === cat}">${esc(l)}</button>`).join(''); }
+function render(){ headline(); status(); tiles(); ranks(); filters(); table(); chart(); }
+function pick(id, scroll){ sel = id; tiles(); chart(); document.querySelectorAll('.mv').forEach(m => m.setAttribute('aria-pressed', m.dataset.id === id)); if (scroll) $('#graphique').scrollIntoView({block:'center'}); }
+
+// cubes de glace 3D
+$('#ice').innerHTML = [[78,'6%','14%','0s',90],[54,'88%','8%','-6s',70],[38,'70%','42%','-11s',60],[30,'16%','70%','-3s',46],[64,'94%','62%','-9s',80]]
+  .map(([s,x,y,d]) => `<div class="cube" style="--s:${s}px;--d:${d};left:${x};top:${y}"><i></i><i></i><i></i><i></i><i></i><i></i></div>`).join('');
+
+// inclinaison 3D des tuiles
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+if (!still) {
+  $('#tuiles').addEventListener('pointermove', e => { const t = e.target.closest('.tile'); if (!t || e.pointerType !== 'mouse') return; const r = t.getBoundingClientRect();
+    const x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .5;
+    t.style.transform = `rotateY(${(x*14).toFixed(1)}deg) rotateX(${(-y*14).toFixed(1)}deg) translateZ(6px)`; });
+  $('#tuiles').addEventListener('pointerout', e => { const t = e.target.closest('.tile'); if (t && !t.contains(e.relatedTarget)) t.style.transform = ''; });
+}
+
+// Nouveau relevé : sur GitHub Pages, data.json est refait toutes les 5 min ; la page le relit seule.
+// (Sur claude.ai ce fichier n'existe pas : l'appel échoue sans rien changer.)
+async function reloadData(){
+  try {
+    const r = await fetch('data.json?t=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) return false;
+    const d = await r.json();
+    if (!d || !Array.isArray(d.assets) || !(d.generated > DATA.generated)) return false;
+    DATA.generated = d.generated; DATA.assets = d.assets; DATA.news = d.news || []; DATA.eurusd = d.eurusd;
+    A = DATA.assets; NEWS = DATA.news;
+    render(); news(); return true;
+  } catch (e) { return false; }
+}
+
+// Cryptos en direct depuis CoinGecko (quand le navigateur l'autorise)
+async function refresh(manual){
+  const ids = A.filter(a => a.cat === 'crypto').map(a => a.id);
+  if (!ids.length) return;
+  const b = $('#maj'); b.disabled = true; b.textContent = 'Actualisation…';
+  try {
+    const r = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=' + ids.join(',') + '&price_change_percentage=24h,7d,30d');
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json(), now = Math.floor(Date.now()/1000);
+    for (const c of j) { const a = byId(c.id); if (!a || c.current_price == null) continue;
+      a.price = c.current_price; a.c24 = c.price_change_percentage_24h_in_currency; a.c7 = c.price_change_percentage_7d_in_currency; a.c30 = c.price_change_percentage_30d_in_currency; a.vol = c.total_volume;
+      if (a.hist && a.hist.length) { const l = a.hist[a.hist.length-1]; if (l.live) a.hist[a.hist.length-1] = Object.assign([now, a.price], {live:1}); else a.hist.push(Object.assign([now, a.price], {live:1})); } }
+    live = true; lastLive = now; render();
+  } catch (e) {
+    live = false; status();
+    if (manual) $('#statut').insertAdjacentHTML('beforeend', '<span>Actualisation en direct impossible ici : chiffres du relevé</span>');
+  } finally { b.disabled = false; b.textContent = 'Actualiser'; }
+}
+
+if (!DATA) { $('#statut').textContent = 'Aucune donnée.'; }
+else {
+  render(); news();
+  new ResizeObserver(() => chart()).observe(fig);
+  let wasNarrow = matchMedia('(max-width:700px)').matches;
+  addEventListener('resize', () => { const n = matchMedia('(max-width:700px)').matches; if (n !== wasNarrow) { wasNarrow = n; table(); } });
+  $('#tuiles').addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) pick(t.dataset.id); });
+  $('#mouvements').addEventListener('click', e => { if (e.target.closest('a')) return; const m = e.target.closest('.mv'); if (m) pick(m.dataset.id, true); });
+  $('#mouvements').addEventListener('keydown', e => { const m = e.target.closest('.mv'); if (m && e.target === m && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(m.dataset.id, true); } });
+  document.querySelectorAll('.ranks').forEach(el => el.addEventListener('click', e => { const li = e.target.closest('li[data-id]'); if (li) pick(li.dataset.id, true); }));
+  $('#table tbody').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) pick(tr.dataset.id, true); });
+  $('#table tbody').addEventListener('keydown', e => { const tr = e.target.closest('tr[data-id]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(tr.dataset.id, true); } });
+  $('#table thead').addEventListener('click', e => { const th = e.target.closest('th'); if (!th) return; const k = th.dataset.k; if (sortK === k) sortD = -sortD; else { sortK = k; sortD = k === 'name' ? 1 : -1; } table(); });
+  $('#periode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; per = b.dataset.p; $('#periode').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); ranks(); });
+  $('#filtres').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cat = b.dataset.c; filters(); table(); });
+  $('#cherche').addEventListener('input', e => { q = e.target.value.trim(); table(); });
+  $('#a-filtres').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { theme = b.dataset.n; shown = 13; news(); } });
+  $('#a-plus').addEventListener('click', () => { shown += 12; news(); });
+  $('#maj').addEventListener('click', async () => { await reloadData(); refresh(true); });
+  refresh(false);
+  setInterval(() => { if (live && !document.hidden) refresh(false); }, 120000);
+  setInterval(() => { if (!document.hidden) reloadData().then(ok => { if (ok && live) refresh(false); }); }, 300000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) reloadData(); });
+}
+}
+</script>
+</body>
+</html>

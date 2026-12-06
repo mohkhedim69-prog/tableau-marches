@@ -1,0 +1,38 @@
+# Relevé des marchés toutes les 5 minutes, publié sur GitHub Pages.
+# (GitHub peut décaler les tâches programmées de quelques minutes quand ses serveurs sont chargés.)
+name: Relevé des marchés
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: releve
+  cancel-in-progress: false
+jobs:
+  releve:
+    runs-on: windows-latest   # le script des vignettes utilise le décodeur d'images de Windows
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Relevé (prix, actualités, vignettes)
+        run: node build.mjs
+        env:
+          OUT_DIR: site
+          PREV_URL: https://mohkhedim69-prog.github.io/tableau-marches/data.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
