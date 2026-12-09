@@ -1,6 +1,7 @@
 # Relevé des marchés toutes les 5 minutes.
-# Les tâches programmées de GitHub partent souvent avec beaucoup de retard : chaque passage
-# reste donc actif environ 55 min et refait le relevé toutes les 5 min lui-même. Le résultat
+# Les tâches programmées de GitHub partent avec beaucoup de retard (souvent 2 h) : chaque passage
+# reste donc actif environ 5 h 40, refait le relevé toutes les 5 min lui-même, puis lance
+# le passage suivant (le programme ci-dessous ne sert que de secours). Le résultat
 # (data.json seul) est poussé dans la branche « data », que la page relit toutes les 2 min.
 name: Relevé des marchés
 on:
@@ -9,19 +10,20 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: releve
   cancel-in-progress: false
 jobs:
   releve:
     runs-on: windows-latest   # le script des vignettes utilise le décodeur d'images de Windows
-    timeout-minutes: 70
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Relevés toutes les 5 min pendant 55 min
+      - name: Relevés toutes les 5 min pendant 5 h 40
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -29,7 +31,7 @@ jobs:
           NEWS_MIN: 10
         run: |
           curl -sfL -o prev.json "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/data/data.json?t=$(date +%s)" || rm -f prev.json
-          fin=$((SECONDS + 3300))
+          fin=$((SECONDS + 20400))
           while [ $SECONDS -lt $fin ]; do
             debut=$SECONDS
             if [ -s prev.json ]; then export PREV_FILE=prev.json; fi
@@ -46,3 +48,8 @@ jobs:
             attente=$((300 - (SECONDS - debut)))
             if [ $attente -gt 0 ] && [ $((SECONDS + attente)) -lt $fin ]; then sleep $attente; else break; fi
           done
+      - name: Lancer le passage suivant
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run releve.yml --repo "$GITHUB_REPOSITORY" --ref main
