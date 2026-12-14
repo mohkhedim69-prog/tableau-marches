@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   releve:
-    runs-on: windows-latest   # le script des vignettes utilise le décodeur d'images de Windows
+    runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4

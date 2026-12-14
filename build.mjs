@@ -2,8 +2,7 @@
 // (Yahoo Finance, CoinGecko, Skinport pour les skins CS2, flux RSS de médias, tout sans clé)
 // et fabrique index.html.
 // Usage : node build.mjs   →   écrit index.html à côté de ce fichier.
-import { readFile, writeFile, mkdir, rm, readdir } from 'node:fs/promises';
-import { execFileSync } from 'node:child_process';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -127,11 +126,42 @@ const FEEDS = [
   ['monde', 'Économie mondiale', 'https://www.lefigaro.fr/rss/figaro_economie.xml', 'Le Figaro', 'eco', 4],
   ['monde', 'Économie mondiale', 'https://www.lemonde.fr/economie/rss_full.xml', 'Le Monde', 'eco', 4],
   ['monde', 'Économie mondiale', 'https://www.tsa-algerie.com/feed/', 'TSA Algérie', 'dz', 2],
+  // Grande presse internationale (sections marchés et économie seulement)
+  ['marches', 'Bourse et marchés', 'https://feeds.bloomberg.com/markets/news.rss', 'Bloomberg', '', 5, 'en'],
+  ['marches', 'Bourse et marchés', 'https://www.ft.com/markets?format=rss', 'Financial Times', '', 4, 'en'],
+  ['marches', 'Bourse et marchés', 'https://feeds.content.dowjones.io/public/rss/mw_topstories', 'MarketWatch', '', 3, 'en'],
+  ['marches', 'Bourse et marchés', 'https://www.cnbc.com/id/100727362/device/rss/rss.html', 'CNBC', '', 3, 'en'],
+  ['marches', 'Bourse et marchés', 'https://www.cnbc.com/id/15839069/device/rss/rss.html', 'CNBC', '', 2, 'en'],
+  ['marches', 'Bourse et marchés', 'https://www.handelsblatt.com/contentexport/feed/finanzen', 'Handelsblatt', '', 2, 'de'],
+  ['crypto', 'Cryptos', 'https://www.theblock.co/rss.xml', 'The Block', '', 3, 'en'],
+  ['crypto', 'Cryptos', 'https://decrypt.co/feed', 'Decrypt', '', 3, 'en'],
+  ['crypto', 'Cryptos', 'https://cointelegraph.com/rss', 'Cointelegraph', '', 3, 'en'],
+  ['matieres', 'Pétrole, or, matières', 'https://www.ft.com/commodities?format=rss', 'Financial Times', '', 3, 'en'],
+  ['matieres', 'Pétrole, or, matières', 'https://www.cnbc.com/id/19836768/device/rss/rss.html', 'CNBC', '', 3, 'en'],
+  ['matieres', 'Pétrole, or, matières', 'https://www.eia.gov/rss/todayinenergy.xml', 'EIA', '', 2, 'en'],
+  ['monde', 'Économie mondiale', 'https://feeds.bloomberg.com/economics/news.rss', 'Bloomberg', '', 4, 'en'],
+  ['monde', 'Économie mondiale', 'https://www.ft.com/global-economy?format=rss', 'Financial Times', '', 3, 'en'],
+  ['monde', 'Économie mondiale', 'https://feeds.bbci.co.uk/news/business/rss.xml', 'BBC', 'en', 3, 'en'],
+  ['monde', 'Économie mondiale', 'https://www.theguardian.com/business/economics/rss', 'The Guardian', '', 3, 'en'],
+  ['monde', 'Économie mondiale', 'https://rss.nytimes.com/services/xml/rss/nyt/Business.xml', 'New York Times', 'en', 3, 'en'],
+  ['monde', 'Économie mondiale', 'https://www.economist.com/finance-and-economics/rss.xml', 'The Economist', '', 2, 'en'],
+  ['monde', 'Économie mondiale', 'https://www.cnbc.com/id/20910258/device/rss/rss.html', 'CNBC', '', 2, 'en'],
+  ['monde', 'Économie mondiale', 'https://www.scmp.com/rss/318421/feed', 'South China Morning Post', '', 2, 'en'],
+  ['monde', 'Économie mondiale', 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/economia/portada', 'El País', '', 2, 'es'],
+  ['monde', 'Économie mondiale', 'https://www.spiegel.de/wirtschaft/index.rss', 'Der Spiegel', '', 2, 'de'],
+  // Banques centrales et institutions (communiqués officiels)
+  ['banques', 'Banques centrales', 'https://www.federalreserve.gov/feeds/press_monetary.xml', 'Réserve fédérale', '', 3, 'en'],
+  ['banques', 'Banques centrales', 'https://www.ecb.europa.eu/rss/press.html', 'BCE', '', 3, 'en'],
+  ['banques', 'Banques centrales', 'https://www.bankofengland.co.uk/rss/news', "Banque d'Angleterre", '', 2, 'en'],
+  ['banques', 'Banques centrales', 'https://www.wto.org/library/rss/latest_news_e.xml', 'OMC', '', 2, 'en'],
 ];
+// filtre « économie » pour les flux anglais généralistes
+const ECO_EN = /stocks?|shares|markets?|bonds?|yields?|treasur|inflation|interest rates?|central bank|\bFed\b|\bECB\b|dollar|euro\b|currenc|oil|brent|crude|\bgas\b|gold|commodit|bitcoin|crypto|earnings|profit|revenue|billion|\bGDP\b|growth|recession|debt|tariff|trade|IPO|merger|acquisition|Wall Street|Nasdaq|S&P|Dow|economy|economic|jobs|unemployment|OPEC|IMF/i;
 const DZ = /dinar|hydrocarbure|Sonatrach|p[ée]trol|\bgaz\b|\bFMI\b|r[ée]serves de change|investissements? (étrangers|directs)/i;
 const ECO = /bourse|march[ée]s? (financiers?|boursiers?|actions|obligataires?|des changes|p[ée]trolier)|\bactions?\b|\bcours\b|\btaux\b|inflation|banque|\bBCE\b|\bFed\b|dollar|\beuro\b|devise|forex|p[ée]trol|brent|\bgaz\b|\bl[’']or\b|\bonce\b|mati[èe]res? premi|bitcoin|crypto|\bether|investi|placement|r[ée]sultats|b[ée]n[ée]fice|chiffre d[’']affaires|milliards?|croissance|r[ée]cession|\bPIB\b|\bdette|douane|tarifs? douaniers?|nvidia|apple|tesla|microsoft|\bIA\b|semi-conducteur|\bpuces?\b|valorisation|introduction en bourse|\bIPO\b|fusion|rachat|acquisition|\bOpep|banque centrale|wall street|\bCAC\b|nasdaq|\bOCDE\b|\bFMI\b|ch[ôo]mage|emploi am[ée]ricain/i;
 const POLITIQUE = /pr[ée]sidentielle|[ée]lection|M[ée]lenchon|Le Pen|Bardella|Zemmour|Retailleau|Lisnard|[ÉE]douard Philippe|\bLFI\b|\bRN\b|sondage|municipales|l[ée]gislatives|faits divers|meurtre|proc[èe]s/i;
 const HORS_SUJET = /march[ée]s? de No[ëe]l|climatoscept|gr[èe]ve|cheptel|\blait|laiti|recette|m[ée]t[ée]o|football|cin[ée]ma|tourisme/i;
+const POL_EN = /election|campaign|deport|immigra|asylum|militia|disarm|Hamas|Hezbollah|ceasefire|airstrike|shooting|murder|abortion|Supreme Court|impeach|midterm|Democrats?\b|Republicans?\b|senator|governor|wildfire|hurricane|football|NFL|NBA/i;
 const PUB = /warrant|turbo|cashback|code promo|parrainage|bonus de bienvenue|meilleurs? (courtier|broker|plateforme)|offre exclusive|jeu concours/i;
 const SKINS = /case|caisse|skin|collection|operation|armory|market|trade|sticker|knife|couteau|glove|gant|souvenir|charm/i;
 const PER_FEED = 6;
@@ -155,7 +185,7 @@ async function fetchTimeout(url, ms, headers = UA) {
 async function news(prevNews = []) {
   const items = [], seen = new Set(), pool = [];
   const known = new Map(prevNews.flatMap(g => g.items || []).map(i => [i.link, i]));
-  for (const [cat, label, url, src, filtre, max] of FEEDS) {
+  for (const [cat, label, url, src, filtre, max, lang = 'fr'] of FEEDS) {
     try {
       const xml = await (await fetchTimeout(url, 15000)).text();
       let n = 0;
@@ -167,33 +197,20 @@ async function news(prevNews = []) {
         const key = title.toLowerCase().slice(0, 60);
         if (!title || !/^https:\/\//.test(link) || seen.has(key)) continue;
         if (t && Date.now() / 1000 - t > 10 * 86400) continue; // trop ancien
-        if (PUB.test(title) || POLITIQUE.test(title) || HORS_SUJET.test(title)) continue;
+        if (PUB.test(title) || POLITIQUE.test(title) || HORS_SUJET.test(title) || (lang !== 'fr' && POL_EN.test(title))) continue;
         if (filtre === 'eco' && !ECO.test(title + ' ' + desc)) continue;
         if (filtre === 'dz' && !DZ.test(title + ' ' + desc)) continue;
+        if (filtre === 'en' && !ECO_EN.test(title + ' ' + desc)) continue;
         seen.add(key); pool.push({ src, title, t });
-        if (n < (max || PER_FEED)) { n++; items.push({ cat, label, src, title, link, t, desc, imgUrl: imageOf(m[1]) }); }
+        if (n < (max || PER_FEED)) { n++; items.push({ cat, label, src, title, link, t, desc, lang, imgUrl: imageOf(m[1]) }); }
       }
     } catch (e) { console.error('Flux', src, e.message); }
   }
-  // Images : téléchargées puis réduites en vignettes JPEG intégrées à la page
-  // (la page publiée ne peut pas charger d'images d'autres sites).
-  const dir = join(here, '.vignettes');
-  await rm(dir, { recursive: true, force: true }); await mkdir(dir, { recursive: true });
-  // une image déjà faite (ou déjà cherchée sans succès) n'est pas retéléchargée
-  for (const i of items) { const p = known.get(i.link); if (p && p.imgTried) { i.img = p.img || undefined; i.imgTried = true; i.reuse = true; } }
+  // Images : adresse de la photo publiée par le média (dans le flux, sinon balise og:image de l'article).
+  // La page la charge directement chez le média (sans envoyer d'en-tête Referer) ; si elle refuse, vignette du thème.
+  for (const i of items) { const p = known.get(i.link); if (p && p.imgTried && (!p.img || /^https:/.test(p.img))) { i.img = p.img || undefined; i.imgTried = true; i.reuse = true; } }
   const todo = items.filter(i => !i.reuse);
   let k = 0;
-  async function download(url, n) {
-    try {
-      const r = await fetchTimeout(url, 12000, { ...UA, Accept: 'image/webp,image/jpeg,image/png,image/gif;q=0.9' });
-      const ct = r.headers.get('content-type') || '';
-      if (!r.ok || !/image\/(jpe?g|png|gif|webp)/.test(ct)) return false;
-      const buf = Buffer.from(await r.arrayBuffer());
-      if (buf.length > 6e6) return false;
-      await writeFile(join(dir, `in_${n}.img`), buf); return true;
-    } catch { return false; }
-  }
-  // Image de partage publiée par le média sur la page de l'article (balise og:image)
   async function shareImage(link) {
     try {
       const r = await fetchTimeout(link, 12000);
@@ -207,23 +224,13 @@ async function news(prevNews = []) {
   }
   async function worker() {
     while (k < todo.length) {
-      const i = todo[k], n = k++;
-      if (i.imgUrl && await download(i.imgUrl, n)) { i.n = n; continue; }
-      const og = await shareImage(i.link);
-      if (og && og !== i.imgUrl && await download(og, n)) i.n = n;
+      const i = todo[k++];
+      i.img = i.imgUrl || await shareImage(i.link) || undefined;
+      i.imgTried = true; delete i.imgUrl;
     }
   }
-  await Promise.all(Array.from({ length: 6 }, worker));
-  try { execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', join(here, 'resize.ps1'), dir], { stdio: 'ignore', timeout: 120000 }); }
-  catch (e) { console.error('Vignettes', e.message); }
-  const files = new Set(await readdir(dir));
-  for (const i of todo) {
-    i.imgTried = true;
-    if (i.n != null && files.has(`out_${i.n}.jpg`)) i.img = 'data:image/jpeg;base64,' + (await readFile(join(dir, `out_${i.n}.jpg`))).toString('base64');
-    delete i.n; delete i.imgUrl;
-  }
-  for (const i of items) delete i.reuse;
-  await rm(dir, { recursive: true, force: true });
+  await Promise.all(Array.from({ length: 8 }, worker));
+  for (const i of items) { delete i.reuse; delete i.imgUrl; }
   buzz(items, pool);
   // regroupées par thème, dans l'ordre des flux
   const groups = [];
@@ -234,8 +241,11 @@ async function news(prevNews = []) {
 
 // « À chaud » : un sujet repris par plusieurs médias différents dans les dernières 24 h.
 // Deux titres parlent du même sujet s'ils partagent au moins deux mots importants.
-const VIDES = new Set('avec dans pour plus moins apres avant depuis entre leur leurs cette selon sous mais comme sont fait faire font tout tous toute toutes encore deja quand alors aussi chez notre votre elle elles nous vous ils dont etre avoir premier premiere nouveau nouvelle nouvelles nouveaux contre pourquoi comment quels quelle quelles jour jours mois annee semaine hausse baisse euros dollars dollar millions milliards fois face vers lors'.split(' '));
-const mots = t => new Set(t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !VIDES.has(w) && !/^d+$/.test(w)));
+const VIDES = new Set('avec dans pour plus moins apres avant depuis entre leur leurs cette selon sous mais comme sont fait faire font tout tous toute toutes encore deja quand alors aussi chez notre votre elle elles nous vous ils dont etre avoir premier premiere nouveau nouvelle nouvelles nouveaux contre pourquoi comment quels quelle quelles jour jours mois annee semaine hausse baisse euros dollars dollar millions milliards fois face vers lors '
+  + 'with from that this will have after ahead over into says said amid what their more than about first could would year years week month '
+  + 'wall street stocks stock market markets shares share news live update updates report deal deals price prices million billion '
+  + 'trump biden president government plan plans says über nach wird nicht eine einen sind'.split(' '));
+const mots = t => new Set(t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !VIDES.has(w) && !/^\d+$/.test(w)));
 function buzz(items, pool = items) {
   const now = Date.now() / 1000, recent = pool.filter(i => !i.t || now - i.t < 86400);
   const M = new Map(recent.map(i => [i, mots(i.title)]));
@@ -244,8 +254,61 @@ function buzz(items, pool = items) {
     const w = M.get(i); if (!w) { i.buzz = 1; continue; }
     const src = new Set([i.src.replace(/ (Bourse|Argent|Crypto)$/, '')]);
     for (const [j, wj] of M) { if (j === i) continue; let c = 0; for (const x of w) if (wj.has(x) && ++c >= 2) break; if (c >= 2) src.add(j.src.replace(/ (Bourse|Argent|Crypto)$/, '')); }
-    i.buzz = src.size;
+    i.buzz = src.size; if (src.size > 1) i.buzzSrc = [...src].slice(0, 8);
   }
+}
+
+// Fil officiel : comptes Bluesky vérifiés des grands médias et des banques centrales (API publique, sans clé).
+// X/Twitter n'a pas d'accès gratuit : on ne l'utilise pas.
+const SOCIAL = [
+  ['reuters.com', 'Reuters', 1], ['bloomberg.com', 'Bloomberg', 1], ['financialtimes.com', 'Financial Times', 1],
+  ['wsj.com', 'Wall Street Journal', 1], ['economist.com', 'The Economist', 1], ['cnbc.com', 'CNBC', 0],
+  ['marketwatch.com', 'MarketWatch', 0], ['alphaville.ft.com', 'FT Alphaville', 0], ['fortune.com', 'Fortune', 1],
+  ['apnews.com', 'AP', 1], ['afp.com', 'AFP', 1], ['lesechosfr.bsky.social', 'Les Echos', 0],
+  ['lemonde.fr', 'Le Monde', 1], ['federalreserve.gov', 'Réserve fédérale', 0], ['ecb.europa.eu', 'BCE', 0],
+  ['bundesbank.de', 'Bundesbank', 0], ['bankofcanada.ca', 'Banque du Canada', 0], ['insee.fr', 'Insee', 0], ['wto.org', 'OMC', 0],
+];
+async function social() {
+  const posts = [], now = Date.now() / 1000;
+  await Promise.all(SOCIAL.map(async ([h, name, generaliste]) => {
+    try {
+      const r = await fetchTimeout('https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=' + h + '&limit=15&filter=posts_no_replies', 12000);
+      if (!r.ok) return;
+      for (const { post: p, reason } of (await r.json()).feed || []) {
+        if (reason || p.author.handle !== h) continue; // pas les reposts
+        const text = (p.record.text || '').trim(), t = Math.floor(Date.parse(p.record.createdAt) / 1000) || 0;
+        const ex = p.embed && (p.embed.external || (p.embed.media && p.embed.media.external));
+        const blob = text + ' ' + (ex ? ex.title + ' ' + ex.description : '');
+        if (!text || now - t > 2 * DAY) continue;
+        if (generaliste && !(ECO.test(blob) || ECO_EN.test(blob))) continue;
+        if (POLITIQUE.test(blob) || POL_EN.test(blob) || PUB.test(blob)) continue;
+        const img = p.embed && ((ex && ex.thumb) || (p.embed.images && p.embed.images[0] && p.embed.images[0].thumb));
+        posts.push({ h, name, avatar: /^https:/.test(p.author.avatar || '') ? p.author.avatar : undefined, text: text.slice(0, 300), t,
+          url: 'https://bsky.app/profile/' + h + '/post/' + p.uri.split('/').pop(),
+          link: ex && /^https:\/\//.test(ex.uri) ? ex.uri : undefined, linkTitle: ex ? (ex.title || '').slice(0, 160) : undefined,
+          img: /^https:/.test(img || '') ? img : undefined, likes: p.likeCount || 0, reposts: p.repostCount || 0 });
+      }
+    } catch (e) { console.error('Bluesky', h, e.message); }
+  }));
+  return posts.sort((a, b) => b.t - a.t).slice(0, 60);
+}
+
+// Indicateurs clés (sources officielles, sans clé)
+async function indicateurs() {
+  const out = [], J = async u => { const r = await fetchTimeout(u, 20000); if (!r.ok) throw new Error(r.status); return r.json(); };
+  const T = async u => { const r = await fetchTimeout(u, 20000); if (!r.ok) throw new Error(r.status); return r.text(); };
+  const ecb = async (k) => { const l = (await T('https://data-api.ecb.europa.eu/service/data/' + k + '?lastNObservations=1&format=csvdata&detail=dataonly')).trim().split(/\r?\n/); const h = l[0].split(','), v = l[l.length - 1].split(','); return { v: +v[h.indexOf('OBS_VALUE')], d: v[h.indexOf('TIME_PERIOD')] }; };
+  const tasks = [
+    async () => { const d = (await J('https://api.alternative.me/fng/?limit=2')).data; out.push({ id: 'fng', label: 'Peur et avidité (crypto)', value: +d[0].value, prev: +d[1].value, unit: '/100', note: { 'Extreme Fear': 'Peur extrême', Fear: 'Peur', Neutral: 'Neutre', Greed: 'Avidité', 'Extreme Greed': 'Avidité extrême' }[d[0].value_classification] || d[0].value_classification, date: +d[0].timestamp, src: 'alternative.me', link: 'https://alternative.me/crypto/fear-and-greed-index/' }); },
+    async () => { const g = (await J('https://api.coingecko.com/api/v3/global')).data; out.push({ id: 'mcap', label: 'Capitalisation crypto', value: g.total_market_cap.usd, unit: '$', chg: g.market_cap_change_percentage_24h_usd, date: g.updated_at, src: 'CoinGecko', link: 'https://www.coingecko.com/fr/global-charts' }); out.push({ id: 'btcd', label: 'Part du bitcoin', value: g.market_cap_percentage.btc, unit: '%', date: g.updated_at, src: 'CoinGecko', link: 'https://www.coingecko.com/fr/global-charts' }); },
+    async () => { const d = await ecb('FM/D.U2.EUR.4F.KR.DFR.LEV'); out.push({ id: 'bce', label: 'Taux de dépôt BCE', value: d.v, unit: '%', date: Date.parse(d.d) / 1000, src: 'BCE', link: 'https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.fr.html' }); },
+    async () => { const j = await J('https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?geo=EA&coicop18=TOTAL&unit=RCH_A&lastTimePeriod=1'); const per = Object.keys(j.dimension.time.category.index)[0]; out.push({ id: 'hicp', label: 'Inflation zone euro', value: j.value[Object.keys(j.value)[0]], unit: '%', note: 'sur un an, ' + per, date: Date.parse(per + '-01') / 1000, src: 'Eurostat', link: 'https://ec.europa.eu/eurostat/web/hicp' }); },
+    async () => { const d = (await J('https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?sort=-record_date&page[size]=1')).data[0]; out.push({ id: 'dette', label: 'Dette publique des États-Unis', value: +d.tot_pub_debt_out_amt, unit: '$', date: Date.parse(d.record_date) / 1000, src: 'Trésor américain', link: 'https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/' }); },
+    async () => { const f = await J('https://mempool.space/api/v1/fees/recommended'); out.push({ id: 'frais', label: 'Frais bitcoin (rapide)', value: f.fastestFee, unit: 'sat/vB', date: Math.floor(Date.now() / 1000), src: 'mempool.space', link: 'https://mempool.space/' }); },
+  ];
+  await Promise.all(tasks.map(f => f().catch(e => console.error('Indicateur', e.message))));
+  const ordre = ['fng', 'mcap', 'btcd', 'bce', 'hicp', 'dette', 'frais'];
+  return out.filter(x => Number.isFinite(x.value)).sort((a, b) => ordre.indexOf(a.id) - ordre.indexOf(b.id));
 }
 
 // Skins CS2 : statistiques de ventes Skinport (médianes 24 h / 7 j / 30 j / 90 j)
@@ -348,14 +411,17 @@ async function main() {
   let actus = null, newsAt = Math.floor(Date.now() / 1000);
   if (prev && prev.news && prev.newsAt && Date.now() / 1000 - prev.newsAt < NEWS_MIN * 60) { actus = prev.news; newsAt = prev.newsAt; console.log('Actualités reprises du relevé précédent.'); }
   if (!actus) actus = await news(prev && prev.news || []);
-  const data = { generated: Math.floor(Date.now() / 1000), newsAt, eurusd, assets: out, news: actus };
+  const [posts, indic] = await Promise.all([social(), indicateurs()]);
+  const data = { generated: Math.floor(Date.now() / 1000), newsAt, eurusd, assets: out, news: actus, social: posts, indic };
   const tpl = await readFile(join(here, 'template.html'), 'utf8');
-  const json = JSON.stringify(data).replace(/</g, '\\u003c');
   const outDir = process.env.OUT_DIR || here;
   await mkdir(outDir, { recursive: true });
-  await writeFile(join(outDir, 'index.html'), tpl.replace('/*__DATA__*/null', () => json) /* fonction : un « $' » dans un titre ne doit pas être interprété */);
+  // la page charge data.json elle-même (squelettes pendant le chargement) ; le kit d'animations ui/ est intégré
+  const ixCss = await readFile(join(here, 'ui', 'interactions.css'), 'utf8'), ixJs = await readFile(join(here, 'ui', 'interactions.js'), 'utf8');
+  const page = tpl.replace('/*__IXCSS__*/', () => ixCss).replace('/*__IXJS__*/', () => ixJs.replace(/<\/script/gi, '<\\/script')); // fonctions : pas d'interprétation de « $' »
+  await writeFile(join(outDir, 'index.html'), page);
   await writeFile(join(outDir, 'data.json'), JSON.stringify(data)); // la page en ligne le relit toute seule
-  console.log(`index.html écrit : ${out.length} actifs (${coins.length} cryptos), ${skinsN} skins CS2, ${actus.reduce((n, x) => n + x.items.length, 0)} actualités (${actus.reduce((n, x) => n + x.items.filter(i => i.img).length, 0)} avec image).`);
+  console.log(`index.html écrit : ${out.length} actifs (${coins.length} cryptos), ${skinsN} skins CS2, ${actus.reduce((n, x) => n + x.items.length, 0)} actualités (${actus.reduce((n, x) => n + x.items.filter(i => i.img).length, 0)} avec image), ${posts.length} posts officiels, ${indic.length} indicateurs.`);
 }
 
 main().catch(e => { console.error(e); process.exit(1); });

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit de micro-interactions · Marchés</title>
+<script>try{var t=localStorage.getItem('ix-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="interactions.css">
+<style>
+/* Styles propres à la page de démonstration (reprend l'allure de template.html) */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ix-ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+ background:radial-gradient(1200px 700px at 8% -10%,#c3e9fa 0,transparent 60%),radial-gradient(900px 600px at 100% 10%,#d7e9ff 0,transparent 55%),radial-gradient(900px 700px at 50% 110%,#d2f3ef 0,transparent 60%),#eef8fc}
+h1,h2,h3{font-family:var(--ix-display);letter-spacing:-.015em}
+button{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+.glass{background:var(--ix-glass);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid var(--ix-border);border-radius:18px;box-shadow:var(--ix-shadow)}
+.nav{position:sticky;top:0;z-index:20;padding:10px 0}
+.nav .glass{position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:16px}
+.brand{font:700 19px var(--ix-display);margin-right:auto;display:flex;align-items:center;gap:8px}
+.hero{position:relative;isolation:isolate;padding:clamp(30px,6vw,72px) 0 clamp(22px,4vw,40px)}
+.hero h1{font-size:clamp(30px,4.6vw,52px);line-height:1.05;margin:12px 0;max-width:20ch;font-weight:700}
+.hero p{max-width:62ch;color:var(--ix-mute);margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:16px;padding-bottom:40px}
+.card{position:relative;display:flex;flex-direction:column;gap:10px;padding:18px 20px 20px}
+.card:focus-within,.card:has(.ix-open){z-index:5}
+.card header{display:flex;align-items:baseline;gap:10px}
+.no{font:700 13px var(--ix-display);color:var(--ix-blue);background:var(--ix-hover);border-radius:999px;padding:2px 9px}
+.card h2{margin:0;font-size:19px}
+.use{margin:0;font-size:14px;color:var(--ix-mute)}
+.use b{color:var(--ix-ink);font-weight:600}
+.stage{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:120px;padding:16px;border-radius:14px;background:color-mix(in srgb,var(--ix-ink) 3%,transparent);border:1px dashed var(--ix-line)}
+.stage.col{flex-direction:column;align-items:stretch}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.tile{padding:12px 14px 10px;border-radius:16px;text-align:left}
+.tile .n{font-size:13px;color:var(--ix-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .p{font:700 19px var(--ix-display);white-space:nowrap}
+.tile .c{font-size:14px;font-weight:700}
+.tile svg{display:block;width:100%;height:24px;margin-top:4px}
+.up{color:var(--ix-up)}.down{color:var(--ix-down)}.mute{color:var(--ix-mute)}
+.big{font:700 34px var(--ix-display);letter-spacing:-.015em}
+.row{display:flex;align-items:center;gap:12px;width:100%}
+.row .grow{flex:1}
+dl.det{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:10px 0 0;padding:12px 0 0;border-top:1px solid var(--ix-line);font-size:14px}
+dl.det dt{color:var(--ix-mute)}dl.det dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.news-card{display:block;padding:14px 16px;border-radius:16px;text-decoration:none;color:var(--ix-ink);width:min(250px,100%)}
+.news-card small{display:inline-block;font-weight:700;font-size:12px;color:#fff;padding:2px 8px;border-radius:999px;margin-bottom:6px}
+.news-card b{display:block;font:700 16px/1.3 var(--ix-display)}
+.news-card span{display:block;font-size:13px;color:var(--ix-mute);margin-top:6px}
+.stack-stage{justify-content:center;min-height:210px;overflow:hidden}
+.list{list-style:none;margin:0;padding:0;width:100%;font-size:14px}
+.list li{display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px solid var(--ix-line)}
+.list li[hidden]{display:none}
+.skel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;min-height:118px}
+.skel-table{width:100%;border-collapse:collapse;font-size:14px}
+.skel-table td{padding:10px 4px;border-bottom:1px solid var(--ix-line);text-align:right;font-variant-numeric:tabular-nums}
+.skel-table td:first-child{text-align:left}
+.blob-box{position:relative;isolation:isolate;overflow:hidden;width:100%;height:150px;border-radius:14px;display:grid;place-items:center;font:700 18px var(--ix-display);color:var(--ix-mute)}
+.reveal-h{margin:0;font-size:26px;line-height:1.15}
+.chk{display:flex;flex-wrap:wrap;gap:2px 4px}
+.foot{padding:10px 0 40px;text-align:center;color:var(--ix-mute);font-size:14px}
+code{font-size:.88em;background:var(--ix-hover);padding:1px 5px;border-radius:5px}
+@media(max-width:700px){.tiles,.skel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles>:nth-child(3),.skel-grid>:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="wrap"><div class="glass">
+  <span class="brand">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd3f7"/><stop offset="1" stop-color="#1f8fd6"/></linearGradient></defs><path d="M13 2 23 7.5v11L13 24 3 18.5v-11z" fill="url(#lg)"/><path d="M13 2v22M3 7.5l10 5.5 10-5.5" stroke="#fff" stroke-opacity=".7" fill="none"/></svg>
+    Marchés · kit
+  </span>
+  <span class="ix-live"><span class="ix-live-dot" aria-hidden="true"></span><span class="ix-shimmer">En direct</span></span>
+  <button class="ix-theme" type="button" aria-label="Thème sombre"></button>
+  <button class="ix-burger" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Ouvrir le menu"><i></i><i></i><i></i></button>
+  <div class="ix-drawer" id="menu-principal">
+    <a href="#i01">Inclinaison 3D</a><a href="#i12">Chargement</a><a href="#i16">Liste déroulante</a><a href="#i18">Notifications</a><a href="#i21">Filtres</a>
+  </div>
+</div></div></nav>
+
+<header class="hero">
+  <div class="ix-blobs"></div>
+  <div class="wrap">
+    <span class="ix-live"><span class="ix-live-dot" aria-hidden="true"></span><span class="ix-shimmer">En direct · marchés mondiaux</span></span>
+    <h1 data-ix-words>Vingt et une micro-interactions pour le tableau des marchés</h1>
+    <p>Kit <code>interactions.css</code> + <code>interactions.js</code>, sans bibliothèque. Chaque carte montre l'effet en action et l'endroit où il sert dans le tableau. Les animations se coupent si votre système demande moins de mouvement.</p>
+  </div>
+</header>
+
+<main class="wrap grid">
+
+  <article class="card glass" id="i01">
+    <header><span class="no">01</span><h2>Inclinaison 3D</h2></header>
+    <p class="use"><b>Usage :</b> les tuiles des marchés suivent la souris, avec un reflet de glace. Rien au toucher.</p>
+    <div class="stage"><div class="tiles">
+      <button type="button" class="tile glass ix-tilt"><div class="n">CAC 40</div><div class="p">7 512,34</div><div class="c up">+0,42 %</div><svg viewBox="0 0 100 24" aria-hidden="true"><path d="M0 18 15 15 30 17 45 10 60 12 75 6 100 4" fill="none" stroke="var(--ix-up)" stroke-width="2"/></svg></button>
+      <button type="button" class="tile glass ix-tilt"><div class="n">Bitcoin</div><div class="p">87 420 $</div><div class="c down">−1,85 %</div><svg viewBox="0 0 100 24" aria-hidden="true"><path d="M0 5 15 8 30 6 45 13 60 11 75 17 100 19" fill="none" stroke="var(--ix-down)" stroke-width="2"/></svg></button>
+      <button type="button" class="tile glass ix-tilt" data-ix-tilt="12"><div class="n">Or (once)</div><div class="p">2 641 $</div><div class="c up">+0,31 %</div><svg viewBox="0 0 100 24" aria-hidden="true"><path d="M0 16 20 14 40 15 60 9 80 10 100 6" fill="none" stroke="var(--ix-up)" stroke-width="2"/></svg></button>
+    </div></div>
+  </article>
+
+  <article class="card glass" id="i02">
+    <header><span class="no">02</span><h2>Chiffre qui saute</h2></header>
+    <p class="use"><b>Usage :</b> le cours et la variation s'animent à chaque mise à jour, teinte verte ou framboise selon le sens.</p>
+    <div class="stage col">
+      <div class="row"><span class="mute">CAC 40</span></div>
+      <div class="row"><span class="big" id="px">7 512,34</span><span class="up" id="pc" style="font-weight:700">+0,42 %</span></div>
+      <div class="row"><button class="ix-btn ix-btn--ghost" type="button" id="tick">Simuler une cotation</button></div>
+    </div>
+  </article>
+
+  <article class="card glass" id="i03">
+    <header><span class="no">03</span><h2>Libellé qui change d'état</h2></header>
+    <p class="use"><b>Usage :</b> le bouton d'actualisation passe par « Actualisation… » puis « À jour ».</p>
+    <div class="stage"><button class="ix-btn" type="button" id="refresh" style="min-width:170px"><span class="ix-swap" aria-live="polite"><span>Actualiser</span></span></button></div>
+  </article>
+
+  <article class="card glass" id="i04">
+    <header><span class="no">04</span><h2>Confettis</h2></header>
+    <p class="use"><b>Usage :</b> petite fête quand on épingle son tout premier favori.</p>
+    <div class="stage"><button class="ix-btn" type="button" id="confetti-btn">Épingler mon premier favori</button></div>
+  </article>
+
+  <article class="card glass" id="i05">
+    <header><span class="no">05</span><h2>Plus → détails</h2></header>
+    <p class="use"><b>Usage :</b> ouvrir le détail d'un marché (ouverture, plus haut, plus bas, volume).</p>
+    <div class="stage col">
+      <div class="row"><div class="grow"><b>Bitcoin</b> <span class="mute">BTC</span><br><span class="down" style="font-weight:700">87 420 $ · −1,85 %</span></div>
+        <button class="ix-plus" type="button" aria-expanded="false" aria-controls="det-btc"><span class="ix-sr">Détails de Bitcoin</span></button></div>
+      <div class="ix-collapse" id="det-btc"><div><dl class="det">
+        <dt>Ouverture</dt><dd>89 050 $</dd><dt>Plus haut 24 h</dt><dd>89 610 $</dd><dt>Plus bas 24 h</dt><dd>86 980 $</dd><dt>Volume 24 h</dt><dd>31,2 Md $</dd>
+      </dl></div></div>
+    </div>
+  </article>
+
+  <article class="card glass" id="i06">
+    <header><span class="no">06</span><h2>Icône qui se transforme</h2></header>
+    <p class="use"><b>Usage :</b> « Copier le lien » d'un marché : l'icône devient une coche.</p>
+    <div class="stage">
+      <button class="ix-btn ix-btn--ghost ix-iconswap" type="button" data-ix-copy data-ix-copied="Lien copié">
+        <span class="ix-ics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        Copier le lien
+      </button>
+      <button class="ix-icon-btn ix-iconswap" type="button" data-ix-copy aria-label="Copier le lien">
+        <span class="ix-ics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      </button>
+    </div>
+  </article>
+
+  <article class="card glass" id="i07">
+    <header><span class="no">07</span><h2>Coche de réussite</h2></header>
+    <p class="use"><b>Usage :</b> confirmer l'enregistrement d'une alerte de cours.</p>
+    <div class="stage"><button class="ix-btn" type="button" id="save-alert">Enregistrer l'alerte</button><span id="ok-box" style="display:inline-flex;align-items:center;gap:10px"></span></div>
+  </article>
+
+  <article class="card glass" id="i08">
+    <header><span class="no">08</span><h2>Groupe de sources</h2></header>
+    <p class="use"><b>Usage :</b> les sources d'une actualité, en monogrammes ; elles s'écartent au survol avec leur nom.</p>
+    <div class="stage">
+      <ul class="ix-avatars" aria-label="Sources de l'article">
+        <li class="ix-av" tabindex="0" style="--ix-c:#1f8fd6" data-name="Reuters"><span aria-hidden="true">R</span><span class="ix-sr">Reuters</span></li>
+        <li class="ix-av" tabindex="0" style="--ix-c:#14a38b" data-name="AFP"><span aria-hidden="true">A</span><span class="ix-sr">AFP</span></li>
+        <li class="ix-av" tabindex="0" style="--ix-c:#6b5bd6" data-name="Bloomberg"><span aria-hidden="true">B</span><span class="ix-sr">Bloomberg</span></li>
+        <li class="ix-av" tabindex="0" style="--ix-c:#c2410c" data-name="Les Échos"><span aria-hidden="true">É</span><span class="ix-sr">Les Échos</span></li>
+        <li class="ix-av" tabindex="0" style="--ix-c:#0b4f86" data-name="Banque centrale"><span aria-hidden="true">BC</span><span class="ix-sr">Banque centrale</span></li>
+      </ul>
+      <span class="mute" style="font-size:14px">5 sources</span>
+    </div>
+  </article>
+
+  <article class="card glass" id="i09">
+    <header><span class="no">09</span><h2>Pile de cartes</h2></header>
+    <p class="use"><b>Usage :</b> trois gros titres empilés qui s'éventaillent au survol ou au clavier.</p>
+    <div class="stage stack-stage">
+      <div class="ix-stack">
+        <a class="news-card glass" href="#i09"><small style="background:#1f8fd6">Marchés</small><b>Les Bourses européennes finissent en hausse</b><span>Il y a 12 min</span></a>
+        <a class="news-card glass" href="#i09"><small style="background:#c2410c">Crypto</small><b>Le bitcoin recule sous 88 000 $</b><span>Il y a 25 min</span></a>
+        <a class="news-card glass" href="#i09"><small style="background:#7a5a10">Matières</small><b>L'once d'or proche de son record</b><span>Il y a 1 h</span></a>
+      </div>
+    </div>
+  </article>
+
+  <article class="card glass" id="i10">
+    <header><span class="no">10</span><h2>Champ en erreur</h2></header>
+    <p class="use"><b>Usage :</b> seuil d'alerte invalide : le champ tremble, se borde de rouge et explique.</p>
+    <form class="stage col" id="alert-form" novalidate>
+      <div class="ix-field">
+        <label for="seuil">Seuil d'alerte (variation en %)</label>
+        <input class="ix-input" id="seuil" inputmode="decimal" placeholder="ex. 2,5" autocomplete="off">
+        <p class="ix-field-msg"></p>
+      </div>
+      <div class="row"><button class="ix-btn" type="submit">Valider</button></div>
+    </form>
+  </article>
+
+  <article class="card glass" id="i11">
+    <header><span class="no">11</span><h2>Recherche effacée en fondu</h2></header>
+    <p class="use"><b>Usage :</b> filtrer « Tous les marchés » ; la croix (ou Échap) dissout le texte.</p>
+    <div class="stage col">
+      <div class="ix-search">
+        <svg class="ix-search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input class="ix-input" type="search" id="q" value="Bitcoin" placeholder="Rechercher un marché…" aria-label="Rechercher un marché">
+      </div>
+      <ul class="list" id="q-list">
+        <li>CAC 40<span class="up">+0,42 %</span></li><li>Bitcoin<span class="down">−1,85 %</span></li><li>Ethereum<span class="down">−2,10 %</span></li>
+        <li>Or (once)<span class="up">+0,31 %</span></li><li>Euro / dinar<span class="mute">+0,02 %</span></li><li>S&amp;P 500<span class="up">+0,18 %</span></li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="card glass" id="i12">
+    <header><span class="no">12</span><h2>Squelettes et apparition</h2></header>
+    <p class="use"><b>Usage :</b> pendant le chargement des tuiles, actualités ou lignes, puis apparition en cascade.</p>
+    <div class="stage col">
+      <div class="skel-grid" id="skel-tiles"></div>
+      <table class="skel-table"><tbody id="skel-rows"></tbody></table>
+      <div class="row"><button class="ix-btn ix-btn--ghost" type="button" id="reload-tiles">Recharger les tuiles</button><button class="ix-btn ix-btn--ghost" type="button" id="reload-rows">Recharger les lignes</button></div>
+    </div>
+  </article>
+
+  <article class="card glass" id="i13">
+    <header><span class="no">13</span><h2>Titre révélé mot à mot</h2></header>
+    <p class="use"><b>Usage :</b> les titres de section apparaissent quand on les fait défiler.</p>
+    <div class="stage col">
+      <h3 class="reveal-h" data-ix-words id="reveal-h">Les plus fortes hausses de la séance</h3>
+      <div class="row"><button class="ix-btn ix-btn--ghost" type="button" id="replay">Rejouer</button></div>
+    </div>
+  </article>
+
+  <article class="card glass" id="i14">
+    <header><span class="no">14</span><h2>Texte miroitant</h2></header>
+    <p class="use"><b>Usage :</b> l'étiquette « EN DIRECT » quand les données sont fraîches.</p>
+    <div class="stage">
+      <span class="ix-live"><span class="ix-live-dot" aria-hidden="true"></span><span class="ix-shimmer">En direct</span></span>
+      <span class="ix-live" style="color:var(--ix-blue);background:var(--ix-hover);border-color:transparent"><span class="ix-live-dot" aria-hidden="true"></span><span class="ix-shimmer">Marché ouvert</span></span>
+    </div>
+  </article>
+
+  <article class="card glass" id="i15">
+    <header><span class="no">15</span><h2>Fond organique</h2></header>
+    <p class="use"><b>Usage :</b> fond de l'accueil : nappes lentes et douces, uniquement en CSS.</p>
+    <div class="stage" style="padding:0;border:0"><div class="blob-box glass"><div class="ix-blobs" style="--ix-blob-w:110%;--ix-blob-h:150%"></div>Banquise vivante</div></div>
+  </article>
+
+  <article class="card glass" id="i16">
+    <header><span class="no">16</span><h2>Liste déroulante</h2></header>
+    <p class="use"><b>Usage :</b> choisir la période du graphique. Flèches, Entrée, Échap, clic à l'extérieur.</p>
+    <div class="stage" style="min-height:150px;align-items:flex-start">
+      <div id="periode"></div>
+      <div class="ix-dd" data-ix-label="Devise" data-ix-options="EUR|USD|DZD|GBP" data-ix-value="EUR"></div>
+    </div>
+  </article>
+
+  <article class="card glass" id="i17">
+    <header><span class="no">17</span><h2>Menu qui se transforme</h2></header>
+    <p class="use"><b>Usage :</b> sur téléphone, le hamburger devient une croix et ouvre le menu (voir aussi la barre du haut).</p>
+    <div class="stage" style="min-height:290px;align-items:flex-start;justify-content:flex-end">
+      <div style="position:relative">
+        <button class="ix-burger" type="button" aria-expanded="false" aria-controls="menu-demo" aria-label="Ouvrir le menu"><i></i><i></i><i></i></button>
+        <nav class="ix-drawer" id="menu-demo" aria-label="Menu de démonstration">
+          <a href="#i17">Accueil</a><a href="#i17">Gros titres</a><a href="#i17">Classements</a><a href="#i17">Tous les marchés</a><a href="#i17">Sources</a>
+        </nav>
+      </div>
+    </div>
+  </article>
+
+  <article class="card glass" id="i18">
+    <header><span class="no">18</span><h2>Notifications</h2></header>
+    <p class="use"><b>Usage :</b> « Données mises à jour », « Alerte enregistrée », « Source injoignable ». Pause au survol.</p>
+    <div class="stage">
+      <button class="ix-btn ix-btn--ghost" type="button" data-toast="info">Information</button>
+      <button class="ix-btn ix-btn--ghost" type="button" data-toast="success">Succès</button>
+      <button class="ix-btn ix-btn--ghost" type="button" data-toast="error">Erreur</button>
+    </div>
+  </article>
+
+  <article class="card glass" id="i19">
+    <header><span class="no">19</span><h2>Favori</h2></header>
+    <p class="use"><b>Usage :</b> épingler un marché en favori ; le premier favori lance les confettis.</p>
+    <div class="stage">
+      <button class="ix-like" type="button" aria-pressed="false" aria-label="Or en favori"><span class="ix-like-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17l-5.38 2.85 1.03-6L3.3 9.6l6-.9z"/></svg></span><span class="ix-like-n">128</span></button>
+      <button class="ix-like" type="button" aria-pressed="true" aria-label="Bitcoin en favori"><span class="ix-like-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1z"/></svg></span><span class="ix-like-n">2 041</span></button>
+    </div>
+  </article>
+
+  <article class="card glass" id="i20">
+    <header><span class="no">20</span><h2>Soleil / lune</h2></header>
+    <p class="use"><b>Usage :</b> passer du thème clair au thème sombre ; le choix est retenu.</p>
+    <div class="stage"><button class="ix-theme" type="button" aria-label="Thème sombre"></button><span class="mute" id="theme-name" style="font-size:14px"></span></div>
+  </article>
+
+  <article class="card glass" id="i21">
+    <header><span class="no">21</span><h2>Cases à cocher</h2></header>
+    <p class="use"><b>Usage :</b> filtres par catégorie de la table « Tous les marchés ».</p>
+    <fieldset class="stage col" style="margin:0">
+      <legend class="ix-sr">Catégories affichées</legend>
+      <div class="chk">
+        <label class="ix-check"><input type="checkbox" checked> Actions</label>
+        <label class="ix-check"><input type="checkbox" checked> Crypto</label>
+        <label class="ix-check"><input type="checkbox"> Matières premières</label>
+        <label class="ix-check"><input type="checkbox"> Devises</label>
+        <label class="ix-check"><input type="checkbox"> Algérie</label>
+      </div>
+      <span class="mute" style="font-size:14px"><span id="cat-n">2</span> catégories affichées</span>
+    </fieldset>
+  </article>
+
+</main>
+<p class="foot wrap">Kit IX · aucune bibliothèque, aucun CDN · respecte « moins de mouvement ».</p>
+
+<script src="interactions.js"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+
+  /* 02 chiffres */
+  var px = $('#px'), pc = $('#pc'), price = 7512.34, open0 = 7481;
+  IX.setNumber(px, price, { decimals: 2 });
+  IX.setNumber(pc, (price / open0 - 1) * 100, { decimals: 2, suffix: ' %', prefix: '+' });
+  $('#tick').addEventListener('click', function () {
+    price = Math.round((price + (Math.random() - 0.48) * 40) * 100) / 100;
+    var ch = (price / open0 - 1) * 100;
+    IX.setNumber(px, price);
+    IX.setNumber(pc, ch, { prefix: ch >= 0 ? '+' : '' });
+    pc.classList.toggle('up', ch >= 0); pc.classList.toggle('down', ch < 0);
+  });
+
+  /* 03 libellé */
+  var rb = $('#refresh');
+  rb.addEventListener('click', function () {
+    rb.disabled = true; IX.swapText(rb, 'Actualisation…');
+    setTimeout(function () { IX.swapText(rb, 'À jour ✓'); }, 1300);
+    setTimeout(function () { IX.swapText(rb, 'Actualiser'); rb.disabled = false; }, 3000);
+  });
+
+  /* 04 confettis */
+  $('#confetti-btn').addEventListener('click', function (e) {
+    IX.confetti(e.currentTarget);
+    IX.toast('Premier favori épinglé : Or (once).', { type: 'success' });
+  });
+
+  /* 07 réussite */
+  $('#save-alert').addEventListener('click', function () {
+    var w = IX.success($('#ok-box'), 'Alerte enregistrée');
+    w.style.width = w.style.height = '40px';
+  });
+
+  /* 10 champ en erreur */
+  $('#alert-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var inp = $('#seuil'), v = parseFloat(inp.value.replace(',', '.').replace('−', '-'));
+    if (!inp.value.trim() || isNaN(v) || v < -50 || v > 50) IX.shake(inp, 'Entrez un nombre entre −50 et 50.');
+    else { IX.clearError(inp); IX.toast('Alerte enregistrée à ' + v.toLocaleString('fr-FR') + ' %.', { type: 'success' }); }
+  });
+
+  /* 11 recherche */
+  var q = $('#q');
+  function filter() {
+    var s = q.value.trim().toLowerCase();
+    document.querySelectorAll('#q-list li').forEach(function (li) { li.hidden = s && li.firstChild.textContent.toLowerCase().indexOf(s) < 0; });
+  }
+  q.addEventListener('input', filter); filter();
+
+  /* 12 squelettes */
+  var tiles = $('#skel-tiles'), rows = $('#skel-rows');
+  var T = [['CAC 40', '7 512,34', '+0,42 %', 'up'], ['DAX', '19 805', '+0,27 %', 'up'], ['Nikkei', '39 470', '−0,61 %', 'down']];
+  var R = [['Bitcoin', '87 420 $', '−1,85 %', 'down'], ['Ethereum', '3 182 $', '−2,10 %', 'down'], ['Or', '2 641 $', '+0,31 %', 'up'], ['Pétrole Brent', '73,4 $', '+0,8 %', 'up']];
+  function loadTiles() {
+    IX.skeleton(tiles, 'tile', 3);
+    setTimeout(function () {
+      tiles.innerHTML = T.map(function (t) { return '<div class="tile glass"><div class="n">' + t[0] + '</div><div class="p">' + t[1] + '</div><div class="c ' + t[3] + '">' + t[2] + '</div></div>'; }).join('');
+      IX.reveal(tiles);
+    }, 1400);
+  }
+  function loadRows() {
+    IX.skeleton(rows, 'row', 4);
+    setTimeout(function () {
+      rows.innerHTML = R.map(function (r) { return '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td><td class="' + r[3] + '">' + r[2] + '</td></tr>'; }).join('');
+      IX.reveal(rows);
+    }, 1600);
+  }
+  $('#reload-tiles').addEventListener('click', loadTiles);
+  $('#reload-rows').addEventListener('click', loadRows);
+  loadTiles(); loadRows();
+
+  /* 13 rejouer */
+  $('#replay').addEventListener('click', function () { IX.replayWords($('#reveal-h')); });
+
+  /* 16 liste déroulante */
+  IX.dropdown($('#periode'), {
+    label: 'Période du graphique', value: '7j',
+    options: [{ value: '24h', label: '24 heures' }, { value: '7j', label: '7 jours' }, { value: '30j', label: '30 jours' }, { value: '1a', label: '1 an' }],
+    onChange: function (v, o) { IX.toast('Période : ' + o.label, { type: 'info', timeout: 2500 }); }
+  });
+
+  /* 18 notifications */
+  var MSG = { info: 'Données mises à jour il y a quelques secondes.', success: 'Alerte enregistrée : Bitcoin sous 85 000 $.', error: 'Source injoignable : nouvel essai dans 30 s.' };
+  document.querySelectorAll('[data-toast]').forEach(function (b) {
+    b.addEventListener('click', function () { var t = b.getAttribute('data-toast'); IX.toast(MSG[t], { type: t }); });
+  });
+
+  /* 19 premier favori → confettis */
+  var firstFav = true;
+  document.addEventListener('ix:like', function (e) {
+    if (e.detail.pressed && firstFav) { firstFav = false; IX.confetti(e.target); }
+  });
+
+  /* 20 thème */
+  function themeName() { $('#theme-name').textContent = IX.getTheme() === 'dark' ? 'Thème sombre actif' : 'Thème clair actif'; }
+  document.addEventListener('ix:theme', themeName); themeName();
+
+  /* 21 filtres */
+  var nEl = $('#cat-n');
+  IX.setNumber(nEl, 2, { decimals: 0, flash: false });
+  document.querySelector('.chk').addEventListener('change', function () {
+    IX.setNumber(nEl, document.querySelectorAll('.chk input:checked').length);
+  });
+})();
+</script>
+</body>
+</html>

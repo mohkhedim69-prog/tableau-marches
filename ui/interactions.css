@@ -1,0 +1,379 @@
+/* ==========================================================================
+   Kit IX : micro-interactions du tableau des marchés
+   Glace givrée, ombres 3D, Space Grotesk + Inter. Aucune bibliothèque.
+   Toutes les classes sont préfixées ix-, toutes les variables --ix-.
+   Thème sombre : <html data-theme="dark">
+   ========================================================================== */
+
+:root{
+  --ix-ink:#0b2a3c;--ix-mute:#55707f;--ix-blue:#1f8fd6;--ix-blue-2:#1679c0;
+  --ix-up:#06835c;--ix-down:#d4145a;--ix-fav:#e39b0b;--ix-sun:#e8a317;
+  --ix-line:rgba(11,42,60,.1);
+  --ix-glass:linear-gradient(140deg,rgba(255,255,255,.82),rgba(255,255,255,.5));
+  --ix-solid:rgba(255,255,255,.9);
+  --ix-border:rgba(255,255,255,.9);
+  --ix-field:rgba(255,255,255,.7);
+  --ix-hover:rgba(31,143,214,.1);
+  --ix-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 -1px 0 rgba(140,190,215,.25) inset,0 26px 50px -28px rgba(10,60,95,.45),0 6px 14px -6px rgba(10,60,95,.14);
+  --ix-shadow-sm:0 1px 0 rgba(255,255,255,.95) inset,0 6px 14px -8px rgba(10,60,95,.35);
+  --ix-pop-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 24px 48px -18px rgba(10,60,95,.42),0 8px 18px -10px rgba(10,60,95,.22);
+  --ix-inset:inset 0 2px 6px rgba(10,60,95,.08);
+  --ix-skel:rgba(11,42,60,.07);--ix-skel-hi:rgba(255,255,255,.75);
+  --ix-tip-bg:#0b2a3c;--ix-tip-ink:#fff;--ix-av-ring:#fff;
+  --ix-glare:rgba(255,255,255,.6);--ix-shine:#fff;
+  --ix-blob-1:#a6defa;--ix-blob-2:#c9dcff;--ix-blob-3:#bff0e6;--ix-blob-4:#dff3ff;
+  --ix-spring:cubic-bezier(.34,1.56,.64,1);
+  --ix-out:cubic-bezier(.22,1,.36,1);
+  --ix-t1:160ms;--ix-t2:280ms;--ix-t3:420ms;
+  --ix-r:16px;
+  --ix-display:"Space Grotesk",Inter,system-ui,sans-serif;
+}
+
+/* Thème sombre : verre bleu nuit profond */
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --ix-ink:#e4f0f8;--ix-mute:#93abbd;--ix-blue:#5ab8f2;--ix-blue-2:#2f8fd4;
+  --ix-up:#3ad69f;--ix-down:#ff6f9b;--ix-fav:#ffc94d;--ix-sun:#cfe2ff;
+  --ix-line:rgba(160,205,240,.12);
+  --ix-glass:linear-gradient(140deg,rgba(38,66,102,.7),rgba(15,31,56,.58));
+  --ix-solid:rgba(17,35,61,.94);
+  --ix-border:rgba(150,200,240,.16);
+  --ix-field:rgba(8,22,42,.55);
+  --ix-hover:rgba(90,184,242,.14);
+  --ix-shadow:0 1px 0 rgba(180,220,255,.12) inset,0 -1px 0 rgba(0,0,0,.3) inset,0 26px 50px -28px rgba(0,0,0,.85),0 6px 14px -6px rgba(0,0,0,.45);
+  --ix-shadow-sm:0 1px 0 rgba(180,220,255,.1) inset,0 6px 14px -8px rgba(0,0,0,.6);
+  --ix-pop-shadow:0 1px 0 rgba(180,220,255,.12) inset,0 24px 48px -18px rgba(0,0,0,.8),0 8px 18px -10px rgba(0,0,0,.5);
+  --ix-inset:inset 0 2px 6px rgba(0,0,0,.3);
+  --ix-skel:rgba(160,205,240,.08);--ix-skel-hi:rgba(160,205,240,.16);
+  --ix-tip-bg:#e4f0f8;--ix-tip-ink:#0b2a3c;--ix-av-ring:#132b4a;
+  --ix-glare:rgba(150,205,255,.22);--ix-shine:#d4fff0;
+  --ix-blob-1:#123f6b;--ix-blob-2:#1c2c66;--ix-blob-3:#0c4a4e;--ix-blob-4:#183a5e;
+  /* pont avec les variables de template.html */
+  --ink:var(--ix-ink);--mute:var(--ix-mute);--blue:var(--ix-blue);--up:var(--ix-up);--down:var(--ix-down);
+  --line:var(--ix-line);--glass:var(--ix-glass);--shadow:var(--ix-shadow);
+}
+html[data-theme="dark"] body{color:var(--ix-ink);
+  background:radial-gradient(1200px 700px at 8% -10%,#123a5c 0,transparent 60%),radial-gradient(900px 600px at 100% 10%,#1a2a5a 0,transparent 55%),radial-gradient(900px 700px at 50% 110%,#0d3b44 0,transparent 60%),#081627}
+html[data-theme="dark"] .glass{border-color:var(--ix-border)}
+
+/* ---------- utilitaires ---------- */
+.ix-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+[class^="ix-"]:focus-visible,[class*=" ix-"]:focus-visible{outline:3px solid var(--ix-blue);outline-offset:2px}
+.ix-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:12px;font:700 15px Inter,system-ui,sans-serif;color:#fff;cursor:pointer;
+  background:linear-gradient(180deg,#3aa6ea,#1679c0);box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 10px 20px -10px rgba(22,121,192,.8);transition:transform var(--ix-t1) var(--ix-out),filter var(--ix-t1)}
+.ix-btn:hover{filter:brightness(1.06)}
+.ix-btn:active{transform:scale(.97)}
+.ix-btn:disabled{opacity:.7;cursor:default}
+.ix-btn--ghost{color:var(--ix-ink);background:var(--ix-glass);border:1px solid var(--ix-border);box-shadow:var(--ix-shadow-sm)}
+.ix-icon-btn,.ix-theme,.ix-burger,.ix-plus{position:relative;display:inline-grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border-radius:12px;cursor:pointer;
+  color:var(--ix-ink);background:var(--ix-glass);border:1px solid var(--ix-border);box-shadow:var(--ix-shadow-sm);
+  -webkit-tap-highlight-color:transparent;transition:transform var(--ix-t2) var(--ix-spring),background-color var(--ix-t2),color var(--ix-t2)}
+.ix-icon-btn:active,.ix-theme:active,.ix-burger:active,.ix-plus:active{transform:scale(.92)}
+.ix-icon-btn svg{width:20px;height:20px}
+
+/* ---------- 1. inclinaison 3D ---------- */
+.ix-tilt{position:relative;transform:perspective(900px) rotateX(var(--ix-rx,0deg)) rotateY(var(--ix-ry,0deg)) scale(var(--ix-ts,1));
+  transition:transform var(--ix-t3) var(--ix-out);transform-style:preserve-3d;will-change:transform}
+.ix-tilt.ix-tilting{--ix-ts:1.025;transition:transform 90ms linear}
+.ix-tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;opacity:0;
+  background:radial-gradient(circle at var(--ix-gx,50%) var(--ix-gy,0%),var(--ix-glare),transparent 58%);transition:opacity var(--ix-t2)}
+.ix-tilt.ix-tilting::after{opacity:1}
+
+/* ---------- 2. chiffres qui changent ---------- */
+.ix-num{display:inline-block;font-variant-numeric:tabular-nums;border-radius:6px;padding:0 .14em;margin:0 -.14em}
+.ix-num.ix-pop{animation:ix-pop var(--ix-t3) var(--ix-spring)}
+.ix-num.ix-pop.ix-flash-up{animation:ix-pop var(--ix-t3) var(--ix-spring),ix-flash-up 1.1s var(--ix-out)}
+.ix-num.ix-pop.ix-flash-down{animation:ix-pop var(--ix-t3) var(--ix-spring),ix-flash-down 1.1s var(--ix-out)}
+@keyframes ix-pop{0%{transform:scale(.9);filter:blur(2px);opacity:.45}}
+@keyframes ix-flash-up{0%,35%{color:var(--ix-up);background-color:color-mix(in srgb,var(--ix-up) 16%,transparent)}}
+@keyframes ix-flash-down{0%,35%{color:var(--ix-down);background-color:color-mix(in srgb,var(--ix-down) 14%,transparent)}}
+
+/* ---------- 3. libellé qui change d'état ---------- */
+.ix-swap{display:inline-grid;overflow:hidden;vertical-align:bottom;padding-block:.12em;margin-block:-.12em}
+.ix-swap>span{grid-area:1/1;white-space:nowrap}
+.ix-swap-in{animation:ix-swap-in var(--ix-t2) var(--ix-out) both}
+.ix-swap-out{animation:ix-swap-out var(--ix-t2) var(--ix-out) both}
+@keyframes ix-swap-in{from{transform:translateY(90%);opacity:0;filter:blur(2px)}}
+@keyframes ix-swap-out{to{transform:translateY(-90%);opacity:0;filter:blur(2px)}}
+
+/* ---------- 4. confettis ---------- */
+.ix-confetti{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:9999}
+.ix-confetti i{position:absolute;left:-4px;top:-3px;width:8px;height:5px;border-radius:2px;background:var(--ix-c);opacity:0;
+  animation:ix-confetti var(--ix-d,900ms) forwards}
+.ix-confetti i:nth-child(3n){width:6px;height:6px;border-radius:50%}
+.ix-confetti i:nth-child(4n){width:3px;height:9px}
+@keyframes ix-confetti{
+  0%{transform:translate(0,0) rotate(0) scale(.5);opacity:1;animation-timing-function:cubic-bezier(.12,.75,.3,1)}
+  45%{transform:translate(var(--ix-x),var(--ix-y)) rotate(calc(var(--ix-r)*.5)) scale(1);opacity:1;animation-timing-function:cubic-bezier(.5,0,.9,.6)}
+  100%{transform:translate(calc(var(--ix-x)*1.2),calc(var(--ix-y) + 90px)) rotate(var(--ix-r)) scale(.9);opacity:0}}
+
+/* ---------- 5. plus → détails ---------- */
+.ix-plus{border-radius:50%;width:40px;height:40px}
+.ix-plus::before,.ix-plus::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:2px;margin:-1px 0 0 -7px;border-radius:2px;background:currentColor;
+  transition:transform var(--ix-t3) var(--ix-spring)}
+.ix-plus::after{transform:rotate(90deg)}
+.ix-plus[aria-expanded="true"]{color:#fff;background:var(--ix-blue);border-color:transparent}
+.ix-plus[aria-expanded="true"]::before{transform:rotate(135deg)}
+.ix-plus[aria-expanded="true"]::after{transform:rotate(225deg)}
+.ix-collapse{display:grid;grid-template-rows:0fr;visibility:hidden;
+  transition:grid-template-rows var(--ix-t3) var(--ix-out),visibility 0s var(--ix-t3)}
+.ix-collapse>*{min-height:0;overflow:hidden;opacity:0;transform:translateY(-6px);transition:opacity var(--ix-t2),transform var(--ix-t3) var(--ix-out)}
+.ix-collapse.ix-open{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows var(--ix-t3) var(--ix-out)}
+.ix-collapse.ix-open>*{opacity:1;transform:none;transition-delay:60ms}
+
+/* ---------- 6. icône qui se transforme ---------- */
+.ix-iconswap{display:inline-flex;align-items:center;gap:8px}
+.ix-iconswap .ix-ics{display:inline-grid;place-items:center;width:20px;height:20px}
+.ix-iconswap .ix-ics>svg{grid-area:1/1;width:20px;height:20px;transition:transform var(--ix-t2) var(--ix-spring),opacity var(--ix-t1),filter var(--ix-t2)}
+.ix-iconswap .ix-ics>svg:last-child{opacity:0;transform:scale(.3) rotate(-60deg);filter:blur(2px)}
+.ix-iconswap.ix-on .ix-ics>svg:first-child{opacity:0;transform:scale(.3) rotate(60deg);filter:blur(2px)}
+.ix-iconswap.ix-on .ix-ics>svg:last-child{opacity:1;transform:none;filter:none;color:var(--ix-up)}
+
+/* ---------- 7. coche de réussite ---------- */
+.ix-success{display:inline-block;width:56px;height:56px;color:var(--ix-up);animation:ix-pop .5s var(--ix-spring) both}
+.ix-success svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ix-success circle{stroke-dasharray:1;stroke-dashoffset:1;transform:rotate(-90deg);transform-origin:center;transform-box:fill-box;
+  animation:ix-draw .45s var(--ix-out) forwards,ix-fill .4s ease .35s forwards}
+.ix-success path{stroke-dasharray:1;stroke-dashoffset:1;animation:ix-draw .32s var(--ix-out) .32s forwards}
+@keyframes ix-draw{to{stroke-dashoffset:0}}
+@keyframes ix-fill{to{fill:color-mix(in srgb,currentColor 12%,transparent)}}
+
+/* ---------- 8. groupe de sources ---------- */
+.ix-avatars{display:flex;list-style:none;margin:0;padding:0 var(--ix-av-room,44px) 0 10px} /* place réservée à l'écartement */
+.ix-av{position:relative;display:grid;place-items:center;width:40px;height:40px;margin-left:-10px;border-radius:50%;cursor:default;
+  font:700 15px/1 var(--ix-display);color:#fff;background:var(--ix-c,var(--ix-blue));border:2px solid var(--ix-av-ring);
+  box-shadow:0 6px 14px -6px rgba(10,60,95,.45);transition:transform var(--ix-t3) var(--ix-spring);outline-offset:3px}
+.ix-av:nth-child(2){--ix-i:1}.ix-av:nth-child(3){--ix-i:2}.ix-av:nth-child(4){--ix-i:3}.ix-av:nth-child(5){--ix-i:4}
+.ix-av:nth-child(6){--ix-i:5}.ix-av:nth-child(7){--ix-i:6}.ix-av:nth-child(8){--ix-i:7}
+.ix-avatars:hover .ix-av,.ix-avatars:focus-within .ix-av{transform:translateX(calc(var(--ix-i,0)*12px))}
+.ix-avatars .ix-av:hover,.ix-avatars .ix-av:focus-visible{z-index:2;transform:translateX(calc(var(--ix-i,0)*12px)) translateY(-4px) scale(1.08)}
+.ix-av::after{content:attr(data-name);position:absolute;bottom:calc(100% + 10px);left:50%;padding:5px 9px;border-radius:8px;white-space:nowrap;pointer-events:none;
+  font:600 12px/1.2 Inter,system-ui,sans-serif;color:var(--ix-tip-ink);background:var(--ix-tip-bg);box-shadow:0 8px 20px -8px rgba(0,0,0,.4);
+  opacity:0;transform:translate(-50%,4px) scale(.94);transition:opacity var(--ix-t1),transform var(--ix-t2) var(--ix-spring)}
+.ix-av:hover::after,.ix-av:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 9. pile de cartes ---------- */
+.ix-stack{--ix-fan:56%;display:grid;position:relative;isolation:isolate;padding:4px 0 22px}
+.ix-stack.ix-stack>*{background:var(--ix-solid)}
+.ix-stack>*{grid-area:1/1;transform-origin:50% 100%;transition:transform var(--ix-t3) var(--ix-spring),opacity var(--ix-t2),box-shadow var(--ix-t2)}
+.ix-stack>:nth-child(1){z-index:3}
+.ix-stack>:nth-child(2){z-index:2;transform:translateY(10px) scale(.95);opacity:.85}
+.ix-stack>:nth-child(3){z-index:1;transform:translateY(20px) scale(.9);opacity:.65}
+@media(hover:hover){
+  .ix-stack:hover>:nth-child(1){transform:translateY(-6px)}
+  .ix-stack:hover>:nth-child(2){transform:translateX(calc(var(--ix-fan)*-1)) rotate(-6deg) scale(.92);opacity:1}
+  .ix-stack:hover>:nth-child(3){transform:translateX(var(--ix-fan)) rotate(6deg) scale(.92);opacity:1}}
+.ix-stack:focus-within>:nth-child(1),.ix-stack.ix-fan>:nth-child(1){transform:translateY(-6px)}
+.ix-stack:focus-within>:nth-child(2),.ix-stack.ix-fan>:nth-child(2){transform:translateX(calc(var(--ix-fan)*-1)) rotate(-6deg) scale(.92);opacity:1}
+.ix-stack:focus-within>:nth-child(3),.ix-stack.ix-fan>:nth-child(3){transform:translateX(var(--ix-fan)) rotate(6deg) scale(.92);opacity:1}
+.ix-stack>:focus-visible,.ix-stack>:hover{z-index:4}
+@media(max-width:560px){.ix-stack{--ix-fan:30%}}
+
+/* ---------- 10. champ en erreur ---------- */
+.ix-field{display:grid;gap:6px}
+.ix-field label{font-size:14px;font-weight:600;color:var(--ix-ink)}
+.ix-input{width:100%;font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:1px solid var(--ix-border);border-radius:12px;
+  background:var(--ix-field);color:var(--ix-ink);box-shadow:var(--ix-inset);transition:border-color var(--ix-t2),box-shadow var(--ix-t2)}
+.ix-input::placeholder{color:var(--ix-mute);opacity:.8}
+.ix-input:focus-visible{outline:3px solid var(--ix-blue);outline-offset:1px}
+.ix-invalid .ix-input,.ix-input.ix-invalid,input.ix-invalid{border-color:var(--ix-down);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--ix-down) 18%,transparent),var(--ix-inset)}
+.ix-invalid .ix-input:focus-visible{outline-color:var(--ix-down)}
+.ix-field-msg{margin:0;min-height:1.35em;font-size:13px;font-weight:600;color:var(--ix-down);opacity:0;transform:translateY(-4px);
+  transition:opacity var(--ix-t1),transform var(--ix-t2) var(--ix-out)}
+.ix-invalid .ix-field-msg{opacity:1;transform:none}
+.ix-shaking{animation:ix-shake .42s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes ix-shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+
+/* ---------- 11. recherche effacée en fondu ---------- */
+.ix-search{position:relative;display:flex;align-items:center}
+.ix-search .ix-input,.ix-search input{padding-left:42px;padding-right:46px}
+.ix-search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.ix-search-ic{position:absolute;left:14px;width:18px;height:18px;color:var(--ix-mute);pointer-events:none}
+.ix-clear{position:absolute;right:2px;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:none;color:var(--ix-mute);cursor:pointer;
+  display:grid;place-items:center;visibility:hidden;opacity:0;transform:scale(.5) rotate(-90deg);
+  transition:opacity var(--ix-t1),transform var(--ix-t2) var(--ix-spring),visibility 0s var(--ix-t2),background-color var(--ix-t1)}
+.ix-clear svg{width:16px;height:16px}
+.ix-clear:hover{color:var(--ix-ink);background:var(--ix-hover)}
+.ix-search.ix-has .ix-clear{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+.ix-search.ix-dissolving input{color:transparent;caret-color:transparent}
+.ix-dissolve{position:absolute;display:flex;align-items:center;overflow:hidden;pointer-events:none}
+.ix-dissolve>span{display:flex;white-space:pre}
+.ix-dissolve>span>span{display:inline-block;animation:ix-dissolve .3s var(--ix-out) forwards}
+@keyframes ix-dissolve{to{opacity:0;filter:blur(5px);transform:translateY(-7px) scale(1.2)}}
+
+/* ---------- 12. squelettes de chargement ---------- */
+.ix-skel{position:relative;display:grid;gap:9px;align-content:start;padding:14px;border-radius:var(--ix-r);
+  background:var(--ix-glass);border:1px solid var(--ix-border);box-shadow:var(--ix-shadow-sm)}
+.ix-skel-b{position:relative;display:block;overflow:hidden;width:var(--ix-w,100%);height:var(--ix-h,12px);border-radius:6px;background:var(--ix-skel)}
+.ix-skel-b::after{content:"";position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,var(--ix-skel-hi),transparent);animation:ix-shimmer 1.5s ease-in-out infinite;animation-delay:calc(var(--ix-i,0)*90ms)}
+@keyframes ix-shimmer{to{transform:translateX(100%)}}
+.ix-skel-news{padding:0 0 14px;overflow:hidden}
+.ix-skel-news>.ix-skel-b{margin-inline:14px;width:calc(var(--ix-w,100%) - 28px)}
+.ix-skel-news>.ix-skel-media{margin:0 0 4px;width:100%;height:auto;aspect-ratio:16/9;border-radius:0}
+.ix-skel-row{display:flex;align-items:center;gap:14px;padding:12px 16px;border:0;border-radius:0;background:none;box-shadow:none;border-bottom:1px solid var(--ix-line)}
+.ix-skel-row .ix-skel-push{margin-left:auto}
+.ix-skel-tr td{padding:0!important}
+.ix-rise{animation:ix-rise .45s var(--ix-out) both;animation-delay:calc(var(--ix-i,0)*45ms)}
+@keyframes ix-rise{from{opacity:0;transform:translateY(12px)}}
+
+/* ---------- 13. titre révélé mot à mot ---------- */
+.ix-words .ix-w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
+.ix-words .ix-w>span{display:inline-block;transform:translateY(110%);transition:transform .45s var(--ix-out);transition-delay:calc(var(--ix-i,0)*55ms)}
+.ix-words.ix-in .ix-w>span{transform:none}
+
+/* ---------- 14. texte miroitant « EN DIRECT » ---------- */
+.ix-live{display:inline-flex;align-items:center;gap:8px;min-height:28px;padding:0 11px 0 9px;border-radius:999px;
+  font:700 12px/1 var(--ix-display);letter-spacing:.09em;text-transform:uppercase;color:var(--ix-up);
+  background:color-mix(in srgb,var(--ix-up) 11%,transparent);border:1px solid color-mix(in srgb,var(--ix-up) 22%,transparent)}
+.ix-live-dot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 color-mix(in srgb,currentColor 45%,transparent);animation:ix-ping 2s var(--ix-out) infinite}
+@keyframes ix-ping{70%,100%{box-shadow:0 0 0 7px transparent}}
+.ix-shimmer{color:inherit;background:linear-gradient(100deg,currentColor 38%,var(--ix-shine) 50%,currentColor 62%) 0 0/260% 100% no-repeat;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:ix-sweep 2.6s linear infinite}
+@keyframes ix-sweep{from{background-position:100% 0}to{background-position:0 0}}
+
+/* ---------- 15. fond organique ---------- */
+.ix-blobs{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:paint}
+.ix-blobs>i{position:absolute;width:var(--ix-blob-w,62vmax);height:var(--ix-blob-h,44vmax);border-radius:50%;opacity:.75;will-change:transform;
+  background:radial-gradient(closest-side,var(--ix-c),transparent);animation:ix-blob 26s ease-in-out infinite alternate}
+.ix-blobs>i:nth-child(1){--ix-c:var(--ix-blob-1);left:-20%;top:-45%}
+.ix-blobs>i:nth-child(2){--ix-c:var(--ix-blob-2);right:-25%;top:-30%;animation-duration:32s;animation-delay:-9s}
+.ix-blobs>i:nth-child(3){--ix-c:var(--ix-blob-3);left:10%;bottom:-55%;animation-duration:29s;animation-delay:-17s}
+.ix-blobs>i:nth-child(4){--ix-c:var(--ix-blob-4);right:5%;bottom:-40%;width:calc(var(--ix-blob-w,62vmax)*.65);height:calc(var(--ix-blob-h,44vmax)*.7);animation-duration:23s;animation-delay:-5s}
+@keyframes ix-blob{
+  0%{transform:translate3d(0,0,0) rotate(0) scale(1)}
+  35%{transform:translate3d(7%,5%,0) rotate(35deg) scale(1.1)}
+  70%{transform:translate3d(-5%,9%,0) rotate(-20deg) scale(.92)}
+  100%{transform:translate3d(4%,-6%,0) rotate(15deg) scale(1.05)}}
+
+/* ---------- 16. liste déroulante ---------- */
+.ix-dd{position:relative;display:inline-block}
+.ix-dd-btn{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;min-width:190px;min-height:44px;padding:0 12px 0 14px;
+  border-radius:12px;border:1px solid var(--ix-border);background:var(--ix-glass);box-shadow:var(--ix-shadow-sm);
+  font:600 15px Inter,system-ui,sans-serif;color:var(--ix-ink);cursor:pointer;transition:transform var(--ix-t1) var(--ix-out)}
+.ix-dd-btn:active{transform:scale(.98)}
+.ix-dd-chev{width:16px;height:16px;color:var(--ix-mute);transition:transform var(--ix-t3) var(--ix-spring)}
+.ix-dd-btn[aria-expanded="true"] .ix-dd-chev{transform:rotate(180deg)}
+.ix-dd-list{position:absolute;z-index:40;left:0;top:calc(100% + 6px);min-width:100%;max-height:288px;overflow:auto;margin:0;padding:6px;list-style:none;
+  border-radius:14px;background:var(--ix-solid);border:1px solid var(--ix-border);box-shadow:var(--ix-pop-shadow);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+  transform-origin:top left;opacity:0;visibility:hidden;transform:translateY(-6px) scale(.95);
+  transition:opacity var(--ix-t1),transform var(--ix-t3) var(--ix-spring),visibility 0s var(--ix-t3)}
+.ix-dd.ix-open .ix-dd-list{opacity:1;visibility:visible;transform:none;transition:opacity var(--ix-t1),transform var(--ix-t3) var(--ix-spring)}
+.ix-dd-list:focus{outline:none}
+.ix-dd-opt{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:40px;padding:0 10px;border-radius:9px;
+  font-size:15px;font-weight:500;color:var(--ix-ink);cursor:pointer;white-space:nowrap}
+.ix-dd-opt.ix-active{background:var(--ix-hover)}
+.ix-dd-list:focus-visible .ix-dd-opt.ix-active{box-shadow:inset 0 0 0 2px var(--ix-blue)}
+.ix-dd-opt[aria-selected="true"]{font-weight:700;color:var(--ix-blue)}
+.ix-dd-opt[aria-selected="true"]::after{content:"";width:5px;height:10px;margin-right:4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px)}
+
+/* ---------- 17. menu hamburger → croix ---------- */
+.ix-burger i{position:absolute;left:12px;width:18px;height:2px;border-radius:2px;background:currentColor;
+  transition:transform var(--ix-t3) var(--ix-spring),opacity var(--ix-t1)}
+.ix-burger i:nth-child(1){top:14px}.ix-burger i:nth-child(2){top:20px}.ix-burger i:nth-child(3){top:26px}
+.ix-burger[aria-expanded="true"] i:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.ix-burger[aria-expanded="true"] i:nth-child(2){opacity:0;transform:scaleX(.2)}
+.ix-burger[aria-expanded="true"] i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.ix-drawer{position:absolute;z-index:30;top:calc(100% + 8px);right:0;width:min(300px,calc(100vw - 24px));padding:8px;border-radius:16px;
+  background:var(--ix-solid);border:1px solid var(--ix-border);box-shadow:var(--ix-pop-shadow);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+  transform-origin:top right;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.96);
+  transition:opacity var(--ix-t1),transform var(--ix-t3) var(--ix-spring),visibility 0s var(--ix-t3)}
+.ix-drawer.ix-open{opacity:1;visibility:visible;transform:none;transition:opacity var(--ix-t1),transform var(--ix-t3) var(--ix-spring)}
+.ix-drawer a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;font-weight:600;color:var(--ix-ink);text-decoration:none;
+  opacity:0;transform:translateY(-4px);transition:opacity var(--ix-t2),transform var(--ix-t3) var(--ix-out),background-color var(--ix-t1)}
+.ix-drawer a:hover{background:var(--ix-hover)}
+.ix-drawer.ix-open a{opacity:1;transform:none}
+.ix-drawer.ix-open a:nth-child(2){transition-delay:35ms}.ix-drawer.ix-open a:nth-child(3){transition-delay:70ms}
+.ix-drawer.ix-open a:nth-child(4){transition-delay:105ms}.ix-drawer.ix-open a:nth-child(5){transition-delay:140ms}
+.ix-drawer.ix-open a:nth-child(n+6){transition-delay:175ms}
+
+/* ---------- 18. notifications (toasts) ---------- */
+.ix-toasts{position:fixed;z-index:1000;right:16px;bottom:16px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;
+  width:min(380px,calc(100vw - 32px));pointer-events:none}
+.ix-toast{--ix-tc:var(--ix-blue);pointer-events:auto;position:relative;overflow:hidden;display:flex;align-items:flex-start;gap:10px;width:100%;
+  padding:12px 6px 14px 14px;border-radius:14px;background:var(--ix-solid);border:1px solid var(--ix-border);box-shadow:var(--ix-pop-shadow);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+  color:var(--ix-ink);font:500 14px/1.45 Inter,system-ui,sans-serif;animation:ix-toast-in var(--ix-t3) var(--ix-spring) both}
+.ix-toast--success{--ix-tc:var(--ix-up)}.ix-toast--error{--ix-tc:var(--ix-down)}
+.ix-toast-ic{flex:none;display:grid;place-items:center;width:22px;height:22px;margin-top:1px;border-radius:50%;color:#fff;background:var(--ix-tc)}
+.ix-toast-ic svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ix-toast-tx{flex:1;padding-top:2px}
+.ix-toast-x{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:-9px 0 -9px 0;padding:0;border:0;border-radius:10px;background:none;color:var(--ix-mute);cursor:pointer}
+.ix-toast-x:hover{color:var(--ix-ink);background:var(--ix-hover)}
+.ix-toast-x svg{width:14px;height:14px}
+.ix-toast-bar{position:absolute;left:0;bottom:0;width:100%;height:3px;background:var(--ix-tc);opacity:.75;transform-origin:left;animation:ix-bar linear forwards}
+.ix-toast:hover .ix-toast-bar,.ix-toast:focus-within .ix-toast-bar{animation-play-state:paused}
+.ix-toast.ix-out{animation:ix-toast-out .26s var(--ix-out) forwards}
+@keyframes ix-toast-in{from{opacity:0;transform:translateY(18px) scale(.94)}}
+@keyframes ix-toast-out{to{opacity:0;transform:translateX(28px) scale(.96);margin-top:calc(var(--ix-h,60px)*-1)}}
+@keyframes ix-bar{to{transform:scaleX(0)}}
+@media(max-width:600px){
+  .ix-toasts{right:auto;left:50%;transform:translateX(-50%);align-items:stretch;bottom:calc(12px + env(safe-area-inset-bottom))}
+  @keyframes ix-toast-out{to{opacity:0;transform:translateY(14px) scale(.96);margin-top:calc(var(--ix-h,60px)*-1)}}}
+
+/* ---------- 19. favori ---------- */
+.ix-like{position:relative;display:inline-flex;align-items:center;gap:6px;min-width:44px;min-height:40px;padding:0 12px 0 10px;border-radius:999px;cursor:pointer;
+  font:700 14px Inter,system-ui,sans-serif;color:var(--ix-mute);background:var(--ix-glass);border:1px solid var(--ix-border);box-shadow:var(--ix-shadow-sm);
+  -webkit-tap-highlight-color:transparent;transition:color var(--ix-t2),transform var(--ix-t1) var(--ix-out)}
+.ix-like:active{transform:scale(.95)}
+.ix-like:hover{color:var(--ix-ink)}
+.ix-like[aria-pressed="true"]{color:var(--ix-fav)}
+.ix-like-ic{position:relative;display:grid;place-items:center;width:20px;height:20px}
+.ix-like-ic svg{width:20px;height:20px;fill:transparent;stroke:currentColor;stroke-width:2;stroke-linejoin:round;transition:fill var(--ix-t2)}
+.ix-like[aria-pressed="true"] .ix-like-ic svg{fill:currentColor}
+.ix-like.ix-liked .ix-like-ic svg{animation:ix-heart .5s var(--ix-spring)}
+@keyframes ix-heart{0%{transform:scale(.6)}50%{transform:scale(1.28)}100%{transform:scale(1)}}
+.ix-like-n{color:var(--ix-ink)}
+.ix-burst{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.ix-burst::before{content:"";position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;border:2px solid var(--ix-fav);animation:ix-ring .45s var(--ix-out) forwards}
+.ix-burst i{position:absolute;width:4px;height:4px;margin:-2px;border-radius:50%;background:var(--ix-fav);
+  transform:rotate(var(--ix-a)) translateY(-8px);animation:ix-burst .55s var(--ix-out) forwards}
+.ix-burst i:nth-child(even){background:var(--ix-blue)}
+@keyframes ix-ring{from{transform:scale(.3);opacity:1}to{transform:scale(1.25);opacity:0}}
+@keyframes ix-burst{to{transform:rotate(var(--ix-a)) translateY(-22px) scale(0)}}
+
+/* ---------- 20. soleil / lune ---------- */
+.ix-theme{color:var(--ix-sun)}
+.ix-theme svg{width:22px;height:22px;overflow:visible;transition:transform var(--ix-t3) var(--ix-spring)}
+.ix-theme .ix-sun-core{transform-origin:center;transform-box:fill-box;transition:transform var(--ix-t3) var(--ix-spring)}
+.ix-theme .ix-moon-cut{transition:transform var(--ix-t3) var(--ix-out)}
+.ix-theme .ix-sun-rays{transform-origin:12px 12px;transition:transform var(--ix-t3) var(--ix-spring),opacity var(--ix-t2)}
+.ix-theme:hover .ix-sun-rays{transform:rotate(45deg)}
+.ix-theme[aria-pressed="true"] svg{transform:rotate(-30deg)}
+.ix-theme[aria-pressed="true"]:hover svg{transform:rotate(-12deg)}
+.ix-theme[aria-pressed="true"] .ix-sun-core{transform:scale(1.7)}
+.ix-theme[aria-pressed="true"] .ix-moon-cut{transform:translate(-11px,3px)}
+.ix-theme[aria-pressed="true"] .ix-sun-rays{opacity:0;transform:rotate(90deg) scale(.4)}
+
+/* ---------- 21. case à cocher ---------- */
+.ix-check{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 12px 0 8px;border-radius:12px;cursor:pointer;
+  font-weight:600;font-size:15px;color:var(--ix-ink);user-select:none;-webkit-tap-highlight-color:transparent;transition:background-color var(--ix-t1)}
+.ix-check:hover{background:var(--ix-hover)}
+.ix-check input{position:absolute;left:8px;width:22px;height:22px;margin:0;opacity:0;cursor:pointer}
+.ix-check-box{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--ix-field);
+  border:1.5px solid color-mix(in srgb,var(--ix-mute) 55%,transparent);box-shadow:var(--ix-inset);
+  transition:background-color var(--ix-t2),border-color var(--ix-t2),transform var(--ix-t2) var(--ix-spring)}
+.ix-check-box svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ix-check-box path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset var(--ix-t2) var(--ix-out)}
+.ix-check input:checked+.ix-check-box{background:var(--ix-blue);border-color:var(--ix-blue);box-shadow:0 4px 10px -4px color-mix(in srgb,var(--ix-blue) 70%,transparent)}
+.ix-check input:checked+.ix-check-box path{stroke-dashoffset:0;transition-delay:50ms}
+.ix-check:active .ix-check-box{transform:scale(.86)}
+.ix-check input:focus-visible+.ix-check-box{outline:3px solid var(--ix-blue);outline-offset:2px}
+.ix-check input:disabled+.ix-check-box{opacity:.5}
+
+/* ---------- mouvement réduit ---------- */
+@media (prefers-reduced-motion:reduce){
+  [class^="ix-"],[class*=" ix-"],[class^="ix-"] *,[class*=" ix-"] *,
+  [class^="ix-"]::before,[class*=" ix-"]::before,[class^="ix-"]::after,[class*=" ix-"]::after{
+    animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;
+    transition-duration:1ms!important;transition-delay:0s!important}
+  .ix-tilt{transform:none!important}
+  .ix-shaking{animation:none!important}
+  .ix-num.ix-pop.ix-flash-up{animation:ix-flash-up 1.1s ease!important}
+  .ix-num.ix-pop.ix-flash-down{animation:ix-flash-down 1.1s ease!important}
+  .ix-toast-bar{display:none}
+  .ix-blobs>i{animation:none!important}
+}
