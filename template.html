@@ -505,15 +505,16 @@ const store = { get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d
 function pickLang(){
   const u = new URLSearchParams(location.search).get('lang'); if (LANGS.includes(u)) return u; // lien partagé : ?lang=es
   const s = store.get('lang', null); if (LANGS.includes(s)) return s;
-  for (const l of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'])) { const c = String(l).slice(0, 2).toLowerCase(); if (LANGS.includes(c)) return c; }
-  return 'en';
+  return 'en'; // le site s'ouvre en anglais ; le visiteur change la langue en haut
 }
+// langue du visiteur (navigateur) : ses médias locaux s'ajoutent aux grands titres anglais, même si le site reste en anglais
+const HOME = (() => { for (const l of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'])) { const c = String(l).slice(0, 2).toLowerCase(); if (LANGS.includes(c)) return c; } return 'en'; })();
 let L = pickLang();
 const tx = (k, v) => { let s = (I18N.ui[L] || {})[k] ?? I18N.ui.en[k] ?? k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
 const aname = a => { const m = I18N.assets[a.id]; return (m && (m[L] || m.en)) || a.name; };
 const srcLang = i => (i.lang || 'fr').slice(0, 2);
 // langues montrées : l'anglais (les grands titres mondiaux) + la langue choisie ; les autres sur demande
-const okLang = i => allLangs || srcLang(i) === 'en' || srcLang(i) === L;
+const okLang = i => allLangs || srcLang(i) === 'en' || srcLang(i) === L || srcLang(i) === HOME;
 let showOrig = store.get('orig', false);
 const hasTr = i => !!(i.tr && i.tr[L]) && srcLang(i) !== L;
 const isTr = i => !showOrig && hasTr(i);
@@ -757,7 +758,7 @@ document.addEventListener('load', e => { const t = e.target; if (!t || t.tagName
   const min = box.id === 'lead' ? 720 : 420, a = t.closest('a.im');
   if (t.naturalWidth && t.naturalWidth < min && a) { lowRes.add(a.dataset.link); clearTimeout(reLead); reLead = setTimeout(() => keepFocus(() => { leadView(); coverage(); wire(); }), 80); } }, true);
 // ---------- un même sujet chez plusieurs médias : l'anglais d'abord, puis la langue du visiteur, puis les autres ----------
-const langRank = g => g === 'en' ? 0 : g === L ? 1 : 2;
+const langRank = g => g === 'en' ? 0 : g === L || g === HOME ? 1 : 2;
 function outlets(i){
   const byLink = new Map(allItems().map(x => [x.link, x]));
   const all = [i, ...(i.alt || []).map(a => byLink.get(a.l) || {src:a.s, link:a.l, lang:a.g, title:i.title, t:i.t})];
@@ -768,7 +769,7 @@ const primary = i => outlets(i)[0] || i;
 function chooser(i, max){
   const o = outlets(i).slice(1); if (!o.length) return '';
   const shown = o.slice(0, max || 8), more = o.length - shown.length;
-  return `<div class="pick"><span>${esc(tx('readAt'))}</span><ul>${shown.map(x => `<li><a href="${href(x.link)}" ${EXT} class="${srcLang(x) === L ? 'mine' : ''}" title="${esc(ttl(x))}">${esc(x.src)}<small>${esc(srcLang(x).toUpperCase())}</small></a></li>`).join('')}${more > 0 ? `<li class="more">+${more}</li>` : ''}</ul></div>`;
+  return `<div class="pick"><span>${esc(tx('readAt'))}</span><ul>${shown.map(x => `<li><a href="${href(x.link)}" ${EXT} class="${srcLang(x) === L || srcLang(x) === HOME ? 'mine' : ''}" title="${esc(ttl(x))}">${esc(x.src)}<small>${esc(srcLang(x).toUpperCase())}</small></a></li>`).join('')}${more > 0 ? `<li class="more">+${more}</li>` : ''}</ul></div>`;
 }
 
 function leadView(){
