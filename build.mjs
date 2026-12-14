@@ -470,10 +470,11 @@ async function main() {
   const ixCss = await readFile(join(here, 'ui', 'interactions.css'), 'utf8'), ixJs = await readFile(join(here, 'ui', 'interactions.js'), 'utf8');
   const ui = {}; for (const l of LANGS) { try { ui[l] = JSON.parse(await readFile(join(here, 'i18n', l + '.json'), 'utf8')); } catch { /* langue absente */ } }
   const i18n = JSON.stringify({ ui, assets: JSON.parse(await readFile(join(here, 'i18n', 'assets.json'), 'utf8')) }).replace(/</g, '\\u003c');
-  const page = tpl.replace('/*__I18N__*/{ui:{en:{}},assets:{}}', () => i18n).replace('/*__IXCSS__*/', () => ixCss).replace('/*__IXJS__*/', () => ixJs.replace(/<\/script/gi, '<\\/script')); // fonctions : pas d'interprétation de « $' »
+  const logos = (await readFile(join(here, 'logos', 'index.json'), 'utf8')).trim();
+  const page = tpl.replace('/*__LOGOS__*/{}', () => logos).replace('/*__I18N__*/{ui:{en:{}},assets:{}}', () => i18n).replace('/*__IXCSS__*/', () => ixCss).replace('/*__IXJS__*/', () => ixJs.replace(/<\/script/gi, '<\\/script')); // fonctions : pas d'interprétation de « $' »
   await writeFile(join(outDir, 'index.html'), withCsp(page));
   // fichiers fixes du site : polices hébergées chez nous, mentions légales
-  if (outDir !== here) { await cp(join(here, 'fonts'), join(outDir, 'fonts'), { recursive: true }); await cp(join(here, 'legal.html'), join(outDir, 'legal.html')); }
+  if (outDir !== here) { await cp(join(here, 'fonts'), join(outDir, 'fonts'), { recursive: true }); await cp(join(here, 'legal.html'), join(outDir, 'legal.html')); await cp(join(here, 'logos'), join(outDir, 'logos'), { recursive: true }); }
   await writeFile(join(outDir, 'data.json'), JSON.stringify(data)); // la page en ligne le relit toute seule
   console.log(`index.html écrit : ${out.length} actifs (${coins.length} cryptos), ${skinsN} skins CS2, ${actus.reduce((n, x) => n + x.items.length, 0)} actualités (${actus.reduce((n, x) => n + x.items.filter(i => i.img).length, 0)} avec image), ${posts.length} posts officiels, ${indic.length} indicateurs.`);
 }

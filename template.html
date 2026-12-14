@@ -209,9 +209,15 @@ a.ind:hover{background:var(--hover)}
 .lead .im{aspect-ratio:auto;min-height:340px}
 @media(max-width:1180px){.lead .im{aspect-ratio:16/9;min-height:0}}
 .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.phd{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:14px;color:var(--mute);background:repeating-linear-gradient(135deg,var(--panel2) 0 12px,color-mix(in srgb,var(--line) 55%,var(--panel2)) 12px 13px)}
+.phd{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;text-align:center;color:var(--mute);
+ background:radial-gradient(circle at 50% 42%,hsl(var(--h) 45% 50% / .22),transparent 62%),linear-gradient(160deg,var(--panel2),color-mix(in srgb,var(--line) 60%,var(--panel2)))}
+.phd .lg{width:clamp(44px,22%,84px);aspect-ratio:1;border-radius:22%;overflow:hidden;background:#fff;display:grid;place-items:center;box-shadow:0 6px 22px rgb(0 0 0 / .28);margin-bottom:4px}
+.phd .lg img{width:100%;height:100%;object-fit:contain}
+.phd .mono{width:100%;height:100%;display:grid;place-items:center;background:hsl(var(--h) 55% 38%);color:#fff;font:700 clamp(15px,2.2vw,26px)/1 var(--sans);letter-spacing:.02em}
 .phd b{font-size:15px;color:var(--ink)}
 .phd small{font-size:12.5px}
+.lead .phd .lg{width:clamp(72px,24%,124px)}.lead .phd .mono{font-size:40px}.lead .phd b{font-size:18px}
+.wi .phd{gap:3px;padding:6px}.wi .phd b,.wi .phd small{display:none}.wi .phd .lg{width:46%;margin:0}
 .lead .tx{padding:24px 26px;display:flex;flex-direction:column;gap:13px}
 .tag{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:4px;background:var(--accent);color:var(--accent-ink)}
 .tag.ghost{background:none;color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);padding:1px 6px;font-size:11px}
@@ -557,7 +563,11 @@ const avatar = name => `<li class="ix-av" style="--ix-c:hsl(${hue(name)} 55% 40%
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>';
 const COPY = '<span class="ix-ics"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
 const GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-const PH = i => `<span class="phd" aria-hidden="true"><b>${esc(i.src)}</b><small>${esc(tx('cat.' + i.cat))}</small></span>`;
+// pas de photo : vignette au logo du média (icône officielle du site, sinon ses initiales)
+const LOGOS = /*__LOGOS__*/{};
+const hostOf = u => { try { return new URL(u).hostname; } catch { return ''; } };
+const PH = i => { const f = LOGOS[hostOf(i.link)], h = hue(i.src);
+  return `<span class="phd" aria-hidden="true" style="--h:${h}"><span class="lg">${f ? `<img src="logos/${esc(f)}" alt="" decoding="async">` : `<span class="mono">${esc(mono(i.src))}</span>`}</span><b>${esc(i.src)}</b><small>${esc(tx('cat.' + i.cat))}</small></span>`; };
 const IMG = u => okUrl(u) ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : '';
 const href = u => okUrl(u) ? esc(u) : '#';
 const EXT = 'target="_blank" rel="noopener noreferrer"';
