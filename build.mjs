@@ -190,6 +190,24 @@ function imageOf(item) {
   return /^https:\/\//.test(u) ? bigImage(u) : null;
 }
 
+// Calendrier économique de la semaine (Forex Factory, flux public). Relu au plus une fois par heure, comme le demande le service.
+const calTr = (prev, title) => ((prev && prev.cal && prev.cal.ev) || []).find(e => e.title === title && e.tr)?.tr;
+async function calendrier(prev) {
+  const old = prev && prev.cal;
+  if (old && old.at && Date.now() / 1000 - old.at < 3600) return old;
+  try {
+    const r = await fetchTimeout('https://nfs.faireconomy.media/ff_calendar_thisweek.json', 20000);
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    const ev = j.filter(e => e.impact === 'High' || e.impact === 'Medium').map(e => ({
+      t: Math.floor(Date.parse(e.date) / 1000), c: e.country, title: String(e.title).slice(0, 120), imp: e.impact === 'High' ? 'H' : 'M',
+      f: String(e.forecast || '').slice(0, 20), p: String(e.previous || '').slice(0, 20), a: String(e.actual || '').slice(0, 20),
+      tr: calTr(prev, e.title) })).filter(e => e.t);
+    console.log(`Calendrier : ${ev.length} rendez-vous (moyens et forts).`);
+    return { at: Math.floor(Date.now() / 1000), src: 'Forex Factory', link: 'https://www.forexfactory.com/calendar', ev };
+  } catch (e) { console.log('Calendrier indisponible :', e.message); return old || { at: 0, ev: [] }; }
+}
+
 async function fetchTimeout(url, ms, headers = UA) {
   const c = new AbortController(); const id = setTimeout(() => c.abort(), ms);
   try { return await fetch(url, { headers, signal: c.signal, redirect: 'follow' }); } finally { clearTimeout(id); }
@@ -424,7 +442,7 @@ async function main() {
   let actus = null, newsAt = Math.floor(Date.now() / 1000);
   if (prev && prev.news && prev.newsAt && Date.now() / 1000 - prev.newsAt < NEWS_MIN * 60) { actus = prev.news; newsAt = prev.newsAt; console.log('Actualités reprises du relevé précédent.'); }
   if (!actus) actus = await news(prev && prev.news || []);
-  const [posts, indic] = await Promise.all([social(), indicateurs()]);
+  const [posts, indic, cal] = await Promise.all([social(), indicateurs(), calendrier(prev)]);
 
   // Traductions des titres et des posts dans les 9 langues du site ; celles déjà faites sont reprises
   const oldTr = new Map();
@@ -432,11 +450,13 @@ async function main() {
   for (const p of (prev && prev.social || [])) if (p.tr) oldTr.set(p.url, p.tr);
   const items = actus.flatMap(g => g.items);
   const entries = [...items.map(i => ({ key: i.link, text: i.title, lang: i.lang || 'fr', cached: i.tr || oldTr.get(i.link) })),
-    ...posts.map(p => ({ key: p.url, text: p.text, lang: p.lang, cached: oldTr.get(p.url) }))].filter(e => e.key && e.text);
+    ...posts.map(p => ({ key: p.url, text: p.text, lang: p.lang, cached: oldTr.get(p.url) })),
+    ...cal.ev.map(e => ({ key: 'cal:' + e.title, text: e.title, lang: 'en', cached: e.tr || calTr(prev, e.title) }))].filter(e => e.key && e.text);
   const tr = await translateAll(entries, { budgetMs: 120000 });
   for (const i of items) { const x = tr.get(i.link); if (x && Object.keys(x).length) i.tr = x; }
   for (const p of posts) { const x = tr.get(p.url); if (x && Object.keys(x).length) p.tr = x; }
-  const data = { generated: Math.floor(Date.now() / 1000), newsAt, eurusd, assets: out, news: actus, social: posts, indic };
+  for (const e of cal.ev) { const x = tr.get('cal:' + e.title); if (x && Object.keys(x).length) e.tr = x; }
+  const data = { generated: Math.floor(Date.now() / 1000), newsAt, eurusd, assets: out, news: actus, social: posts, indic, cal };
   const tpl = await readFile(join(here, 'template.html'), 'utf8');
   const outDir = process.env.OUT_DIR || here;
   await mkdir(outDir, { recursive: true });

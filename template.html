@@ -100,6 +100,72 @@ main{padding-block:22px 10px}
 .sec-h h2{margin:0;font-size:clamp(24px,2.2vw,30px);font-weight:700;letter-spacing:-.005em}
 .sec-h p{margin:4px 0 0;color:var(--mute);font-size:15px}
 
+/* urgent : mouvements hors norme et dernière minute */
+.urgent{margin-bottom:20px;border:1px solid color-mix(in srgb,var(--down) 55%,var(--line));border-radius:8px;background:color-mix(in srgb,var(--down) 7%,var(--panel));overflow:hidden}
+.urgent .uh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid color-mix(in srgb,var(--down) 30%,var(--line))}
+.urgent .tag{display:inline-flex;align-items:center;gap:8px;background:var(--down);color:#fff;font:700 13px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:4px}
+.urgent .tag i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.2s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.urgent .tag i{animation:none}}
+.urgent .uh h2{margin:0;font-size:17px;font-weight:700}
+.urgent .uh .note{margin-inline-start:auto;font-size:13px;color:var(--mute)}
+.ucards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.ucard{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-inline-end:1px solid color-mix(in srgb,var(--down) 22%,var(--line));text-align:start;background:none;border-block:0;border-inline-start:0;color:inherit;font:inherit;cursor:pointer}
+.ucard:last-child{border-inline-end:0}
+.ucard:hover{background:color-mix(in srgb,var(--down) 10%,var(--panel))}
+.ucard .k{font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--down)}
+.ucard .nm{font-size:19px;font-weight:700;line-height:1.2}
+.ucard .big{font:700 30px/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.ucard .sub{font-size:13.5px;color:var(--mute)}
+.ucard .why{font-size:14px;line-height:1.35;color:var(--ink);text-decoration:none}
+.ucard a.why:hover{text-decoration:underline}
+.ucard h3{margin:0;font-size:18px;line-height:1.3;font-weight:700}
+.ucard h3 a{text-decoration:none}.ucard h3 a::after{content:"";position:absolute;inset:0}
+.ucard:hover h3 a{text-decoration:underline}
+.tk.hot b::before{content:"URGENT";font:700 10.5px var(--mono);letter-spacing:.08em;background:var(--down);color:#fff;padding:1px 5px;border-radius:3px;margin-inline-end:7px;vertical-align:2px}
+
+/* l'arabe ne s'espace pas lettre par lettre (les lettres se lient) */
+html[lang=ar] *{letter-spacing:0!important}
+
+/* l'essentiel du jour */
+.brief{margin-bottom:20px}
+.brief .bh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.brief .bh h2{margin:0;font-size:15px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.brief .bh span{color:var(--mute);font-size:14px}
+.btiles{display:grid;grid-template-columns:1.25fr 1.5fr 1.15fr 1fr}
+@media(max-width:1180px){.btiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.btiles{grid-template-columns:minmax(0,1fr)}}
+.bt{position:relative;padding:14px 16px;border-inline-end:1px solid var(--line2);display:flex;flex-direction:column;gap:6px}
+.bt:last-child{border-inline-end:0}
+@media(max-width:1180px){.bt{border-bottom:1px solid var(--line2)}}
+.bt .l{font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.bt .mk{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;font-size:15px;align-items:baseline}
+.bt .mk .r{color:var(--mute);font-size:13px}
+.bt .mk .c{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:end}
+.bt .tt{font-size:17px;font-weight:700;line-height:1.3;text-decoration:none}
+.bt .tt::after{content:"";position:absolute;inset:0}
+.bt:hover .tt{text-decoration:underline}
+.bt .s{font-size:13.5px;color:var(--mute)}
+.bt .ev{font-size:17px;font-weight:700;line-height:1.3}
+.bt .cd{font:700 22px var(--mono);color:var(--accent)}
+.bt .mood{font-size:22px;font-weight:700}
+
+/* agenda économique */
+.cal{list-style:none;margin:0;padding:0}
+.cal .day{padding:8px 16px 4px;font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);background:var(--panel2);border-bottom:1px solid var(--line2)}
+.cal .ev{display:grid;grid-template-columns:minmax(46px,auto) 40px minmax(0,1fr);gap:2px 8px;padding:9px 16px;border-bottom:1px solid var(--line2);font-size:14.5px;line-height:1.3}
+.cal .ev.past{opacity:.6}
+.cal .ev .h{font:13px var(--mono);color:var(--mute);white-space:nowrap}
+.cal .ev .cc{font:700 11.5px var(--mono);text-align:center;border:1px solid var(--line);border-radius:4px;padding:1px 0;height:fit-content}
+.cal .ev .imp{display:inline-flex;gap:2px;margin-inline-end:6px;vertical-align:1px}
+.cal .ev .imp i{width:4px;height:10px;border-radius:1px;background:var(--line)}
+.cal .ev.H .imp i{background:var(--down)}.cal .ev.M .imp i:nth-child(-n+2){background:var(--warn)}
+.cal .ev .v{grid-column:3;font:12.5px var(--mono);color:var(--mute)}
+.cal .ev .v b{color:var(--ink);font-weight:600}
+.cal-more{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--mute)}
+.cal-more button{background:none;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:13.5px}
+.cal-more button:hover{background:var(--hover)}
+
 /* heures des bourses */
 .ses{list-style:none;margin:0;padding:0}
 .ses li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 16px;border-bottom:1px solid var(--line2);font-size:15px}
@@ -335,6 +401,8 @@ footer p{margin:4px 0}
 </header>
 
 <main id="main" class="wrap">
+  <section class="urgent" id="urgent" aria-labelledby="urg-h" hidden></section>
+  <section class="panel brief" id="brief" aria-labelledby="brief-h"></section>
   <div class="grid">
     <div class="col-c">
       <article class="panel lead" id="lead"></article>
@@ -355,6 +423,7 @@ footer p{margin:4px 0}
 
     <div class="col-l">
       <section class="panel" aria-labelledby="ses-h"><div class="ph"><h2 id="ses-h" data-i18n="sessions">Market hours</h2><span class="note" id="ses-n"></span></div><ul class="ses" id="ses"></ul></section>
+      <section class="panel" id="agenda" aria-labelledby="cal-h"><div class="ph"><h2 id="cal-h" data-i18n="cal">Economic calendar</h2><span class="note" data-i18n="cal.note">your local time</span></div><ul class="cal" id="cal"></ul><div class="cal-more" id="cal-more"></div></section>
       <section class="panel" aria-labelledby="wl-h"><div class="ph"><h2 id="wl-h" data-i18n="watchlist">Watchlist</h2></div><ul class="wl" id="wl"></ul></section>
       <section class="panel" aria-labelledby="pu-h"><div class="ph"><h2 id="pu-h" data-i18n="pulse">Pulse</h2></div><div class="pulse" id="pulse"></div></section>
     </div>
@@ -438,7 +507,8 @@ const ttl = i => isTr(i) ? i.tr[L] : i.title;
 const ptxt = p => isTr(p) ? p.tr[L] : p.text;
 
 const SYM = {USD:'$',EUR:'€',GBP:'£',JPY:'¥',USX:'¢'};
-const KEYS = ['^GSPC','^IXIC','^DJI','^FCHI','^GDAXI','^FTSE','^N225','^HSI','bitcoin','ethereum','GC=F','BZ=F','EURUSD=X','USDJPY=X','^TNX','^VIX'];
+// bandeau : les grands repères toujours en tête, puis les mouvements urgents du jour
+const KEYS = ['^GSPC','^IXIC','^DJI','^FCHI','bitcoin','ethereum','^GDAXI','^STOXX50E','^FTSE','^N225','^HSI','GC=F','BZ=F','EURUSD=X','USDJPY=X','^TNX','^VIX'];
 const WATCH = ['^GSPC','^IXIC','^STOXX50E','^N225','bitcoin','ethereum','GC=F','BZ=F','EURUSD=X','^TNX'];
 const ACATS = ['indice','action','crypto','matiere','taux','devise','skin'];
 let DATA = null, A = [], NEWS = [], POSTS = [];
@@ -522,12 +592,14 @@ function sessions(){
   const hhmm = now.toLocaleTimeString(LOC[L], {hour:'2-digit', minute:'2-digit'});
   $('#clock').innerHTML = `<b>${esc(hhmm)}</b>${esc(tzName)}`;
   $('#ses-n').textContent = tx('yourtime') + ' · ' + hhmm;
-  if (DATA) keepFocus(regions);
+  if (DATA) keepFocus(() => { regions(); briefView(); calView(); });
 }
 
 // ---------- bandeau et liste de suivi ----------
 function ticker(){
-  const items = KEYS.map(byId).filter(Boolean).map(a => `<button type="button" class="tk" data-id="${esc(a.id)}" tabindex="-1"><b>${esc(aname(a))}</b><span class="num">${esc(fmtP(a))}</span><span class="num ${cls(a.c24)}">${esc(fmtC(a.c24))}</span></button>`).join('');
+  const U = new Set(urgents().map(u => u.a.id));
+  const ids = [...KEYS, ...[...U].filter(id => !KEYS.includes(id))];
+  const items = ids.map(byId).filter(Boolean).map(a => `<button type="button" class="tk${U.has(a.id) ? ' hot' : ''}" data-id="${esc(a.id)}" tabindex="-1"><b>${esc(aname(a))}</b><span class="num">${esc(fmtP(a))}</span><span class="num ${cls(a.c24)}">${esc(fmtC(a.c24))}</span></button>`).join('');
   $('#ticker').innerHTML = items + items.replace(/class="tk"/g, 'class="tk" aria-hidden="true"');
 }
 function rowBtn(a){
@@ -584,6 +656,73 @@ function movers(){
   if (out.length < 6) for (const a of A.filter(a => a.c24 != null && a.cat !== 'skin').sort((x, y) => Math.abs(y.c24) - Math.abs(x.c24))) { if (out.length >= 6) break; if (!out.some(o => o.a === a)) out.push({a, z:null, per:'c24'}); }
   return out.slice(0, 7);
 }
+// ---------- urgent : variation hors norme du jour (seuil fixe ET au moins 3× l'agitation habituelle) ----------
+const FLOOR = {indice:2.5, action:7, matiere:4, taux:5, devise:1.2, crypto:8};
+let urgCache = null;
+function urgents(){
+  if (urgCache && urgCache.d === DATA && urgCache.n === A) return urgCache.v;
+  const out = [];
+  for (const a of A) { if (a.cat === 'skin' || a.c24 == null || !(a.cat in FLOOR)) continue;
+    const floor = a.cat === 'crypto' && !KEYS.includes(a.id) ? 15 : FLOOR[a.cat], sd = usualMove(a), z = sd ? Math.abs(a.c24) / sd : null;
+    if (Math.abs(a.c24) >= floor && (z == null ? Math.abs(a.c24) >= floor * 1.6 : z >= 3)) out.push({a, z}); }
+  out.sort((x, y) => (y.z || 0) - (x.z || 0) || Math.abs(y.a.c24) - Math.abs(x.a.c24));
+  urgCache = {d:DATA, n:A, v:out.slice(0, 4)}; return urgCache.v;
+}
+// dernière minute : un sujet repris par au moins 3 médias depuis moins de 3 heures
+const breaking = () => allItems().filter(i => i.buzz >= 3 && i.t && Date.now()/1000 - i.t < 3 * 3600).sort((a, b) => b.t - a.t).slice(0, 2);
+function urgentView(){
+  const U = urgents(), B = breaking().slice(0, Math.max(1, 5 - U.length)), box = $('#urgent');
+  if (!U.length && !B.length) { box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  const cards = U.map(({a, z}) => { const n = newsFor(a);
+    return `<div class="ucard" role="button" tabindex="0" data-pick="${esc(a.id)}"><span class="k">${esc(tx('acat.' + a.cat))}</span><span class="nm">${esc(aname(a))}</span>
+      <span class="big ${cls(a.c24)}">${esc(fmtC(a.c24))}</span><span class="sub">${esc(fmtP(a))} · ${esc(tx('p.24h'))}${z ? ' · ' + esc(tx('urgent.move', {x: nf(z, 1)})) : ''}</span>
+      ${n ? `<a class="why" href="${href(n.link)}" ${EXT}>${esc(ttl(n))} · ${esc(n.src)}</a>` : ''}</div>`; })
+    .concat(B.map(i => `<article class="ucard"><span class="k">${esc(tx('urgent.breaking'))} · ${esc(tx('outlets', {n:i.buzz}))}</span><h3><a href="${href(i.link)}" ${EXT}>${esc(ttl(i))}</a></h3><span class="sub">${esc(i.src)} · ${esc(ago(i.t))}</span></article>`));
+  box.innerHTML = `<div class="uh"><span class="tag"><i aria-hidden="true"></i>${esc(tx('urgent'))}</span><h2 id="urg-h">${esc(tx('urgent.title'))}</h2><span class="note">${esc(tx('urgent.note'))}</span></div><div class="ucards">${cards.join('')}</div>`;
+}
+document.addEventListener('click', e => { if (e.target.closest('a')) return; const c = e.target.closest('[data-pick]'); if (c) pick(c.dataset.pick, true); });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-pick]')) { e.preventDefault(); pick(e.target.dataset.pick, true); } });
+
+// ---------- l'essentiel du jour ----------
+const span = s => { const m = Math.max(0, Math.round(s / 60)), h = Math.floor(m / 60); return h ? h + ' h ' + String(m % 60).padStart(2, '0') : m + ' min'; };
+const calEv = () => ((DATA && DATA.cal && DATA.cal.ev) || []).map(e => (e.lang = 'en', e.link = 'cal:' + e.title, e));
+function briefView(){
+  if (!DATA) return;
+  const row = (lab, ids) => { const a = ids.map(byId).filter(x => x && x.c24 != null); if (!a.length) return '';
+    return `<span>${esc(tx(lab))}</span><span class="r">${esc(a.map(aname).join(' · '))}</span><span class="c">${a.map(x => `<span class="${cls(x.c24)}">${esc(fmtC(x.c24))}</span>`).join(' ')}</span>`; };
+  const mk = [row('brief.us', ['^GSPC','^IXIC']), row('brief.eu', ['^FCHI','^GDAXI']), row('brief.asia', ['^N225','^HSI']), row('brief.crypto', ['bitcoin','ethereum'])].join('');
+  const top = hotList()[0] || allItems().sort((a, b) => (b.t || 0) - (a.t || 0))[0];
+  const now = Date.now() / 1000, nx = calEv().filter(e => e.imp === 'H' && e.t > now - 300).sort((a, b) => a.t - b.t)[0];
+  const vix = byId('^VIX'), fng = (DATA.indic || []).find(i => i.id === 'fng');
+  const vl = vix && vix.price != null ? (vix.price < 15 ? 0 : vix.price < 20 ? 1 : vix.price < 30 ? 2 : 3) : null;
+  const day = new Date().toLocaleDateString(LOC[L], {weekday:'long', day:'numeric', month:'long'});
+  $('#brief').innerHTML = `<div class="bh"><h2 id="brief-h">${esc(tx('brief'))}</h2><span>${esc(day)}</span></div><div class="btiles">
+    <div class="bt"><span class="l">${esc(tx('brief.markets'))}</span><div class="mk">${mk}</div></div>
+    <div class="bt">${top ? `<span class="l">${esc(tx('brief.topic'))}</span><a class="tt" href="${href(top.link)}" ${EXT}>${esc(ttl(top))}</a><span class="s">${esc(top.src)}${top.buzz >= 2 ? ' · ' + esc(tx('outlets', {n:top.buzz})) : ''}${top.t ? ' · ' + esc(ago(top.t)) : ''}</span>` : ''}</div>
+    <div class="bt"><span class="l">${esc(tx('brief.next'))}</span>${nx ? `<span class="ev">${esc(nx.c)} · ${esc(ttl(nx))}</span><span class="cd">${esc(nx.t > now ? tx('brief.in', {t: iso(span(nx.t - now))}) : tx('ago.now'))}</span><span class="s">${esc(hm(nx.t))}${nx.f ? ' · ' + esc(tx('cal.f')) + ' ' + esc(nx.f) : ''}${nx.p ? ' · ' + esc(tx('cal.p')) + ' ' + esc(nx.p) : ''}</span>` : `<span class="s">${esc(tx('cal.empty'))}</span>`}</div>
+    <div class="bt"><span class="l">${esc(tx('brief.mood'))}</span>${vl != null ? `<span class="mood ${vl >= 2 ? 'down' : vl === 0 ? 'up' : ''}">${esc(tx('vix.' + vl))}</span><span class="s">${esc(tx('brief.vix', {v: nf(vix.price, 1)}))}</span>` : ''}${fng ? `<span class="s">${esc(tx('ind.fng'))} : ${esc(nf(+fng.value, 0))}/100 · ${esc(tx('fng.' + Math.min(4, Math.floor((+fng.value || 0) / 20.01))))}</span>` : ''}</div>
+  </div>`;
+}
+
+// ---------- agenda économique de la semaine ----------
+let calAll = false;
+function calView(){
+  const E = calEv().sort((a, b) => a.t - b.t), now = Date.now() / 1000, box = $('#cal');
+  if (!E.length) { box.innerHTML = `<li class="empty" style="padding:14px 16px;color:var(--mute)">${esc(tx('cal.empty'))}</li>`; $('#cal-more').innerHTML = ''; return; }
+  const dk = t => new Date(t * 1000).toDateString(), today = new Date().toDateString(), tom = new Date(Date.now() + 864e5).toDateString();
+  let list = calAll ? E : E.filter(e => e.t > now - 3 * 3600);
+  if (!calAll) list = list.slice(0, 9);
+  let last = '';
+  box.innerHTML = list.map(e => { const k = dk(e.t); let h = '';
+    if (k !== last) { last = k; h = `<li class="day">${esc(k === today ? tx('cal.today') : k === tom ? tx('cal.tomorrow') : new Date(e.t * 1000).toLocaleDateString(LOC[L], {weekday:'long', day:'numeric', month:'short'}))}</li>`; }
+    const v = [e.a && `${esc(tx('cal.a'))} <b>${esc(e.a)}</b>`, e.f && `${esc(tx('cal.f'))} ${esc(e.f)}`, e.p && `${esc(tx('cal.p'))} ${esc(e.p)}`].filter(Boolean).join(' · ');
+    return h + `<li class="ev ${e.imp}${e.t < now ? ' past' : ''}"><span class="h">${esc(hm(e.t))}</span><span class="cc">${esc(e.c)}</span><span><span class="imp" role="img" aria-label="${esc(tx(e.imp === 'H' ? 'cal.high' : 'cal.med'))}"><i></i><i></i><i></i></span>${esc(ttl(e))}</span>${v ? `<span class="v">${v}</span>` : ''}</li>`; }).join('');
+  const src = DATA.cal && DATA.cal.link ? `<a href="${esc(DATA.cal.link)}" ${EXT}>${esc(DATA.cal.src)}</a>` : '';
+  $('#cal-more').innerHTML = `<span>${src}</span><button type="button" id="cal-tg" aria-expanded="${calAll}">${esc(tx(calAll ? 'cal.less' : 'cal.week'))}</button>`;
+}
+document.addEventListener('click', e => { if (e.target.closest('#cal-tg')) { calAll = !calAll; calView(); $('#cal-tg').focus(); fillTr(); } });
+
 function moversView(){
   $('#mv').innerHTML = movers().map(({a, z, per}) => { const n = newsFor(a), v = a[per];
     return `<li><button type="button" class="row-btn" data-id="${esc(a.id)}"><span class="n">${esc(aname(a))}</span>${z ? `<span class="x">×${esc(nf(z, 1))}</span>` : '<span></span>'}<span class="c ${cls(v)}" style="grid-column:auto">${esc(fmtC(v))} <span class="mute">${esc(per === 'c24' ? tx('p.24h') : tx('p.7d'))}</span></span>${n ? `<span class="why">${esc(ttl(n))} · ${esc(n.src)}</span>` : ''}</button></li>`; }).join('');
@@ -771,8 +910,8 @@ function keepFocus(fn){
   for (const h of open) { const w = [...document.querySelectorAll('#wl2 .wi')].find(w => { const a = w.querySelector('h3 a'); return a && a.getAttribute('href') === h; }); const b = w && w.querySelector('.ix-plus[aria-expanded="false"]'); if (b) b.click(); }
   if (key && !document.contains(f)) { const root = (boxId && document.getElementById(boxId)) || document; const n = root.querySelector(key); if (n) n.focus({preventScroll:true}); }
 }
-function prices(){ keepFocus(() => { ticker(); watch(); pulse(); moversView(); regions(); ranks(); table(); chart(); }); for (const a of A) lastPrice.set(a.id, a.price); }
-function newsViews(){ leadView(); coverage(); wire(); postsView(); }
+function prices(){ urgCache = null; keepFocus(() => { ticker(); urgentView(); briefView(); watch(); pulse(); moversView(); regions(); ranks(); table(); chart(); }); for (const a of A) lastPrice.set(a.id, a.price); }
+function newsViews(){ urgentView(); briefView(); calView(); leadView(); coverage(); wire(); postsView(); }
 function everything(){ sessions(); if (!DATA) return; prices(); wireFilters(); newsViews(); catsView(); sourcesView(); status(); fillTr(); }
 function status(){
   if (!DATA) return;
@@ -825,8 +964,8 @@ async function refresh(){
 let trBusy = false, trAgain = false;
 const trCache = store.get('trc', {});
 function visibleItems(){
-  const ids = new Set([...document.querySelectorAll('#lead a[href], #trend h3 a, #cov a, #wl2 h3 a')].map(x => x.getAttribute('href')));
-  return [...allItems().filter(i => ids.has(i.link)), ...POSTS.slice(0, postsShown)];
+  const ids = new Set([...document.querySelectorAll('#lead a[href], #trend h3 a, #cov a, #wl2 h3 a, #urgent a, #brief a.tt')].map(x => x.getAttribute('href')));
+  return [...allItems().filter(i => ids.has(i.link)), ...POSTS.slice(0, postsShown), ...calEv()];
 }
 async function fillTr(){
   if (!DATA) return; if (trBusy) { trAgain = true; return; } trBusy = true; trAgain = false;
