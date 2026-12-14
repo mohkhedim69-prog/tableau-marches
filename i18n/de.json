@@ -160,5 +160,6 @@
  "cal.less": "Weniger",
  "cal.empty": "Keine wichtigen Termine diese Woche.",
  "cal.high": "Hohe Bedeutung",
- "cal.med": "Mittlere Bedeutung"
+ "cal.med": "Mittlere Bedeutung",
+ "readAt": "Lesen bei"
 }

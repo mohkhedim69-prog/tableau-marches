@@ -160,5 +160,6 @@
  "cal.less": "Ver menos",
  "cal.empty": "Nenhum grande evento nesta semana.",
  "cal.high": "Impacto alto",
- "cal.med": "Impacto médio"
+ "cal.med": "Impacto médio",
+ "readAt": "Ler em"
 }

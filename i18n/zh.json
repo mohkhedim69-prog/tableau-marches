@@ -160,5 +160,6 @@
  "cal.less": "收起",
  "cal.empty": "本周没有重要事件。",
  "cal.high": "高影响",
- "cal.med": "中影响"
+ "cal.med": "中影响",
+ "readAt": "阅读来源"
 }

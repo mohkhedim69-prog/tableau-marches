@@ -160,5 +160,6 @@
  "cal.less": "Show less",
  "cal.empty": "No major event coming up this week.",
  "cal.high": "High impact",
- "cal.med": "Medium impact"
+ "cal.med": "Medium impact",
+ "readAt": "Read it at"
 }

@@ -232,7 +232,7 @@ async function news(prevNews = []) {
         if (filtre === 'eco' && !ECO.test(title + ' ' + desc)) continue;
         if (filtre === 'dz' && !DZ.test(title + ' ' + desc)) continue;
         if (filtre === 'en' && !ECO_EN.test(title + ' ' + desc)) continue;
-        seen.add(key); pool.push({ src, title, t });
+        seen.add(key); pool.push({ src, title, t, link, lang });
         if (n < (max || PER_FEED)) { n++; items.push({ cat, label, src, title, link, t, desc, lang, imgUrl: imageOf(m[1]) }); }
       }
     } catch (e) { console.error('Flux', src, e.message); }
@@ -283,9 +283,16 @@ function buzz(items, pool = items) {
   for (const i of items) if (!M.has(i) && (!i.t || now - i.t < 86400)) M.set(i, mots(i.title));
   for (const i of items) {
     const w = M.get(i); if (!w) { i.buzz = 1; continue; }
-    const src = new Set([i.src.replace(/ (Bourse|Argent|Crypto)$/, '')]);
-    for (const [j, wj] of M) { if (j === i) continue; let c = 0; for (const x of w) if (wj.has(x) && ++c >= 2) break; if (c >= 2) src.add(j.src.replace(/ (Bourse|Argent|Crypto)$/, '')); }
-    i.buzz = src.size; if (src.size > 1) i.buzzSrc = [...src].slice(0, 8);
+    const nom = x => x.src.replace(/ (Bourse|Argent|Crypto)$/, '');
+    const src = new Set([nom(i)]), alt = new Map();
+    for (const [j, wj] of M) { if (j === i) continue; let c = 0; for (const x of w) if (wj.has(x) && ++c >= 2) break;
+      if (c >= 2) { src.add(nom(j)); const o = alt.get(nom(j)); if (nom(j) !== nom(i) && (!o || (j.t || 0) > (o.t || 0))) alt.set(nom(j), j); } }
+    i.buzz = src.size; delete i.alt;
+    if (src.size > 1) {
+      i.buzzSrc = [...src].slice(0, 8);
+      // les autres articles sur le même sujet, pour choisir son média (et sa langue)
+      i.alt = [...alt.values()].filter(j => /^https:\/\//.test(j.link || "")).slice(0, 8).map(j => ({ s: j.src, l: j.link, g: j.lang || "fr" }));
+    }
   }
 }
 

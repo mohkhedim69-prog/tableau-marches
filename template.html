@@ -230,13 +230,25 @@ a.ind:hover{background:var(--hover)}
 
 /* toute la carte (ou la ligne) ouvre l'article chez le média ; les petits boutons restent cliquables au-dessus */
 .lead,.tr-card,.wi,.cov li{position:relative}
-.lead h2 a::after,.tr-card h3 a::after,.wi h3 a::after,.cov a::after{content:"";position:absolute;inset:0;z-index:1}
+.lead h2 a::after,.tr-card h3 a::after,.wi h3 a::after,.cov>li>a::after{content:"";position:absolute;inset:0;z-index:1}
 .trl,.acts,.ix-collapse{position:relative;z-index:2}
 .lead:hover h2 a,.tr-card:hover h3 a,.wi:hover h3 a{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .wi:hover,.cov li:hover{background:var(--hover)}
 .lead .im img,.tr-card .im img{transition:transform .5s var(--ix-out)}
 .lead:hover .im img,.tr-card:hover .im img{transform:scale(1.03)}
 @media(prefers-reduced-motion:reduce){.lead .im img,.tr-card .im img{transition:none}}
+
+/* choisir son média */
+.pick{position:relative;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute);border-top:1px solid var(--line2);padding-top:11px;margin-top:10px}
+.pick ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.pick a{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--ink);text-decoration:none;background:var(--panel)}
+.pick a:hover{border-color:var(--accent);color:var(--accent)}
+.pick a small,.meta .lg{font:600 10.5px var(--mono);color:var(--mute);letter-spacing:.04em}
+.pick a.mine{border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
+.pick a.mine small{color:var(--accent)}
+.pick .more{align-self:center;font:12px var(--mono)}
+.cov .pick,.ucard .pick{border-top:0;padding-top:0;margin-top:6px}
+.lead .pick{margin-top:auto;padding-top:13px}
 
 /* tendances */
 .trend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
@@ -272,9 +284,9 @@ a.ind:hover{background:var(--hover)}
 
 /* les plus repris */
 .cov{list-style:none;margin:0;padding:6px 0}
-.cov li{padding:10px 16px}
-.cov a{display:block;text-decoration:none;font-weight:600;font-size:15.5px;line-height:1.32}
-.cov a:hover{text-decoration:underline}
+.cov>li{padding:10px 16px}
+.cov>li>a{display:block;text-decoration:none;font-weight:600;font-size:15.5px;line-height:1.32}
+.cov>li>a:hover{text-decoration:underline}
 .cov .bar{display:flex;align-items:center;gap:10px;margin-top:7px;font:12.5px var(--mono);color:var(--mute)}
 .cov .bar i{display:block;height:4px;border-radius:2px;background:var(--accent);flex:none}
 
@@ -678,7 +690,7 @@ function urgentView(){
     return `<div class="ucard" role="button" tabindex="0" data-pick="${esc(a.id)}"><span class="k">${esc(tx('acat.' + a.cat))}</span><span class="nm">${esc(aname(a))}</span>
       <span class="big ${cls(a.c24)}">${esc(fmtC(a.c24))}</span><span class="sub">${esc(fmtP(a))} · ${esc(tx('p.24h'))}${z ? ' · ' + esc(tx('urgent.move', {x: nf(z, 1)})) : ''}</span>
       ${n ? `<a class="why" href="${href(n.link)}" ${EXT}>${esc(ttl(n))} · ${esc(n.src)}</a>` : ''}</div>`; })
-    .concat(B.map(i => `<article class="ucard"><span class="k">${esc(tx('urgent.breaking'))} · ${esc(tx('outlets', {n:i.buzz}))}</span><h3><a href="${href(i.link)}" ${EXT}>${esc(ttl(i))}</a></h3><span class="sub">${esc(i.src)} · ${esc(ago(i.t))}</span></article>`));
+    .concat(B.map(i => { const P = primary(i); return `<article class="ucard"><span class="k">${esc(tx('urgent.breaking'))} · ${esc(tx('outlets', {n:i.buzz}))}</span><h3><a href="${href(P.link)}" ${EXT}>${esc(ttl(P))}</a></h3><span class="sub">${esc(P.src)} · ${esc(ago(P.t || i.t))}</span>${chooser(i, 3)}</article>`; }));
   box.innerHTML = `<div class="uh"><span class="tag"><i aria-hidden="true"></i>${esc(tx('urgent'))}</span><h2 id="urg-h">${esc(tx('urgent.title'))}</h2><span class="note">${esc(tx('urgent.note'))}</span></div><div class="ucards">${cards.join('')}</div>`;
 }
 document.addEventListener('click', e => { if (e.target.closest('a')) return; const c = e.target.closest('[data-pick]'); if (c) pick(c.dataset.pick, true); });
@@ -692,7 +704,7 @@ function briefView(){
   const row = (lab, ids) => { const a = ids.map(byId).filter(x => x && x.c24 != null); if (!a.length) return '';
     return `<span>${esc(tx(lab))}</span><span class="r">${esc(a.map(aname).join(' · '))}</span><span class="c">${a.map(x => `<span class="${cls(x.c24)}">${esc(fmtC(x.c24))}</span>`).join(' ')}</span>`; };
   const mk = [row('brief.us', ['^GSPC','^IXIC']), row('brief.eu', ['^FCHI','^GDAXI']), row('brief.asia', ['^N225','^HSI']), row('brief.crypto', ['bitcoin','ethereum'])].join('');
-  const top = hotList()[0] || allItems().sort((a, b) => (b.t || 0) - (a.t || 0))[0];
+  const top0 = hotList()[0] || allItems().sort((a, b) => (b.t || 0) - (a.t || 0))[0], top = top0 && Object.assign({}, primary(top0), {buzz: top0.buzz});
   const now = Date.now() / 1000, nx = calEv().filter(e => e.imp === 'H' && e.t > now - 300).sort((a, b) => a.t - b.t)[0];
   const vix = byId('^VIX'), fng = (DATA.indic || []).find(i => i.id === 'fng');
   const vl = vix && vix.price != null ? (vix.price < 15 ? 0 : vix.price < 20 ? 1 : vix.price < 30 ? 2 : 3) : null;
@@ -740,30 +752,45 @@ let reLead = 0;
 document.addEventListener('load', e => { const t = e.target; if (!t || t.tagName !== 'IMG') return; const box = t.closest('#lead,#trend'); if (!box) return;
   const min = box.id === 'lead' ? 720 : 420, a = t.closest('a.im');
   if (t.naturalWidth && t.naturalWidth < min && a) { lowRes.add(a.dataset.link); clearTimeout(reLead); reLead = setTimeout(() => keepFocus(() => { leadView(); coverage(); wire(); }), 80); } }, true);
+// ---------- un même sujet chez plusieurs médias : l'anglais d'abord, puis la langue du visiteur, puis les autres ----------
+const langRank = g => g === 'en' ? 0 : g === L ? 1 : 2;
+function outlets(i){
+  const byLink = new Map(allItems().map(x => [x.link, x]));
+  const all = [i, ...(i.alt || []).map(a => byLink.get(a.l) || {src:a.s, link:a.l, lang:a.g, title:i.title, t:i.t})];
+  const seen = new Set();
+  return all.filter(x => x && okUrl(x.link) && !seen.has(x.src) && seen.add(x.src)).map((x, k) => ({x, k})).sort((a, b) => langRank(srcLang(a.x)) - langRank(srcLang(b.x)) || a.k - b.k).map(o => o.x);
+}
+const primary = i => outlets(i)[0] || i;
+function chooser(i, max){
+  const o = outlets(i).slice(1); if (!o.length) return '';
+  const shown = o.slice(0, max || 8), more = o.length - shown.length;
+  return `<div class="pick"><span>${esc(tx('readAt'))}</span><ul>${shown.map(x => `<li><a href="${href(x.link)}" ${EXT} class="${srcLang(x) === L ? 'mine' : ''}" title="${esc(ttl(x))}">${esc(x.src)}<small>${esc(srcLang(x).toUpperCase())}</small></a></li>`).join('')}${more > 0 ? `<li class="more">+${more}</li>` : ''}</ul></div>`;
+}
+
 function leadView(){
   const H = hotList(), recentImg = allItems().filter(sharp).sort((a, b) => (b.t || 0) - (a.t || 0));
   const lead = H.find(sharp) || recentImg[0] || H[0];
   const box = $('#lead');
   if (!lead) { box.hidden = true; $('#trend').innerHTML = ''; usedTop = new Set(); return; }
   box.hidden = false;
-  const srcs = (lead.buzzSrc || []).filter(s => s !== lead.src);
-  box.innerHTML = `<a class="im" href="${href(lead.link)}" data-link="${esc(lead.link)}" ${EXT} tabindex="-1" aria-hidden="true">${PH(lead)}${sharp(lead) ? IMG(lead.img) : ''}</a>
+  const P = primary(lead);
+  box.innerHTML = `<a class="im" href="${href(P.link)}" data-link="${esc(lead.link)}" ${EXT} tabindex="-1" aria-hidden="true">${PH(lead)}${sharp(lead) ? IMG(lead.img) : ''}</a>
     <div class="tx"><span class="tag">${esc(lead.buzz >= 2 ? tx('trending') + ' · ' + tx('outlets', {n:+lead.buzz}) : tx('lead'))}</span>
-      <h2><a href="${href(lead.link)}" ${EXT}>${esc(ttl(lead))}</a></h2>
-      ${lead.desc && srcLang(lead) === L ? `<p>${esc(lead.desc.slice(0, 260))}${lead.desc.length > 260 ? '…' : ''}</p>` : ''}
-      <div class="meta"><b>${esc(lead.src)}</b>${lead.t ? `<span>${esc(ago(lead.t))}</span>` : ''}${trBtn(lead)}</div>
-      ${srcs.length ? `<div class="also"><span>${esc(tx('alsoAt'))}</span><ul class="ix-avatars">${srcs.slice(0, 6).map(avatar).join('')}</ul><span>${esc(srcs.slice(0, 4).join(', '))}${srcs.length > 4 ? '…' : ''}</span></div>` : ''}</div>`;
+      <h2><a href="${href(P.link)}" ${EXT}>${esc(ttl(P))}</a></h2>
+      ${P.desc && srcLang(P) === L ? `<p>${esc(P.desc.slice(0, 260))}${P.desc.length > 260 ? '…' : ''}</p>` : ''}
+      <div class="meta"><b>${esc(P.src)}</b><small class="lg">${esc(srcLang(P).toUpperCase())}</small>${P.t ? `<span>${esc(ago(P.t))}</span>` : ''}${trBtn(P)}</div>
+      ${chooser(lead, 8)}</div>`;
   usedTop = new Set([lead.link]);
   const T = [...H.filter(sharp), ...recentImg, ...H].filter((i, k, arr) => !usedTop.has(i.link) && arr.findIndex(x => x.link === i.link) === k).slice(0, 3);
   T.forEach(i => usedTop.add(i.link));
-  $('#trend').innerHTML = T.map(i => `<article class="panel tr-card"><a class="im" href="${href(i.link)}" data-link="${esc(i.link)}" ${EXT} tabindex="-1" aria-hidden="true">${PH(i)}${sharp(i) ? IMG(i.img) : ''}${i.buzz >= 2 ? `<span class="badge">${esc(tx('outlets', {n:+i.buzz}))}</span>` : ''}</a>
-    <div class="tx"><h3><a href="${href(i.link)}" ${EXT}>${esc(ttl(i))}</a></h3><div class="meta" style="margin-top:auto"><b>${esc(i.src)}</b>${i.t ? `<span>${esc(ago(i.t))}</span>` : ''}${trBtn(i)}</div></div></article>`).join('');
+  $('#trend').innerHTML = T.map(i => { const P = primary(i); return `<article class="panel tr-card"><a class="im" href="${href(P.link)}" data-link="${esc(i.link)}" ${EXT} tabindex="-1" aria-hidden="true">${PH(i)}${sharp(i) ? IMG(i.img) : ''}${i.buzz >= 2 ? `<span class="badge">${esc(tx('outlets', {n:+i.buzz}))}</span>` : ''}</a>
+    <div class="tx"><h3><a href="${href(P.link)}" ${EXT}>${esc(ttl(P))}</a></h3><div class="meta" style="margin-top:auto"><b>${esc(P.src)}</b><small class="lg">${esc(srcLang(P).toUpperCase())}</small>${P.t ? `<span>${esc(ago(P.t))}</span>` : ''}${trBtn(P)}</div>${chooser(i, 3)}</div></article>`; }).join('');
 }
 function coverage(){
   const seen = new Set(), out = [];
   for (const i of hotList()) { const key = (i.buzzSrc || [i.src]).slice().sort().join('|') + '#' + i.buzz; if (seen.has(key)) continue; seen.add(key); out.push(i); if (out.length >= 6) break; }
   const mx = out.length ? out[0].buzz : 1;
-  $('#cov').innerHTML = out.map(i => `<li><a href="${href(i.link)}" ${EXT}>${esc(ttl(i))}</a><span class="bar"><i style="width:${Math.round(i.buzz / mx * 120)}px"></i>${esc(tx('outlets', {n:+i.buzz}))} · ${esc(i.src)}</span></li>`).join('')
+  $('#cov').innerHTML = out.map(i => { const P = primary(i); return `<li><a href="${href(P.link)}" ${EXT}>${esc(ttl(P))}</a><span class="bar"><i style="width:${Math.round(i.buzz / mx * 120)}px"></i>${esc(tx('outlets', {n:+i.buzz}))} · ${esc(P.src)}</span>${chooser(i, 3)}</li>`; }).join('')
     || `<li class="empty">—</li>`;
 }
 function wireList(){
