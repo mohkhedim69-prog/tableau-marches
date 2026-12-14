@@ -2,7 +2,7 @@
 // (Yahoo Finance, CoinGecko, Skinport pour les skins CS2, flux RSS de médias, tout sans clé)
 // et fabrique index.html.
 // Usage : node build.mjs   →   écrit index.html à côté de ce fichier.
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, cp } from 'node:fs/promises';
 import { translateAll, LANGS } from './translate.mjs';
 import { withCsp } from './secure.mjs';
 import { dirname, join } from 'node:path';
@@ -115,8 +115,6 @@ const FEEDS = [
   ['crypto', 'Cryptos', 'https://www.bfmtv.com/rss/crypto/', 'BFM Crypto', '', 7],
   ['crypto', 'Cryptos', 'https://journalducoin.com/feed/', 'Journal du Coin', '', 6],
   ['crypto', 'Cryptos', 'https://cryptoast.fr/feed/', 'Cryptoast', '', 6],
-  ['crypto', 'Cryptos', 'https://coinacademy.fr/feed/', 'Coin Academy', '', 6],
-  ['crypto', 'Cryptos', 'https://cryptonaute.fr/feed/', 'Cryptonaute', '', 5],
   ['crypto', 'Cryptos', 'https://www.cointribune.com/feed/', 'Cointribune', '', 4],
   ['crypto', 'Cryptos', 'https://fr.investing.com/rss/news_301.rss', 'Investing.com', '', 4],
   ['matieres', 'Pétrole, or, matières', 'https://fr.investing.com/rss/news_11.rss', 'Investing.com', '', 5],
@@ -225,7 +223,7 @@ async function news(prevNews = []) {
         const g = tag => (m[1].match(new RegExp('<' + tag + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + tag + '>')) || [])[1];
         const title = strip(g('title')), link = unesc(g('link') || '').trim();
         const t = Math.floor(Date.parse(strip(g('pubDate'))) / 1000) || null;
-        let desc = strip(g('description')); if (desc.length > 180) desc = desc.slice(0, 177).replace(/\s\S*$/, '') + '…';
+        let desc = strip(g('description')); if (desc.length > 160) desc = desc.slice(0, 157).replace(/\s\S*$/, '') + '…'; // extrait très court (droits voisins)
         const key = title.toLowerCase().slice(0, 60);
         if (!title || !/^https:\/\//.test(link) || seen.has(key)) continue;
         if (t && Date.now() / 1000 - t > 10 * 86400) continue; // trop ancien
@@ -474,6 +472,8 @@ async function main() {
   const i18n = JSON.stringify({ ui, assets: JSON.parse(await readFile(join(here, 'i18n', 'assets.json'), 'utf8')) }).replace(/</g, '\\u003c');
   const page = tpl.replace('/*__I18N__*/{ui:{en:{}},assets:{}}', () => i18n).replace('/*__IXCSS__*/', () => ixCss).replace('/*__IXJS__*/', () => ixJs.replace(/<\/script/gi, '<\\/script')); // fonctions : pas d'interprétation de « $' »
   await writeFile(join(outDir, 'index.html'), withCsp(page));
+  // fichiers fixes du site : polices hébergées chez nous, mentions légales
+  if (outDir !== here) { await cp(join(here, 'fonts'), join(outDir, 'fonts'), { recursive: true }); await cp(join(here, 'legal.html'), join(outDir, 'legal.html')); }
   await writeFile(join(outDir, 'data.json'), JSON.stringify(data)); // la page en ligne le relit toute seule
   console.log(`index.html écrit : ${out.length} actifs (${coins.length} cryptos), ${skinsN} skins CS2, ${actus.reduce((n, x) => n + x.items.length, 0)} actualités (${actus.reduce((n, x) => n + x.items.filter(i => i.img).length, 0)} avec image), ${posts.length} posts officiels, ${indic.length} indicateurs.`);
 }

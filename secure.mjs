@@ -8,8 +8,8 @@ export function withCsp(page) {
   const csp = [
     "default-src 'self'",
     "script-src " + hashes.join(' '),
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     "img-src 'self' https: data:",
     "connect-src 'self' https://raw.githubusercontent.com https://api.coingecko.com https://api.mymemory.translated.net",
     "object-src 'none'", "base-uri 'none'", "form-action 'none'", "upgrade-insecure-requests",

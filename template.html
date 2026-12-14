@@ -10,8 +10,7 @@
 <script>try{var t=localStorage.getItem('ix-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
 <link rel="preconnect" href="https://api.coingecko.com" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>/*__IXCSS__*/</style>
 <style>
 /* MACROSCOPE · un desk de salle de marché : sombre, dense, daté, sourcé. Pas de verre, pas de dégradés.
@@ -488,6 +487,7 @@ footer p{margin:4px 0}
   <p class="disc" data-i18n="disclaimer">Not investment advice.</p>
   <p data-i18n="delay">Stock prices delayed 15–20 min · crypto live</p>
   <p id="foot-gen"></p>
+  <p><a id="legal-a" href="legal.html#en" data-i18n="legal">Legal notice · Privacy</a></p>
 </footer>
 
 <script>/*__IXJS__*/</script>
@@ -513,6 +513,8 @@ let L = pickLang();
 const tx = (k, v) => { let s = (I18N.ui[L] || {})[k] ?? I18N.ui.en[k] ?? k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
 const aname = a => { const m = I18N.assets[a.id]; return (m && (m[L] || m.en)) || a.name; };
 const srcLang = i => (i.lang || 'fr').slice(0, 2);
+// extrait très court (droits voisins de la presse) : la première phrase, 160 caractères au plus
+const brief = d => { let t = String(d || '').replace(/\s+/g, ' ').trim(); const m = t.match(/^.{40,160}?[.!?](\s|$)/); if (m) return m[0].trim(); return t.length > 160 ? t.slice(0, 157).replace(/\s+\S*$/, '') + '…' : t; };
 // langues montrées : l'anglais (les grands titres mondiaux) + la langue choisie ; les autres sur demande
 const okLang = i => allLangs || srcLang(i) === 'en' || srcLang(i) === L || srcLang(i) === HOME;
 let showOrig = store.get('orig', false);
@@ -782,7 +784,7 @@ function leadView(){
   box.innerHTML = `<a class="im" href="${href(P.link)}" data-link="${esc(lead.link)}" ${EXT} tabindex="-1" aria-hidden="true">${PH(lead)}${sharp(lead) ? IMG(lead.img) : ''}</a>
     <div class="tx"><span class="tag">${esc(lead.buzz >= 2 ? tx('trending') + ' · ' + tx('outlets', {n:+lead.buzz}) : tx('lead'))}</span>
       <h2><a href="${href(P.link)}" ${EXT}>${esc(ttl(P))}</a></h2>
-      ${P.desc && srcLang(P) === L ? `<p>${esc(P.desc.slice(0, 260))}${P.desc.length > 260 ? '…' : ''}</p>` : ''}
+      ${P.desc && srcLang(P) === L ? `<p>${esc(brief(P.desc))}</p>` : ''}
       <div class="meta"><b>${esc(P.src)}</b><small class="lg">${esc(srcLang(P).toUpperCase())}</small>${P.t ? `<span>${esc(ago(P.t))}</span>` : ''}${trBtn(P)}</div>
       ${chooser(lead, 8)}</div>`;
   usedTop = new Set([lead.link]);
@@ -815,7 +817,7 @@ function wire(){
   box.innerHTML = list.map((i, k) => { const d = i.desc && srcLang(i) === L;
     return `<li class="wi"><span class="tm">${i.t ? esc(hm(i.t)) : ''}<small>${i.t ? esc(ago(i.t)) : ''}</small></span>
     <div><h3><a href="${href(i.link)}" ${EXT}>${esc(ttl(i))}</a></h3>
-      ${d ? `<div class="ix-collapse" id="d${k}"><div><p>${esc(i.desc)}</p></div></div>` : ''}
+      ${d ? `<div class="ix-collapse" id="d${k}"><div><p>${esc(brief(i.desc))}</p></div></div>` : ''}
       <div class="meta"><b>${esc(i.src)}</b><span>${esc(tx('cat.' + i.cat))}</span>${hot(i) ? `<span class="tag ghost">${esc(tx('outlets', {n:+i.buzz}))}</span>` : ''}${trBtn(i)}
         <span class="acts">${d ? `<button class="ix-plus" type="button" aria-expanded="false" aria-controls="d${k}"><span class="ix-sr">${esc(tx('wire.summary'))}</span></button>` : ''}<button class="ix-icon-btn ix-iconswap" type="button" data-ix-copy="${okUrl(i.link) ? esc(i.link) : ''}" data-ix-copied="${esc(tx('wire.copied'))}" aria-label="${esc(tx('wire.copy'))}">${COPY}</button></span></div></div>
     <a class="im" href="${href(i.link)}" ${EXT} tabindex="-1" aria-hidden="true">${PH(i)}${IMG(i.img)}</a></li>`; }).join('')
@@ -950,6 +952,7 @@ function status(){
   if (!DATA) return;
   $('#live').hidden = !live && !(Date.now()/1000 - DATA.generated < 1800);
   $('#foot-gen').textContent = tx('updated', {time: when(DATA.generated)});
+  $('#legal-a').href = 'legal.html#' + (L === 'fr' ? 'fr' : 'en');
 }
 function pick(id, scroll){ sel = id; chart(); if (scroll) $('#chart').scrollIntoView({block:'start'}); }
 
