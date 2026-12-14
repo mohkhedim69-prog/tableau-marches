@@ -162,5 +162,8 @@
  "cal.high": "Impacto alto",
  "cal.med": "Impacto médio",
  "readAt": "Ler em",
- "legal": "Aviso legal · Privacidade"
+ "legal": "Aviso legal · Privacidade",
+ "seo.title": "Mercados mundiais, notícias econômicas e agenda, ao vivo",
+ "seo.h1": "Macroscope: mercados mundiais, notícias econômicas e agenda, ao vivo",
+ "seo.desc": "Bolsas (S&P 500, Nasdaq, Ibovespa), bitcoin e criptomoedas, petróleo, ouro, câmbio e bancos centrais ao vivo, com manchetes da Bloomberg, CNBC e do FT, e a agenda econômica da semana. Informação, não recomendação de investimento."
 }

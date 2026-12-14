@@ -5,6 +5,7 @@
 import { readFile, writeFile, mkdir, cp } from 'node:fs/promises';
 import { translateAll, LANGS } from './translate.mjs';
 import { withCsp } from './secure.mjs';
+import { prerender, sitemap } from './seo.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -472,9 +473,10 @@ async function main() {
   const i18n = JSON.stringify({ ui, assets: JSON.parse(await readFile(join(here, 'i18n', 'assets.json'), 'utf8')) }).replace(/</g, '\\u003c');
   const logos = (await readFile(join(here, 'logos', 'index.json'), 'utf8')).trim();
   const page = tpl.replace('/*__LOGOS__*/{}', () => logos).replace('/*__I18N__*/{ui:{en:{}},assets:{}}', () => i18n).replace('/*__IXCSS__*/', () => ixCss).replace('/*__IXJS__*/', () => ixJs.replace(/<\/script/gi, '<\\/script')); // fonctions : pas d'interprétation de « $' »
-  await writeFile(join(outDir, 'index.html'), withCsp(page));
+  await writeFile(join(outDir, 'index.html'), withCsp(prerender(page, data)));
+  await writeFile(join(outDir, 'sitemap.xml'), sitemap());
   // fichiers fixes du site : polices hébergées chez nous, mentions légales
-  if (outDir !== here) { await cp(join(here, 'fonts'), join(outDir, 'fonts'), { recursive: true }); await cp(join(here, 'legal.html'), join(outDir, 'legal.html')); await cp(join(here, 'logos'), join(outDir, 'logos'), { recursive: true }); }
+  if (outDir !== here) { await cp(join(here, 'fonts'), join(outDir, 'fonts'), { recursive: true }); await cp(join(here, 'legal.html'), join(outDir, 'legal.html')); await cp(join(here, 'logos'), join(outDir, 'logos'), { recursive: true }); await cp(join(here, 'og.png'), join(outDir, 'og.png')); }
   await writeFile(join(outDir, 'data.json'), JSON.stringify(data)); // la page en ligne le relit toute seule
   console.log(`index.html écrit : ${out.length} actifs (${coins.length} cryptos), ${skinsN} skins CS2, ${actus.reduce((n, x) => n + x.items.length, 0)} actualités (${actus.reduce((n, x) => n + x.items.filter(i => i.img).length, 0)} avec image), ${posts.length} posts officiels, ${indic.length} indicateurs.`);
 }

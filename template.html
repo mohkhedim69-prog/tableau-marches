@@ -3,8 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Macroscope · world markets, live</title>
-<meta name="description" content="Stocks, crypto, commodities, currencies, central banks and the world's financial press in one place, translated into your language. Information only, not investment advice.">
+<title>Macroscope · World markets, economic news and calendar, live</title>
+<meta name="description" content="Stock markets, crypto, oil, gold, currencies and central banks, live, with headlines from the world's financial press (Bloomberg, CNBC, FT, NYT…) and the economic calendar, in 9 languages. Information only, not investment advice.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Macroscope">
+<meta property="og:title" content="Macroscope · The world economy, live and sourced">
+<meta property="og:description" content="Markets, crypto and the world's financial press in one place, live and in your language. Information only.">
+<meta property="og:url" content="https://mohkhedim69-prog.github.io/tableau-marches/">
+<meta property="og:image" content="https://mohkhedim69-prog.github.io/tableau-marches/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mohkhedim69-prog.github.io/tableau-marches/og.png">
+<link rel="alternate" hreflang="en" href="https://mohkhedim69-prog.github.io/tableau-marches/?lang=en">
+<link rel="alternate" hreflang="fr" href="https://mohkhedim69-prog.github.io/tableau-marches/?lang=fr">
+<link rel="alternate" hreflang="es" href="https://mohkhedim69-prog.github.io/tableau-marches/?lang=es">
+<link rel="alternate" hreflang="pt" href="https://mohkhedim69-prog.github.io/tableau-marches/?lang=pt">
+<link rel="alternate" hreflang="de" href="https://mohkhedim69-prog.github.io/tableau-marches/?lang=de">
+<link rel="alternate" hreflang="it" href="https://mohkhedim69-prog.github.io/tableau-marches/?lang=it">
+<link rel="alternate" hreflang="ar" href="https://mohkhedim69-prog.github.io/tableau-marches/?lang=ar">
+<link rel="alternate" hreflang="zh" href="https://mohkhedim69-prog.github.io/tableau-marches/?lang=zh">
+<link rel="alternate" hreflang="ja" href="https://mohkhedim69-prog.github.io/tableau-marches/?lang=ja">
+<link rel="alternate" hreflang="x-default" href="https://mohkhedim69-prog.github.io/tableau-marches/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Macroscope","url":"https://mohkhedim69-prog.github.io/tableau-marches/","description":"World markets, economic news and calendar, live, in 9 languages.","inLanguage":["en","fr","es","pt","de","it","ar","zh","ja"]}</script>
 <meta name="theme-color" content="#0b0e13">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0e13'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%2345c4ec' stroke-width='2.6'/%3E%3Cpath d='M8 18h4l2.5-6 3.5 9 2.5-5H24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>try{var t=localStorage.getItem('ix-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
@@ -418,6 +439,7 @@ footer p{margin:4px 0}
 </header>
 
 <main id="main" class="wrap">
+  <h1 class="ix-sr" data-i18n="seo.h1">Macroscope: world markets, economic news and calendar, live</h1>
   <section class="urgent" id="urgent" aria-labelledby="urg-h" hidden></section>
   <section class="panel brief" id="brief" aria-labelledby="brief-h"></section>
   <div class="grid">
@@ -427,7 +449,7 @@ footer p{margin:4px 0}
       <section class="panel" id="wire" aria-labelledby="wire-h">
         <div class="ph"><h2 id="wire-h" data-i18n="wire">The wire</h2><span class="note" id="wire-n"></span></div>
         <fieldset class="wf" id="wf" style="margin:0;border-inline:0;border-top:0;min-width:0"><legend class="ix-sr" data-i18n="wire.filter">Filter</legend></fieldset>
-        <ol class="wl2" id="wl2"></ol>
+        <ol class="wl2" id="wl2"><!--__SEO__--></ol>
         <div class="more"><button class="btn2" type="button" id="wmore" data-i18n="wire.more">Load more</button></div>
       </section>
     </div>
@@ -932,7 +954,8 @@ function applyLang(){
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tx(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', tx(el.dataset.i18nAria)));
   document.querySelectorAll('[data-i18n-ph]').forEach(el => el.setAttribute('placeholder', tx(el.dataset.i18nPh)));
-  document.title = 'Macroscope · ' + tx('tagline');
+  document.title = 'Macroscope · ' + tx('seo.title');
+  const md = document.querySelector('meta[name=description]'); if (md) md.setAttribute('content', tx('seo.desc'));
   if (!$('#maj').disabled) $('#maj .ix-swap').innerHTML = '<span>' + esc(tx('refresh')) + '</span>';
   Object.assign(IX.strings, {menuOpen:tx('menu.open'), menuClose:tx('menu.close'), done:tx('uptodate'), clear:tx('all.clear'), themeDark:tx('theme.dark'), themeLight:tx('theme.light'), copied:tx('wire.copied')});
   $('#themeBtn').setAttribute('aria-label', tx('theme.dark')); if (IX.syncTheme) IX.syncTheme();

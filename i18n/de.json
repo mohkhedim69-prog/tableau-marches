@@ -162,5 +162,8 @@
  "cal.high": "Hohe Bedeutung",
  "cal.med": "Mittlere Bedeutung",
  "readAt": "Lesen bei",
- "legal": "Impressum · Datenschutz"
+ "legal": "Impressum · Datenschutz",
+ "seo.title": "Weltmärkte, Wirtschaftsnachrichten und Kalender, live",
+ "seo.h1": "Macroscope: Weltmärkte, Wirtschaftsnachrichten und Wirtschaftskalender, live",
+ "seo.desc": "Börsen (DAX, S&P 500, Nasdaq), Bitcoin und Kryptowährungen, Öl, Gold, Devisen und Notenbanken live, mit Schlagzeilen von Bloomberg, CNBC, FT, Handelsblatt und Spiegel sowie dem Wirtschaftskalender der Woche. Nur Information, keine Anlageberatung."
 }

@@ -162,5 +162,8 @@
  "cal.high": "Impatto alto",
  "cal.med": "Impatto medio",
  "readAt": "Leggi su",
- "legal": "Note legali · Privacy"
+ "legal": "Note legali · Privacy",
+ "seo.title": "Mercati mondiali, notizie economiche e calendario, in diretta",
+ "seo.h1": "Macroscope: mercati mondiali, notizie economiche e calendario, in diretta",
+ "seo.desc": "Borse (FTSE MIB, S&P 500, Nasdaq), bitcoin e criptovalute, petrolio, oro, valute e banche centrali in diretta, con i titoli di Bloomberg, CNBC e FT e il calendario economico della settimana. Solo informazione, non consulenza finanziaria."
 }

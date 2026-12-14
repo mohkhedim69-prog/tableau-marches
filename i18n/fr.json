@@ -162,5 +162,8 @@
  "cal.high": "Impact fort",
  "cal.med": "Impact moyen",
  "readAt": "Lire chez",
- "legal": "Mentions légales · Vie privée"
+ "legal": "Mentions légales · Vie privée",
+ "seo.title": "Marchés mondiaux, actualité économique et agenda, en direct",
+ "seo.h1": "Macroscope : marchés mondiaux, actualité économique et agenda, en direct",
+ "seo.desc": "Bourses (CAC 40, S&P 500, Nasdaq), bitcoin et cryptos, pétrole, or, devises et banques centrales en direct, avec les titres de Bloomberg, CNBC, du FT, du Monde et du Figaro, et l'agenda économique de la semaine. Information, pas un conseil en investissement."
 }
