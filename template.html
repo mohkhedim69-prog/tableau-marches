@@ -512,6 +512,8 @@ let L = pickLang();
 const tx = (k, v) => { let s = (I18N.ui[L] || {})[k] ?? I18N.ui.en[k] ?? k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
 const aname = a => { const m = I18N.assets[a.id]; return (m && (m[L] || m.en)) || a.name; };
 const srcLang = i => (i.lang || 'fr').slice(0, 2);
+// langues montrées : l'anglais (les grands titres mondiaux) + la langue choisie ; les autres sur demande
+const okLang = i => allLangs || srcLang(i) === 'en' || srcLang(i) === L;
 let showOrig = store.get('orig', false);
 const hasTr = i => !!(i.tr && i.tr[L]) && srcLang(i) !== L;
 const isTr = i => !showOrig && hasTr(i);
@@ -526,7 +528,7 @@ const ACATS = ['indice','action','crypto','matiere','taux','devise','skin'];
 let DATA = null, A = [], NEWS = [], POSTS = [];
 let per = 'c24', rkDir = 1, cats = new Set(ACATS), q = '', sortK = 'vol', sortD = -1, sel = '^GSPC', live = false, lastLive = null, gPer = 90;
 let topics = null; const knownTopics = new Set();
-let langOnly = false, shown = 14, postsShown = 6;
+let allLangs = store.get('allLangs', false), shown = 14, postsShown = 6;
 let favs = new Set(store.get('watch', WATCH));
 const lastPrice = new Map();
 
@@ -656,7 +658,7 @@ function newsFor(a){
   if (!keys) { if (a.cat === 'devise' || a.cat === 'taux' || a.cat === 'skin') return null; const w = a.name.split(/[\s(/]+/)[0]; keys = w.length >= 4 ? [w.toLowerCase()] : []; }
   if (!keys.length) return null;
   const res = keys.map(k => new RegExp('(^|[^a-zà-ÿ])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-zà-ÿ])', 'i'));
-  return allItems().filter(i => res.some(r => r.test(i.title))).sort((x, y) => (y.t || 0) - (x.t || 0))[0] || null;
+  return allItems().filter(i => okLang(i) && res.some(r => r.test(i.title))).sort((x, y) => (y.t || 0) - (x.t || 0))[0] || null;
 }
 function movers(){
   const out = [];
@@ -704,7 +706,7 @@ function briefView(){
   const row = (lab, ids) => { const a = ids.map(byId).filter(x => x && x.c24 != null); if (!a.length) return '';
     return `<span>${esc(tx(lab))}</span><span class="r">${esc(a.map(aname).join(' · '))}</span><span class="c">${a.map(x => `<span class="${cls(x.c24)}">${esc(fmtC(x.c24))}</span>`).join(' ')}</span>`; };
   const mk = [row('brief.us', ['^GSPC','^IXIC']), row('brief.eu', ['^FCHI','^GDAXI']), row('brief.asia', ['^N225','^HSI']), row('brief.crypto', ['bitcoin','ethereum'])].join('');
-  const top0 = hotList()[0] || allItems().sort((a, b) => (b.t || 0) - (a.t || 0))[0], top = top0 && Object.assign({}, primary(top0), {buzz: top0.buzz});
+  const top0 = hotList()[0] || allItems().filter(okLang).sort((a, b) => (b.t || 0) - (a.t || 0))[0], top = top0 && Object.assign({}, primary(top0), {buzz: top0.buzz});
   const now = Date.now() / 1000, nx = calEv().filter(e => e.imp === 'H' && e.t > now - 300).sort((a, b) => a.t - b.t)[0];
   const vix = byId('^VIX'), fng = (DATA.indic || []).find(i => i.id === 'fng');
   const vl = vix && vix.price != null ? (vix.price < 15 ? 0 : vix.price < 20 ? 1 : vix.price < 30 ? 2 : 3) : null;
@@ -743,7 +745,9 @@ function moversView(){
 // ---------- actualités ----------
 const hot = i => i.buzz >= 2 && (!i.t || Date.now()/1000 - i.t < 86400);
 const allItems = () => NEWS.flatMap(n => n.items);
-const hotList = () => allItems().filter(hot).sort((a, b) => b.buzz - a.buzz || (b.t || 0) - (a.t || 0));
+// sujets à la une : ceux couverts en anglais d'abord, puis par nombre de médias
+const hotList = () => allItems().filter(hot).map(i => ({i, p: primary(i)})).filter(o => okLang(o.p))
+  .sort((a, b) => (srcLang(a.p) !== 'en') - (srcLang(b.p) !== 'en') || b.i.buzz - a.i.buzz || (b.i.t || 0) - (a.i.t || 0)).map(o => o.i);
 let usedTop = new Set();
 // photo trop petite (floue en grand) ou refusée : l'article passe après ceux qui ont une belle photo
 const lowRes = new Set();
@@ -768,7 +772,7 @@ function chooser(i, max){
 }
 
 function leadView(){
-  const H = hotList(), recentImg = allItems().filter(sharp).sort((a, b) => (b.t || 0) - (a.t || 0));
+  const H = hotList(), recentImg = allItems().filter(i => sharp(i) && okLang(i)).sort((a, b) => (b.t || 0) - (a.t || 0));
   const lead = H.find(sharp) || recentImg[0] || H[0];
   const box = $('#lead');
   if (!lead) { box.hidden = true; $('#trend').innerHTML = ''; usedTop = new Set(); return; }
@@ -794,14 +798,14 @@ function coverage(){
     || `<li class="empty">—</li>`;
 }
 function wireList(){
-  const lists = NEWS.filter(n => topics.has(n.id)).map(n => n.items.filter(i => !usedTop.has(i.link) && (!langOnly || srcLang(i) === L)));
+  const lists = NEWS.filter(n => topics.has(n.id)).map(n => n.items.filter(i => !usedTop.has(i.link) && okLang(i)));
   const out = []; while (lists.some(l => l.length)) for (const l of lists) if (l.length) out.push(l.shift());
   return out.sort((a, b) => (b.t || 0) - (a.t || 0));
 }
 function wireFilters(){
   const f = $('#wf'), lg = f.querySelector('legend').outerHTML;
   f.innerHTML = lg + NEWS.map(n => `<label class="ix-check"><input type="checkbox" value="${esc(n.id)}" ${topics.has(n.id) ? 'checked' : ''}> ${esc(tx('cat.' + n.id))}</label>`).join('')
-    + `<span class="gap"></span><label class="ix-check"><input type="checkbox" id="langOnly" ${langOnly ? 'checked' : ''}> ${esc(tx('wire.langMine'))}</label>`
+    + `<span class="gap"></span><label class="ix-check"><input type="checkbox" id="allLangs" ${allLangs ? 'checked' : ''}> ${esc(tx('wire.langAll'))}</label>`
     + `<label class="ix-check"><input type="checkbox" id="origOnly" ${showOrig ? 'checked' : ''}> ${esc(tx('showOriginal'))}</label>`;
   IX.init(f);
 }
@@ -820,11 +824,12 @@ function wire(){
   $('#wire-n').textContent = all.length + ' · ' + (DATA ? tx('updated', {time: hm(DATA.newsAt || DATA.generated)}) : '');
 }
 function postsView(){
-  if (!POSTS.length) { $('#official').hidden = true; return; }
+  const PO = POSTS.filter(okLang);
+  if (!PO.length) { $('#official').hidden = true; return; }
   $('#official').hidden = false;
-  $('#posts').innerHTML = POSTS.slice(0, postsShown).map(p => `<li class="post"><div class="who">${okUrl(p.avatar) ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="mono2" style="background:hsl(${hue(p.name)} 55% 40%)">${esc(mono(p.name))}</span>`}<span><b>${esc(p.name)}</b><small>@${esc(p.h)} · ${esc(ago(p.t))}</small></span></div>
+  $('#posts').innerHTML = PO.slice(0, postsShown).map(p => `<li class="post"><div class="who">${okUrl(p.avatar) ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="mono2" style="background:hsl(${hue(p.name)} 55% 40%)">${esc(mono(p.name))}</span>`}<span><b>${esc(p.name)}</b><small>@${esc(p.h)} · ${esc(ago(p.t))}</small></span></div>
     <p>${esc(ptxt(p))}</p><div class="foot">${trBtn(p)}<span>♥ ${esc(nf(+p.likes || 0, 0))}</span><span>↻ ${esc(nf(+p.reposts || 0, 0))}</span>${okUrl(p.url) ? `<a href="${esc(p.url)}" ${EXT}>Bluesky ↗</a>` : ''}</div></li>`).join('');
-  $('#pmore').parentNode.hidden = POSTS.length <= postsShown;
+  $('#pmore').parentNode.hidden = PO.length <= postsShown;
 }
 
 // ---------- marchés du monde ----------
@@ -1049,7 +1054,7 @@ $('#cats').addEventListener('change', e => { const c = e.target.value; if (e.tar
 $('#q').addEventListener('input', e => { q = e.target.value.trim(); table(true); });
 $('#wf').addEventListener('change', e => {
   const t = e.target; if (t.type !== 'checkbox') return;
-  if (t.id === 'langOnly') langOnly = t.checked;
+  if (t.id === 'allLangs') { allLangs = t.checked; store.set('allLangs', allLangs); keepFocus(() => { urgentView(); briefView(); leadView(); coverage(); postsView(); moversView(); }); }
   else if (t.id === 'origOnly') { showOrig = t.checked; store.set('orig', showOrig); leadView(); coverage(); postsView(); moversView(); }
   else if (t.checked) topics.add(t.value); else topics.delete(t.value);
   shown = 14; wire(); fillTr();
