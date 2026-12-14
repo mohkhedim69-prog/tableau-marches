@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#0b0e13">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0e13'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%2345c4ec' stroke-width='2.6'/%3E%3Cpath d='M8 18h4l2.5-6 3.5 9 2.5-5H24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>try{var t=localStorage.getItem('ix-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+<link rel="preconnect" href="https://api.coingecko.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>/*__IXCSS__*/</style>
@@ -115,7 +117,7 @@ main{padding-block:22px 10px}
 .wl li:last-child{border-bottom:0}
 .wl .ix-like{width:36px;height:44px;background:none!important;border:0!important;box-shadow:none!important}
 .wl .ix-like svg{width:16px;height:16px}
-.row-btn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;text-align:start;background:none;border:0;padding:9px 16px 9px 4px;width:100%}
+.row-btn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;text-align:start;background:none;border:0;padding-block:9px;padding-inline:4px 16px;width:100%}
 .row-btn:hover{background:var(--hover)}
 .row-btn .n{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row-btn .p{font:500 14.5px var(--mono);text-align:end}
@@ -159,6 +161,16 @@ a.ind:hover{background:var(--hover)}
 .trl svg{width:13px;height:13px;flex:none}
 .also{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--mute);border-top:1px solid var(--line2);padding-top:13px;margin-top:auto}
 .ix-avatars .ix-av{border-radius:6px!important}
+
+/* toute la carte (ou la ligne) ouvre l'article chez le média ; les petits boutons restent cliquables au-dessus */
+.lead,.tr-card,.wi,.cov li{position:relative}
+.lead h2 a::after,.tr-card h3 a::after,.wi h3 a::after,.cov a::after{content:"";position:absolute;inset:0;z-index:1}
+.trl,.acts,.ix-collapse{position:relative;z-index:2}
+.lead:hover h2 a,.tr-card:hover h3 a,.wi:hover h3 a{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.wi:hover,.cov li:hover{background:var(--hover)}
+.lead .im img,.tr-card .im img{transition:transform .5s var(--ix-out)}
+.lead:hover .im img,.tr-card:hover .im img{transform:scale(1.03)}
+@media(prefers-reduced-motion:reduce){.lead .im img,.tr-card .im img{transition:none}}
 
 /* tendances */
 .trend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
@@ -287,7 +299,12 @@ footer p{margin:4px 0}
 /* écrans moyens et petits : la barre se replie */
 @media(max-width:1240px){.nav{display:none}.ix-burger{display:inline-grid}}
 @media(max-width:760px){.clock,.wm small{display:none}#maj{display:none}.topbar{gap:10px}.wm b{font-size:20px}.brand svg{width:32px;height:32px}}
-@media(max-width:480px){.ix-live{display:none!important}.ix-dd-btn{padding-inline:8px!important}}
+@media(max-width:480px){.ix-live{display:none!important}}
+/* téléphone : langue en format court, le thème passe dans le menu */
+.dr-tools{display:none}
+@media(max-width:560px){#themeBtn{display:none}.dr-tools{display:flex;align-items:center;gap:10px;padding:10px 12px 4px;border-top:1px solid var(--line);margin-top:6px;color:var(--mute);font-size:14px}
+ #langDD{max-width:118px}#langDD .ix-dd-btn{width:100%;max-width:118px;padding-inline:10px!important}#langDD .ix-dd-val{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .wm b{font-size:18px}.brand{gap:8px}.tools{gap:8px}}
 </style>
 </head>
 <body>
@@ -306,11 +323,12 @@ footer p{margin:4px 0}
       <span class="clock" id="clock"></span>
       <div id="langDD"></div>
       <button class="ix-theme" type="button" id="themeBtn"></button>
-      <button class="ix-btn" type="button" id="maj"><span class="ix-swap" data-i18n="refresh">Refresh</span></button><span id="majOk"></span>
+      <button class="ix-btn" type="button" id="maj"><span class="ix-swap"><span>Refresh</span></span></button><span id="majOk"></span>
       <button class="ix-burger" type="button" aria-expanded="false" aria-controls="drawer" data-i18n-aria="menu.open"><i></i><i></i><i></i></button>
     </div>
     <nav class="ix-drawer" id="drawer" aria-label="Menu">
       <a href="#wire" data-i18n="nav.wire">Wire</a><a href="#world" data-i18n="nav.regions">World map</a><a href="#chart" data-i18n="nav.markets">Markets</a><a href="#official" data-i18n="nav.official">Official feed</a><a href="#all" data-i18n="nav.all">All assets</a><a href="#sources" data-i18n="nav.sources">Sources</a>
+      <div class="dr-tools"><button class="ix-theme" type="button" data-i18n-aria="theme.dark"></button><span data-i18n="theme.dark">Dark theme</span></div>
     </nav>
   </div>
   <div class="ticker"><div class="tk-track" id="ticker"></div></div>
@@ -457,7 +475,7 @@ const IMG = u => okUrl(u) ? `<img src="${esc(u)}" alt="" loading="lazy" decoding
 const href = u => okUrl(u) ? esc(u) : '#';
 const EXT = 'target="_blank" rel="noopener noreferrer"';
 // image refusée par le média : la vignette du média reste dessous
-document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.closest('.im,.who')) t.remove(); }, true);
+document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || !t.closest('.im,.who')) return; const a = t.closest('#lead a.im,#trend a.im'); t.remove(); if (a) { lowRes.add(a.dataset.link); clearTimeout(reLead); reLead = setTimeout(() => keepFocus(() => { leadView(); coverage(); wire(); }), 80); } }, true);
 // « traduit · anglais » : un clic montre les titres d'origine (et inversement)
 const trBtn = i => !hasTr(i) ? '' : `<button type="button" class="trl" data-orig title="${esc(showOrig ? i.tr[L] : i.title)}">${GLOBE}${esc(showOrig ? tx('showTranslation') : tx('translatedFrom', {lang: tx('lang.' + srcLang(i))}))}</button>`;
 
@@ -504,7 +522,7 @@ function sessions(){
   const hhmm = now.toLocaleTimeString(LOC[L], {hour:'2-digit', minute:'2-digit'});
   $('#clock').innerHTML = `<b>${esc(hhmm)}</b>${esc(tzName)}`;
   $('#ses-n').textContent = tx('yourtime') + ' · ' + hhmm;
-  if (DATA) regions();
+  if (DATA) keepFocus(regions);
 }
 
 // ---------- bandeau et liste de suivi ----------
@@ -515,7 +533,7 @@ function ticker(){
 function rowBtn(a){
   return `<button type="button" class="row-btn" data-id="${esc(a.id)}"><span class="n">${esc(aname(a))}</span><span class="p" data-id="${esc(a.id)}" data-ix-value="${+(lastPrice.get(a.id) ?? a.price)}">${esc(fmtP(a))}</span><span class="s">${spark(a, 7)}</span><span class="c ${cls(a.c24)}">${esc(fmtC(a.c24))}</span></button>`;
 }
-function popNumbers(box){ box.querySelectorAll('.p[data-id]').forEach(el => { const a = byId(el.dataset.id); if (!a || a.price == null) return; const p = parts(a); IX.setNumber(el, a.price, {decimals:p.d, suffix:p.suffix}); }); }
+function popNumbers(box){ box.querySelectorAll('.p[data-id]').forEach(el => { const a = byId(el.dataset.id); if (!a || a.price == null) return; const p = parts(a); IX.setNumber(el, a.price, {decimals:p.d, suffix:p.suffix, locale:LOC[L]}); }); }
 function watch(){
   const box = $('#wl'), F = [...favs].map(byId).filter(Boolean);
   box.innerHTML = F.map(a => `<li><button class="ix-like" type="button" data-fav="${esc(a.id)}" aria-pressed="true" aria-label="${esc(tx('watch.remove'))} : ${esc(aname(a))}"><span class="ix-like-ic">${STAR}</span></button>${rowBtn(a)}</li>`).join('')
@@ -576,23 +594,30 @@ const hot = i => i.buzz >= 2 && (!i.t || Date.now()/1000 - i.t < 86400);
 const allItems = () => NEWS.flatMap(n => n.items);
 const hotList = () => allItems().filter(hot).sort((a, b) => b.buzz - a.buzz || (b.t || 0) - (a.t || 0));
 let usedTop = new Set();
+// photo trop petite (floue en grand) ou refusée : l'article passe après ceux qui ont une belle photo
+const lowRes = new Set();
+const sharp = i => okUrl(i.img) && !lowRes.has(i.link);
+let reLead = 0;
+document.addEventListener('load', e => { const t = e.target; if (!t || t.tagName !== 'IMG') return; const box = t.closest('#lead,#trend'); if (!box) return;
+  const min = box.id === 'lead' ? 720 : 420, a = t.closest('a.im');
+  if (t.naturalWidth && t.naturalWidth < min && a) { lowRes.add(a.dataset.link); clearTimeout(reLead); reLead = setTimeout(() => keepFocus(() => { leadView(); coverage(); wire(); }), 80); } }, true);
 function leadView(){
-  const H = hotList(), recentImg = allItems().filter(i => okUrl(i.img)).sort((a, b) => (b.t || 0) - (a.t || 0));
-  const lead = H.find(i => okUrl(i.img)) || H[0] || recentImg[0];
+  const H = hotList(), recentImg = allItems().filter(sharp).sort((a, b) => (b.t || 0) - (a.t || 0));
+  const lead = H.find(sharp) || recentImg[0] || H[0];
   const box = $('#lead');
   if (!lead) { box.hidden = true; $('#trend').innerHTML = ''; usedTop = new Set(); return; }
   box.hidden = false;
   const srcs = (lead.buzzSrc || []).filter(s => s !== lead.src);
-  box.innerHTML = `<a class="im" href="${href(lead.link)}" ${EXT} tabindex="-1" aria-hidden="true">${PH(lead)}${IMG(lead.img)}</a>
+  box.innerHTML = `<a class="im" href="${href(lead.link)}" data-link="${esc(lead.link)}" ${EXT} tabindex="-1" aria-hidden="true">${PH(lead)}${sharp(lead) ? IMG(lead.img) : ''}</a>
     <div class="tx"><span class="tag">${esc(lead.buzz >= 2 ? tx('trending') + ' · ' + tx('outlets', {n:+lead.buzz}) : tx('lead'))}</span>
       <h2><a href="${href(lead.link)}" ${EXT}>${esc(ttl(lead))}</a></h2>
       ${lead.desc && srcLang(lead) === L ? `<p>${esc(lead.desc.slice(0, 260))}${lead.desc.length > 260 ? '…' : ''}</p>` : ''}
       <div class="meta"><b>${esc(lead.src)}</b>${lead.t ? `<span>${esc(ago(lead.t))}</span>` : ''}${trBtn(lead)}</div>
       ${srcs.length ? `<div class="also"><span>${esc(tx('alsoAt'))}</span><ul class="ix-avatars">${srcs.slice(0, 6).map(avatar).join('')}</ul><span>${esc(srcs.slice(0, 4).join(', '))}${srcs.length > 4 ? '…' : ''}</span></div>` : ''}</div>`;
   usedTop = new Set([lead.link]);
-  const T = [...H.filter(i => okUrl(i.img)), ...H, ...recentImg].filter((i, k, arr) => !usedTop.has(i.link) && arr.findIndex(x => x.link === i.link) === k).slice(0, 3);
+  const T = [...H.filter(sharp), ...recentImg, ...H].filter((i, k, arr) => !usedTop.has(i.link) && arr.findIndex(x => x.link === i.link) === k).slice(0, 3);
   T.forEach(i => usedTop.add(i.link));
-  $('#trend').innerHTML = T.map(i => `<article class="panel tr-card"><a class="im" href="${href(i.link)}" ${EXT} tabindex="-1" aria-hidden="true">${PH(i)}${IMG(i.img)}${i.buzz >= 2 ? `<span class="badge">${esc(tx('outlets', {n:+i.buzz}))}</span>` : ''}</a>
+  $('#trend').innerHTML = T.map(i => `<article class="panel tr-card"><a class="im" href="${href(i.link)}" data-link="${esc(i.link)}" ${EXT} tabindex="-1" aria-hidden="true">${PH(i)}${sharp(i) ? IMG(i.img) : ''}${i.buzz >= 2 ? `<span class="badge">${esc(tx('outlets', {n:+i.buzz}))}</span>` : ''}</a>
     <div class="tx"><h3><a href="${href(i.link)}" ${EXT}>${esc(ttl(i))}</a></h3><div class="meta" style="margin-top:auto"><b>${esc(i.src)}</b>${i.t ? `<span>${esc(ago(i.t))}</span>` : ''}${trBtn(i)}</div></div></article>`).join('');
 }
 function coverage(){
@@ -724,20 +749,27 @@ function applyLang(){
   document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', tx(el.dataset.i18nAria)));
   document.querySelectorAll('[data-i18n-ph]').forEach(el => el.setAttribute('placeholder', tx(el.dataset.i18nPh)));
   document.title = 'Macroscope · ' + tx('tagline');
+  if (!$('#maj').disabled) $('#maj .ix-swap').innerHTML = '<span>' + esc(tx('refresh')) + '</span>';
   Object.assign(IX.strings, {menuOpen:tx('menu.open'), menuClose:tx('menu.close'), done:tx('uptodate'), clear:tx('all.clear'), themeDark:tx('theme.dark'), themeLight:tx('theme.light'), copied:tx('wire.copied')});
   $('#themeBtn').setAttribute('aria-label', tx('theme.dark')); if (IX.syncTheme) IX.syncTheme();
   const b = $('.ix-burger'); b.setAttribute('aria-label', b.getAttribute('aria-expanded') === 'true' ? tx('menu.close') : tx('menu.open'));
   // listes déroulantes refaites dans la nouvelle langue
   const dd = (id, cfg) => { const old = $(id), n = document.createElement('div'); n.id = old.id; old.replaceWith(n); IX.dropdown(n, cfg); };
-  dd('#langDD', {label:tx('language'), value:L, options:LANGS.map(l => ({value:l, label:(I18N.ui[l] || {})['lang.' + l] || l})), onChange: v => { if (v === L) return; L = v; store.set('lang', v); applyLang(); everything(); }});
+  dd('#langDD', {label:tx('language'), value:L, options:LANGS.map(l => ({value:l, label:(I18N.ui[l] || {})['lang.' + l] || l})), onChange: v => { if (v === L) return; L = v; store.set('lang', v); setTimeout(() => { applyLang(); everything(); const b = $('#langDD .ix-dd-btn'); if (b) b.focus({preventScroll:true}); }, 0); }});
   dd('#g-per', {label:tx('period'), value:String(gPer), options:[7, 30, 90, 365].map(n => ({value:String(n), label:n === 365 ? tx('p.1y') : n.toLocaleString(LOC[L], {style:'unit', unit:'day', unitDisplay:'long'})})), onChange: v => { gPer = +v; chart(); }});
   dd('#r-per', {label:tx('period'), value:per, options:[{value:'c24',label:tx('p.24h')},{value:'c7',label:tx('p.7d')},{value:'c30',label:tx('p.30d')}], onChange: v => { per = v; ranks(); }});
 }
 
 function keepFocus(fn){
-  const f = document.activeElement, el = f && f.closest && f.closest('[data-id],[data-fav]');
-  const key = el ? (el.dataset.fav ? '[data-fav="' + CSS.escape(el.dataset.fav) + '"]' : el.tagName.toLowerCase() + '.' + [...el.classList].join('.') + '[data-id="' + CSS.escape(el.dataset.id) + '"]') : null;
-  fn(); if (key && !document.contains(f)) { const n = document.querySelector(key); if (n) n.focus({preventScroll:true}); }
+  const f = document.activeElement, el = f && f.closest && f.closest('[data-id],[data-fav],[data-orig],a[href]');
+  const box = el && el.parentElement && el.parentElement.closest('[id]'), boxId = box && box.id;
+  const key = !el ? null : el.dataset.fav ? '[data-fav="' + CSS.escape(el.dataset.fav) + '"]' : el.dataset.id ? el.tagName.toLowerCase() + '[data-id="' + CSS.escape(el.dataset.id) + '"]'
+    : el.dataset.orig ? '[data-orig="' + CSS.escape(el.dataset.orig) + '"]' : 'a[href="' + CSS.escape(el.getAttribute('href')) + '"]';
+  // résumés ouverts dans le fil : rester ouverts après le rafraîchissement
+  const open = [...document.querySelectorAll('#wl2 .ix-plus[aria-expanded="true"]')].map(b => b.closest('.wi') && b.closest('.wi').querySelector('h3 a') && b.closest('.wi').querySelector('h3 a').getAttribute('href')).filter(Boolean);
+  fn();
+  for (const h of open) { const w = [...document.querySelectorAll('#wl2 .wi')].find(w => { const a = w.querySelector('h3 a'); return a && a.getAttribute('href') === h; }); const b = w && w.querySelector('.ix-plus[aria-expanded="false"]'); if (b) b.click(); }
+  if (key && !document.contains(f)) { const root = (boxId && document.getElementById(boxId)) || document; const n = root.querySelector(key); if (n) n.focus({preventScroll:true}); }
 }
 function prices(){ keepFocus(() => { ticker(); watch(); pulse(); moversView(); regions(); ranks(); table(); chart(); }); for (const a of A) lastPrice.set(a.id, a.price); }
 function newsViews(){ leadView(); coverage(); wire(); postsView(); }
@@ -753,7 +785,7 @@ function pick(id, scroll){ sel = id; chart(); if (scroll) $('#chart').scrollInto
 const RAW = 'https://raw.githubusercontent.com/mohkhedim69-prog/tableau-marches/data/data.json';
 async function fetchData(){
   const srcs = /\.github\.io$/.test(location.hostname) ? [RAW, 'data.json'] : ['data.json'];
-  for (const s of srcs) { try { const r = await fetch(s + '?t=' + Date.now(), {cache:'no-store'}); if (r.ok) { const d = await r.json(); if (d && Array.isArray(d.assets)) return d; } } catch {} }
+  for (const s of srcs) { try { const r = await fetch(s + '?t=' + Date.now(), {cache:'no-store', signal:AbortSignal.timeout(8000)}); if (r.ok) { const d = await r.json(); if (d && Array.isArray(d.assets)) return d; } } catch {} }
   return null;
 }
 let first = true;
@@ -778,7 +810,7 @@ async function loadData(manual){
 async function refresh(){
   const ids = A.filter(a => a.cat === 'crypto').map(a => a.id); if (!ids.length) return false;
   try {
-    const r = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=' + ids.join(',') + '&price_change_percentage=24h,7d,30d');
+    const r = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=' + ids.join(',') + '&price_change_percentage=24h,7d,30d', {signal:AbortSignal.timeout(6000)});
     if (!r.ok) throw new Error(r.status);
     const j = await r.json(), now = Math.floor(Date.now() / 1000);
     for (const c of j) { const a = byId(c.id); if (!a || c.current_price == null) continue;
@@ -790,14 +822,14 @@ async function refresh(){
 
 // Titres visibles pas encore traduits par le relevé : traduits par la page via MyMemory (gratuit, sans clé),
 // gardés dans le navigateur pour ne pas les redemander ; en cas d'échec ils restent dans leur langue.
-let trBusy = false;
+let trBusy = false, trAgain = false;
 const trCache = store.get('trc', {});
 function visibleItems(){
   const ids = new Set([...document.querySelectorAll('#lead a[href], #trend h3 a, #cov a, #wl2 h3 a')].map(x => x.getAttribute('href')));
   return [...allItems().filter(i => ids.has(i.link)), ...POSTS.slice(0, postsShown)];
 }
 async function fillTr(){
-  if (trBusy || !DATA) return; trBusy = true;
+  if (!DATA) return; if (trBusy) { trAgain = true; return; } trBusy = true; trAgain = false;
   const lang = L; let changed = false;
   try {
     const need = visibleItems().filter(i => srcLang(i) !== lang && !(i.tr && i.tr[lang]));
@@ -816,7 +848,7 @@ async function fillTr(){
     }));
   } catch { /* pas de traduction : les titres restent dans leur langue */ }
   finally {
-    trBusy = false;
+    trBusy = false; if (trAgain) setTimeout(fillTr, 50);
     const keys = Object.keys(trCache); if (keys.length > 500) for (const x of keys.slice(0, keys.length - 500)) delete trCache[x];
     store.set('trc', trCache);
     if (changed && lang === L) keepFocus(() => { newsViews(); moversView(); });
@@ -844,7 +876,7 @@ document.addEventListener('ix:like', e => {
   store.set('watch', [...favs]);
   if (on && !store.get('watch-first', false)) { store.set('watch-first', true); IX.confetti(b); }
   IX.toast(tx(on ? 'watch.added' : 'watch.removed', {name: a ? aname(a) : ''}), {type: on ? 'success' : 'info', timeout:2500});
-  setTimeout(() => keepFocus(() => { watch(); document.querySelectorAll('#tbl [data-fav]').forEach(x => { const f = favs.has(x.dataset.fav); x.setAttribute('aria-pressed', f); }); }), 650);
+  setTimeout(() => keepFocus(() => { watch(); document.querySelectorAll('#tbl [data-fav]').forEach(x => { const f = favs.has(x.dataset.fav), a2 = byId(x.dataset.fav); x.setAttribute('aria-pressed', f); x.setAttribute('aria-label', tx(f ? 'watch.remove' : 'watch.add') + ' : ' + (a2 ? aname(a2) : '')); }); }), 650);
 });
 $('#tbl thead').addEventListener('click', e => { const th = e.target.closest('th'); if (!th) return; const k = th.dataset.k; if (sortK === k) sortD = -sortD; else { sortK = k; sortD = k === 'name' ? 1 : -1; } table(); });
 $('#cats').addEventListener('change', e => { const c = e.target.value; if (e.target.checked) cats.add(c); else cats.delete(c); table(); });
@@ -863,9 +895,10 @@ document.addEventListener('ix:theme', () => chart());
 const btn = $('#maj');
 btn.addEventListener('click', async () => {
   if (btn.disabled) return; btn.disabled = true; IX.swapText(btn, tx('refreshing'));
-  const [ok1, ok2] = await Promise.all([loadData(true), refresh()]);
-  IX.swapText(btn, tx('uptodate')); if (ok1 || ok2) IX.success($('#majOk'), tx('uptodate'));
-  setTimeout(() => { IX.swapText(btn, tx('refresh')); $('#majOk').innerHTML = ''; btn.disabled = false; }, 2200);
+  sessions();
+  await Promise.race([Promise.allSettled([loadData(true), refresh()]), new Promise(r => setTimeout(r, 6000))]);
+  IX.swapText(btn, tx('uptodate')); IX.success($('#majOk'), tx('uptodate'));
+  setTimeout(() => { IX.swapText(btn, tx('refresh')); $('#majOk').innerHTML = ''; btn.disabled = false; }, 1200);
 });
 loadData().then(() => refresh());
 setInterval(async () => { if (!document.hidden) { await loadData(); await refresh(); } }, 120000);

@@ -170,12 +170,24 @@ const unesc = t => t.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&#x([0-9a-f]+);/
   .replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim();
 const strip = t => unesc(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
+// Les flux donnent souvent une vignette minuscule (BBC 240 px, Le Monde 644 px…) : la photo devient floue en grand.
+// On prend la plus large des images proposées, puis on demande la grande version aux serveurs qui le permettent.
+function bigImage(u) {
+  if (!u || /\/emoji\/|s\.w\.org\/images|72x72|gravatar|\/logo[-_./]|social-default|boe-default/i.test(u)) return null;
+  return u
+    .replace(/(ichef\.bbci\.co\.uk\/[^/]+\/standard\/)\d+\//, '$11024/')                       // BBC
+    .replace(/(img\.lemde\.fr\/(?:\d+\/){7})\d+\/\d+\//, (m, a) => a + '1440/720/')             // Le Monde
+    .replace(/-(\d{2,3})x(\d{2,3})(\.(?:jpe?g|png|webp))$/i, '$3');                                // WordPress : -300x200.jpg → original
+}
 function imageOf(item) {
+  // plusieurs <media:content width="…"> : le plus large
+  const many = [...item.matchAll(/<media:content[^>]*>/g)].map(x => x[0]).filter(x => /url="/.test(x));
+  if (many.length > 1) { many.sort((a, b) => (+(b.match(/width="(\d+)"/) || [])[1] || 0) - (+(a.match(/width="(\d+)"/) || [])[1] || 0)); item = many[0] + item; }
   const m = item.match(/<media:content[^>]*url="([^"]+)"/) || item.match(/<media:thumbnail[^>]*url="([^"]+)"/)
     || item.match(/<enclosure[^>]*url="([^"]+)"/) || unesc(item).match(/<img[^>]+src="([^"]+)"/);
   if (!m) return null;
   let u = unesc(m[1]); if (/^https%3A/i.test(u)) u = decodeURIComponent(u);
-  return /^https:\/\//.test(u) ? u : null;
+  return /^https:\/\//.test(u) ? bigImage(u) : null;
 }
 
 async function fetchTimeout(url, ms, headers = UA) {
@@ -209,7 +221,7 @@ async function news(prevNews = []) {
   }
   // Images : adresse de la photo publiée par le média (dans le flux, sinon balise og:image de l'article).
   // La page la charge directement chez le média (sans envoyer d'en-tête Referer) ; si elle refuse, vignette du thème.
-  for (const i of items) { const p = known.get(i.link); if (p && p.imgTried && (!p.img || /^https:/.test(p.img))) { i.img = p.img || undefined; i.imgTried = true; i.reuse = true; } }
+  for (const i of items) { const p = known.get(i.link); if (p && p.imgTried && (!p.img || /^https:/.test(p.img))) { i.img = bigImage(p.img) || undefined; i.imgTried = true; i.reuse = true; } }
   const todo = items.filter(i => !i.reuse);
   let k = 0;
   async function shareImage(link) {
@@ -226,7 +238,7 @@ async function news(prevNews = []) {
   async function worker() {
     while (k < todo.length) {
       const i = todo[k++];
-      i.img = i.imgUrl || await shareImage(i.link) || undefined;
+      i.img = i.imgUrl || bigImage(await shareImage(i.link)) || undefined;
       i.imgTried = true; delete i.imgUrl;
     }
   }
