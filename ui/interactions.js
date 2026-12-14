@@ -9,6 +9,8 @@
   var d = document, root = d.documentElement, uid = 0, bound = false;
   var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   var THEME_KEY = 'ix-theme';
+  // libellés lus par les lecteurs d'écran : la page les remplace dans la langue du visiteur (IX.strings)
+  var S = { menuOpen: 'Ouvrir le menu', menuClose: 'Fermer le menu', done: 'Réussi', clear: 'Effacer la recherche', choose: 'Choisir', notifs: 'Notifications', themeDark: 'Thème sombre', themeLight: 'Thème clair', copied: 'Lien copié', copyFail: 'Copie impossible', closeToast: 'Fermer la notification' };
 
   function reduced() { return mq.matches; }
   function $$(s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); }
@@ -139,7 +141,7 @@
     btn.setAttribute('aria-expanded', String(open));
     if (target) target.classList.toggle('ix-open', open);
     if (btn.classList.contains('ix-burger')) {
-      btn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+      btn.setAttribute('aria-label', open ? S.menuClose : S.menuOpen);
       if (open && openBurger && openBurger !== btn) toggle(openBurger, false);
       openBurger = open ? btn : (openBurger === btn ? null : openBurger);
       if (open && target && lastPointer !== 'mouse') {
@@ -175,9 +177,9 @@
     if (!container) return null;
     $$('.ix-success', container).forEach(function (n) { n.remove(); });
     var w = mk('span', 'ix-success', '<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="25" pathLength="1"/><path d="M17 29.5l7.5 7.5L40 21" pathLength="1"/></svg>');
-    w.setAttribute('role', 'img'); w.setAttribute('aria-label', label || 'Réussi');
+    w.setAttribute('role', 'img'); w.setAttribute('aria-label', label || S.done);
     container.appendChild(w);
-    announce(label || 'Réussi');
+    announce(label || S.done);
     return w;
   }
 
@@ -219,7 +221,7 @@
     if (w._ixSearch) return; w._ixSearch = 1;
     var inp = w.querySelector('input'); if (!inp) return;
     if (!w.querySelector('.ix-clear')) {
-      var b = mk('button', 'ix-clear', SVG.x); b.type = 'button'; b.setAttribute('aria-label', 'Effacer la recherche'); w.appendChild(b);
+      var b = mk('button', 'ix-clear', SVG.x); b.type = 'button'; b.setAttribute('aria-label', S.clear); w.appendChild(b);
     }
     w.classList.toggle('ix-has', !!inp.value);
   }
@@ -302,7 +304,7 @@
     cfg = cfg || {};
     var raw = cfg.options || (host.getAttribute('data-ix-options') || '').split('|').filter(Boolean);
     var opts = raw.map(function (o) { return typeof o === 'object' ? { value: String(o.value), label: o.label != null ? String(o.label) : String(o.value) } : { value: String(o), label: String(o) }; });
-    var label = cfg.label || host.getAttribute('data-ix-label') || 'Choisir';
+    var label = cfg.label || host.getAttribute('data-ix-label') || S.choose;
     var value = cfg.value != null ? String(cfg.value) : (host.getAttribute('data-ix-value') || (opts[0] && opts[0].value));
     var id = nid('ix-dd'), active = 0, typed = '', typedT = 0;
     host.classList.add('ix-dd');
@@ -384,12 +386,12 @@
     o = o || {};
     var type = TOAST_IC[o.type] ? o.type : 'info', timeout = o.timeout == null ? 4500 : +o.timeout;
     if (!toastBox || !toastBox.isConnected) {
-      toastBox = mk('div', 'ix-toasts'); toastBox.setAttribute('aria-live', 'polite'); toastBox.setAttribute('aria-label', 'Notifications');
+      toastBox = mk('div', 'ix-toasts'); toastBox.setAttribute('aria-live', 'polite'); toastBox.setAttribute('aria-label', S.notifs);
       d.body.appendChild(toastBox);
     }
     var t = mk('div', 'ix-toast ix-toast--' + type,
       '<span class="ix-toast-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + TOAST_IC[type] + '</svg></span><div class="ix-toast-tx"></div>' +
-      '<button type="button" class="ix-toast-x" aria-label="Fermer la notification">' + SVG.x + '</button>' +
+      '<button type="button" class="ix-toast-x" aria-label="' + S.closeToast + '">' + SVG.x + '</button>' +
       (timeout > 0 ? '<span class="ix-toast-bar" aria-hidden="true" style="animation-duration:' + timeout + 'ms"></span>' : ''));
     t.querySelector('.ix-toast-tx').textContent = text;
     var remaining = timeout, start = 0, timer = 0, holds = 0;
@@ -446,8 +448,8 @@
     var dark = getTheme() === 'dark';
     $$('.ix-theme').forEach(function (btn) {
       if (!btn.querySelector('svg')) btn.insertAdjacentHTML('afterbegin', themeSvg());
-      if (!btn.hasAttribute('aria-label')) btn.setAttribute('aria-label', 'Thème sombre');
-      btn.title = dark ? 'Passer au thème clair' : 'Passer au thème sombre';
+      if (!btn.hasAttribute('aria-label')) btn.setAttribute('aria-label', S.themeDark);
+      btn.title = dark ? S.themeLight : S.themeDark;
       btn.setAttribute('aria-pressed', String(dark));
     });
   }
@@ -493,8 +495,8 @@
       if ((x = closest(t, '[data-ix-copy]'))) {
         var btn = x;
         copy(btn.getAttribute('data-ix-copy') || location.href).then(function () {
-          iconSwap(btn); announce(btn.getAttribute('data-ix-copied') || 'Lien copié');
-        }, function () { announce('Copie impossible'); });
+          iconSwap(btn); announce(btn.getAttribute('data-ix-copied') || S.copied);
+        }, function () { announce(S.copyFail); });
         return;
       }
       if ((x = closest(t, '.ix-drawer a')) && openBurger) { toggle(openBurger, false); return; }
@@ -532,7 +534,7 @@
     setNumber: setNumber, swapText: swapText, confetti: confetti, toggle: toggle, iconSwap: iconSwap, copy: copy,
     success: success, shake: shake, clearError: clearError, clearSearch: clearSearch, skeleton: skeleton, reveal: reveal,
     words: words, replayWords: replayWords, dropdown: dropdown, toast: toast, like: like,
-    setTheme: setTheme, getTheme: getTheme
+    setTheme: setTheme, getTheme: getTheme, strings: S, syncTheme: syncTheme
   };
 
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { init(); });

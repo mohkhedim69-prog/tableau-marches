@@ -3,6 +3,7 @@
 // et fabrique index.html.
 // Usage : node build.mjs   →   écrit index.html à côté de ce fichier.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { translateAll, LANGS } from './translate.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -264,13 +265,13 @@ const SOCIAL = [
   ['reuters.com', 'Reuters', 1], ['bloomberg.com', 'Bloomberg', 1], ['financialtimes.com', 'Financial Times', 1],
   ['wsj.com', 'Wall Street Journal', 1], ['economist.com', 'The Economist', 1], ['cnbc.com', 'CNBC', 0],
   ['marketwatch.com', 'MarketWatch', 0], ['alphaville.ft.com', 'FT Alphaville', 0], ['fortune.com', 'Fortune', 1],
-  ['apnews.com', 'AP', 1], ['afp.com', 'AFP', 1], ['lesechosfr.bsky.social', 'Les Echos', 0],
-  ['lemonde.fr', 'Le Monde', 1], ['federalreserve.gov', 'Réserve fédérale', 0], ['ecb.europa.eu', 'BCE', 0],
-  ['bundesbank.de', 'Bundesbank', 0], ['bankofcanada.ca', 'Banque du Canada', 0], ['insee.fr', 'Insee', 0], ['wto.org', 'OMC', 0],
+  ['apnews.com', 'AP', 1], ['afp.com', 'AFP', 1], ['lesechosfr.bsky.social', 'Les Echos', 0, 'fr'],
+  ['lemonde.fr', 'Le Monde', 1, 'fr'], ['federalreserve.gov', 'Federal Reserve', 0], ['ecb.europa.eu', 'ECB', 0],
+  ['bundesbank.de', 'Bundesbank', 0], ['bankofcanada.ca', 'Bank of Canada', 0], ['insee.fr', 'Insee', 0, 'fr'], ['wto.org', 'WTO', 0],
 ];
 async function social() {
   const posts = [], now = Date.now() / 1000;
-  await Promise.all(SOCIAL.map(async ([h, name, generaliste]) => {
+  await Promise.all(SOCIAL.map(async ([h, name, generaliste, lang = 'en']) => {
     try {
       const r = await fetchTimeout('https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=' + h + '&limit=15&filter=posts_no_replies', 12000);
       if (!r.ok) return;
@@ -283,7 +284,7 @@ async function social() {
         if (generaliste && !(ECO.test(blob) || ECO_EN.test(blob))) continue;
         if (POLITIQUE.test(blob) || POL_EN.test(blob) || PUB.test(blob)) continue;
         const img = p.embed && ((ex && ex.thumb) || (p.embed.images && p.embed.images[0] && p.embed.images[0].thumb));
-        posts.push({ h, name, avatar: /^https:/.test(p.author.avatar || '') ? p.author.avatar : undefined, text: text.slice(0, 300), t,
+        posts.push({ h, name, lang, avatar: /^https:/.test(p.author.avatar || '') ? p.author.avatar : undefined, text: text.slice(0, 300), t,
           url: 'https://bsky.app/profile/' + h + '/post/' + p.uri.split('/').pop(),
           link: ex && /^https:\/\//.test(ex.uri) ? ex.uri : undefined, linkTitle: ex ? (ex.title || '').slice(0, 160) : undefined,
           img: /^https:/.test(img || '') ? img : undefined, likes: p.likeCount || 0, reposts: p.repostCount || 0 });
@@ -412,13 +413,26 @@ async function main() {
   if (prev && prev.news && prev.newsAt && Date.now() / 1000 - prev.newsAt < NEWS_MIN * 60) { actus = prev.news; newsAt = prev.newsAt; console.log('Actualités reprises du relevé précédent.'); }
   if (!actus) actus = await news(prev && prev.news || []);
   const [posts, indic] = await Promise.all([social(), indicateurs()]);
+
+  // Traductions des titres et des posts dans les 9 langues du site ; celles déjà faites sont reprises
+  const oldTr = new Map();
+  for (const i of (prev && prev.news || []).flatMap(g => g.items || [])) if (i.tr) oldTr.set(i.link, i.tr);
+  for (const p of (prev && prev.social || [])) if (p.tr) oldTr.set(p.url, p.tr);
+  const items = actus.flatMap(g => g.items);
+  const entries = [...items.map(i => ({ key: i.link, text: i.title, lang: i.lang || 'fr', cached: i.tr || oldTr.get(i.link) })),
+    ...posts.map(p => ({ key: p.url, text: p.text, lang: p.lang, cached: oldTr.get(p.url) }))].filter(e => e.key && e.text);
+  const tr = await translateAll(entries, { budgetMs: 120000 });
+  for (const i of items) { const x = tr.get(i.link); if (x && Object.keys(x).length) i.tr = x; }
+  for (const p of posts) { const x = tr.get(p.url); if (x && Object.keys(x).length) p.tr = x; }
   const data = { generated: Math.floor(Date.now() / 1000), newsAt, eurusd, assets: out, news: actus, social: posts, indic };
   const tpl = await readFile(join(here, 'template.html'), 'utf8');
   const outDir = process.env.OUT_DIR || here;
   await mkdir(outDir, { recursive: true });
   // la page charge data.json elle-même (squelettes pendant le chargement) ; le kit d'animations ui/ est intégré
   const ixCss = await readFile(join(here, 'ui', 'interactions.css'), 'utf8'), ixJs = await readFile(join(here, 'ui', 'interactions.js'), 'utf8');
-  const page = tpl.replace('/*__IXCSS__*/', () => ixCss).replace('/*__IXJS__*/', () => ixJs.replace(/<\/script/gi, '<\\/script')); // fonctions : pas d'interprétation de « $' »
+  const ui = {}; for (const l of LANGS) { try { ui[l] = JSON.parse(await readFile(join(here, 'i18n', l + '.json'), 'utf8')); } catch { /* langue absente */ } }
+  const i18n = JSON.stringify({ ui, assets: JSON.parse(await readFile(join(here, 'i18n', 'assets.json'), 'utf8')) }).replace(/</g, '\\u003c');
+  const page = tpl.replace('/*__I18N__*/{ui:{en:{}},assets:{}}', () => i18n).replace('/*__IXCSS__*/', () => ixCss).replace('/*__IXJS__*/', () => ixJs.replace(/<\/script/gi, '<\\/script')); // fonctions : pas d'interprétation de « $' »
   await writeFile(join(outDir, 'index.html'), page);
   await writeFile(join(outDir, 'data.json'), JSON.stringify(data)); // la page en ligne le relit toute seule
   console.log(`index.html écrit : ${out.length} actifs (${coins.length} cryptos), ${skinsN} skins CS2, ${actus.reduce((n, x) => n + x.items.length, 0)} actualités (${actus.reduce((n, x) => n + x.items.filter(i => i.img).length, 0)} avec image), ${posts.length} posts officiels, ${indic.length} indicateurs.`);
