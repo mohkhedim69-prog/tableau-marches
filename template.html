@@ -43,7 +43,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .nav{position:sticky;top:0;z-index:30;padding:10px 0}
 .nav .glass{position:relative;display:flex;align-items:center;gap:8px 12px;padding:8px 10px 8px 14px;border-radius:16px}
 .brand{display:flex;align-items:center;gap:8px;font:700 19px "Space Grotesk",sans-serif;text-decoration:none;margin-right:auto;white-space:nowrap}
-.links{display:flex;gap:2px}
+.links{display:flex;gap:2px;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.brand,.nav .ix-theme,.majbox,.nav .ix-burger{flex:none}
 .links a{flex:none;text-decoration:none;padding:9px 11px;border-radius:10px;font-weight:600;font-size:14.5px;color:var(--mute)}
 .links a:hover{background:rgba(31,143,214,.1);color:var(--ink)}
 .nav .ix-live{margin:0 4px}
@@ -216,7 +217,7 @@ footer{padding:10px 0 40px;text-align:center;font-size:14px;color:var(--mute)}
 <body>
 <nav class="nav" aria-label="Navigation principale"><div class="wrap"><div class="glass">
   <a class="brand" href="#accueil"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd3f7"/><stop offset="1" stop-color="#1f8fd6"/></linearGradient></defs><path d="M13 2 23 7.5v11L13 24 3 18.5v-11z" fill="url(#lg)"/><path d="M13 2v22M3 7.5l10 5.5 10-5.5" stroke="#fff" stroke-opacity=".7" fill="none"/></svg><span>Marchés du monde</span></a>
-  <div class="links"><a href="#accueil">Mouvements</a><a href="#chaud">À chaud</a><a href="#titres">Gros titres</a><a href="#fil">Fil officiel</a><a href="#classements">Classements</a><a href="#tous">Tous les marchés</a><a href="#sources">Sources</a></div>
+  <div class="links"><a href="#accueil">Mouvements</a><a href="#chaud">À chaud</a><a href="#titres">Gros titres</a><a href="#fil">Fil officiel</a><a href="#classements">Classements</a><a href="#tous">Marchés</a><a href="#sources">Sources</a></div>
   <span class="ix-live" id="enDirect"><span class="ix-live-dot" aria-hidden="true"></span><span class="ix-shimmer">En direct</span></span>
   <button class="ix-theme" type="button" aria-label="Thème sombre"></button>
   <span class="majbox"><button class="ix-btn" id="maj" type="button"><span class="ix-swap" aria-live="polite"><span>Actualiser</span></span></button><span id="majOk"></span></span>
