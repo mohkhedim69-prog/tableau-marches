@@ -1,0 +1,70 @@
+name: Veille du site
+
+# Vérifie le site 4 fois par jour, même quand ton PC est éteint.
+# En cas de panne : tente de relancer, puis ouvre un ticket « ALERTE » (GitHub t'envoie un e-mail).
+on:
+  schedule:
+    - cron: '17 1,7,13,19 * * *'
+  workflow_dispatch:
+    inputs:
+      test_alerte:
+        description: "Simuler une panne pour tester l'e-mail d'alerte"
+        type: boolean
+        default: false
+
+permissions:
+  actions: write
+  issues: write
+  contents: read
+
+concurrency:
+  group: veille
+
+jobs:
+  veille:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      R: ${{ github.repository }}
+      SITE: https://mohkhedim69-prog.github.io/tableau-marches/
+      DATA: https://raw.githubusercontent.com/${{ github.repository }}/data/data.json
+      TEST: ${{ inputs.test_alerte }}
+    steps:
+      - name: Contrôler, réparer si besoin, alerter
+        shell: bash
+        run: |
+          controle() {
+            pb=""
+            now=$(date +%s)
+            code=$(curl -s -o page.html -w '%{http_code}' "$SITE?veille=$now")
+            if [ "$code" != 200 ] || ! grep -q 'MACRO' page.html; then pb="$pb- La page du site ne répond pas (code $code).\n"; fi
+            if curl -sfL -o data.json "$DATA?t=$now"; then
+              read gen news nb <<< $(node -e 'const d=require("./data.json");const n=d.news.flatMap(g=>g.items||[]);const t=Math.max(0,...n.map(i=>i.t||0));console.log(d.generated, Math.round(t/1000)>1e12?Math.round(t/1e3):(t>1e12?Math.round(t/1000):t), d.assets.length)')
+              age=$(( (now - gen) / 60 )); agen=$(( (now - news) / 60 ))
+              echo "Chiffres : il y a $age min · dernier article : il y a $agen min · $nb actifs"
+              [ $age -gt 45 ] && pb="$pb- Les chiffres ne sont plus mis à jour depuis $age minutes.\n"
+              [ $agen -gt 360 ] && pb="$pb- Aucun nouvel article depuis $((agen / 60)) heures.\n"
+              [ "$nb" -lt 50 ] && pb="$pb- Seulement $nb actifs dans le relevé (au lieu d'environ 150).\n"
+            else pb="$pb- Le fichier de données est introuvable.\n"; fi
+            if [ "$TEST" = true ]; then pb="$pb- (Test) Panne simulée pour vérifier que l'e-mail d'alerte arrive bien.\n"; fi
+          }
+          controle
+          if [ -n "$pb" ] && [ "$TEST" != true ]; then
+            echo "Problème détecté, tentative de réparation"
+            gh workflow enable releve.yml -R "$R" || true
+            gh workflow enable site.yml -R "$R" || true
+            if [ -z "$(gh run list -R "$R" -w releve.yml -s in_progress -L1 --json databaseId -q '.[].databaseId')" ]; then gh workflow run releve.yml -R "$R" --ref main; fi
+            gh workflow run site.yml -R "$R" --ref main || true
+            sleep 600; controle
+          fi
+          ouvert=$(gh issue list -R "$R" --state open --search 'ALERTE in:title' --json number -q '.[0].number')
+          if [ -n "$pb" ]; then
+            corps=$(printf "@mohkhedim69-prog le site a un problème, constaté le $(date -u '+%d/%m/%Y à %H:%M') UTC :\n\n$pb\nUne relance automatique a été tentée sans succès. Ouvre une session Claude et dis-lui : « le site Macroscope a une alerte ».\n\nSite : $SITE\nDétails : ${{ github.server_url }}/$R/actions/runs/${{ github.run_id }}")
+            if [ -n "$ouvert" ]; then gh issue comment "$ouvert" -R "$R" --body "$corps"
+            else gh issue create -R "$R" --title "ALERTE : le site Macroscope ne se met plus à jour" --body "$corps"; fi
+            exit 1
+          elif [ -n "$ouvert" ]; then
+            gh issue close "$ouvert" -R "$R" --comment "Rétabli : le site se met de nouveau à jour ($(date -u '+%d/%m %H:%M') UTC)."
+          fi
+          echo "Tout va bien"
