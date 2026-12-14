@@ -4,6 +4,7 @@
 // Usage : node build.mjs   →   écrit index.html à côté de ce fichier.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { translateAll, LANGS } from './translate.mjs';
+import { withCsp } from './secure.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -472,7 +473,7 @@ async function main() {
   const ui = {}; for (const l of LANGS) { try { ui[l] = JSON.parse(await readFile(join(here, 'i18n', l + '.json'), 'utf8')); } catch { /* langue absente */ } }
   const i18n = JSON.stringify({ ui, assets: JSON.parse(await readFile(join(here, 'i18n', 'assets.json'), 'utf8')) }).replace(/</g, '\\u003c');
   const page = tpl.replace('/*__I18N__*/{ui:{en:{}},assets:{}}', () => i18n).replace('/*__IXCSS__*/', () => ixCss).replace('/*__IXJS__*/', () => ixJs.replace(/<\/script/gi, '<\\/script')); // fonctions : pas d'interprétation de « $' »
-  await writeFile(join(outDir, 'index.html'), page);
+  await writeFile(join(outDir, 'index.html'), withCsp(page));
   await writeFile(join(outDir, 'data.json'), JSON.stringify(data)); // la page en ligne le relit toute seule
   console.log(`index.html écrit : ${out.length} actifs (${coins.length} cryptos), ${skinsN} skins CS2, ${actus.reduce((n, x) => n + x.items.length, 0)} actualités (${actus.reduce((n, x) => n + x.items.filter(i => i.img).length, 0)} avec image), ${posts.length} posts officiels, ${indic.length} indicateurs.`);
 }
