@@ -165,5 +165,7 @@
  "legal": "Aviso legal · Privacidade",
  "seo.title": "Mercados mundiais, notícias econômicas e agenda, ao vivo",
  "seo.h1": "Macroscope: mercados mundiais, notícias econômicas e agenda, ao vivo",
- "seo.desc": "Bolsas (S&P 500, Nasdaq, Ibovespa), bitcoin e criptomoedas, petróleo, ouro, câmbio e bancos centrais ao vivo, com manchetes da Bloomberg, CNBC e do FT, e a agenda econômica da semana. Informação, não recomendação de investimento."
+ "seo.desc": "Bolsas (S&P 500, Nasdaq, Ibovespa), bitcoin e criptomoedas, petróleo, ouro, câmbio e bancos centrais ao vivo, com manchetes da Bloomberg, CNBC e do FT, e a agenda econômica da semana. Informação, não recomendação de investimento.",
+ "about.h": "O que o Macroscope cobre",
+ "about.p": "Bolsa ao vivo (S&P 500, Nasdaq, Dow Jones, Ibovespa, DAX, Nikkei), bitcoin e criptomoedas, Nvidia, Apple, Tesla e as gigantes da tecnologia, ouro, petróleo, dólar e euro, juros, inflação e decisões dos bancos centrais (Fed, BCE), com as manchetes da Bloomberg, CNBC, do Financial Times e a agenda econômica da semana."
 }

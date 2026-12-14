@@ -27,6 +27,7 @@
 <link rel="alternate" hreflang="ja" href="https://mohkhedim69-prog.github.io/tableau-marches/?lang=ja">
 <link rel="alternate" hreflang="x-default" href="https://mohkhedim69-prog.github.io/tableau-marches/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Macroscope","url":"https://mohkhedim69-prog.github.io/tableau-marches/","description":"World markets, economic news and calendar, live, in 9 languages.","inLanguage":["en","fr","es","pt","de","it","ar","zh","ja"]}</script>
+<meta name="keywords" content="stock market, live markets, economic news, economic calendar, S&amp;P 500, Nasdaq, Dow Jones, CAC 40, DAX, Nikkei, bitcoin, ethereum, crypto, Nvidia, Apple, Tesla, gold price, oil price, EUR/USD, Federal Reserve, ECB, inflation, interest rates, Bourse, marchés, actualité économique, Börse, Wirtschaft, bolsa, mercados, economía">
 <meta name="theme-color" content="#0b0e13">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0e13'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%2345c4ec' stroke-width='2.6'/%3E%3Cpath d='M8 18h4l2.5-6 3.5 9 2.5-5H24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>try{var t=localStorage.getItem('ix-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
@@ -277,6 +278,12 @@ a.ind:hover{background:var(--hover)}
 .cov .pick,.ucard .pick{border-top:0;padding-top:0;margin-top:6px}
 .lead .pick{margin-top:auto;padding-top:13px}
 
+/* ce que couvre le site (sujets les plus recherchés) */
+.tags{display:flex;flex-wrap:wrap;gap:8px;padding:16px}
+.tg{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;background:var(--panel2);color:var(--ink)}
+button.tg:hover{border-color:var(--accent);color:var(--accent)}
+span.tg{color:var(--mute)}
+
 /* tendances */
 .trend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 @media(max-width:760px){.trend{grid-template-columns:minmax(0,1fr)}}
@@ -504,6 +511,11 @@ footer p{margin:4px 0}
         <th data-k="name" data-i18n="col.asset">Asset</th><th data-k="price" data-i18n="col.last">Last</th><th data-k="c24" data-i18n="p.24h">24 h</th><th data-k="c7" data-i18n="p.7d">7 d</th><th data-k="c30" class="hide-s" data-i18n="p.30d">30 d</th><th data-k="sp" class="hide-s" data-i18n="col.trend">Trend</th><th data-k="vol" class="hide-s" data-i18n="col.vol">Volume</th>
       </tr></thead><tbody></tbody></table></div>
     </div>
+  </section>
+
+  <section id="about" aria-labelledby="ab-h">
+    <div class="sec-h"><div><h2 id="ab-h" data-i18n="about.h">What Macroscope covers</h2><p data-i18n="about.p">Live stock markets, crypto, commodities, currencies and central banks, with the headlines of the world's financial press.</p></div></div>
+    <div class="panel tags"><button type="button" class="tg" data-pick="^GSPC">S&P 500</button><button type="button" class="tg" data-pick="^IXIC">Nasdaq</button><button type="button" class="tg" data-pick="^DJI">Dow Jones</button><button type="button" class="tg" data-pick="^FCHI">CAC 40</button><button type="button" class="tg" data-pick="^GDAXI">DAX</button><button type="button" class="tg" data-pick="^FTSE">FTSE 100</button><button type="button" class="tg" data-pick="^N225">Nikkei 225</button><button type="button" class="tg" data-pick="^HSI">Hang Seng</button><button type="button" class="tg" data-pick="bitcoin">Bitcoin</button><button type="button" class="tg" data-pick="ethereum">Ethereum</button><button type="button" class="tg" data-pick="solana">Solana</button><button type="button" class="tg" data-pick="ripple">XRP</button><button type="button" class="tg" data-pick="NVDA">Nvidia</button><button type="button" class="tg" data-pick="AAPL">Apple</button><button type="button" class="tg" data-pick="MSFT">Microsoft</button><button type="button" class="tg" data-pick="TSLA">Tesla</button><button type="button" class="tg" data-pick="AMZN">Amazon</button><button type="button" class="tg" data-pick="META">Meta</button><button type="button" class="tg" data-pick="GOOGL">Alphabet</button><button type="button" class="tg" data-pick="TSM">TSMC</button><button type="button" class="tg" data-pick="GC=F">Gold</button><button type="button" class="tg" data-pick="BZ=F">Brent oil</button><button type="button" class="tg" data-pick="NG=F">Natural gas</button><button type="button" class="tg" data-pick="EURUSD=X">EUR/USD</button><button type="button" class="tg" data-pick="USDJPY=X">USD/JPY</button><button type="button" class="tg" data-pick="^TNX">US 10-year yield</button><button type="button" class="tg" data-pick="^VIX">VIX</button><span class="tg">Federal Reserve</span><span class="tg">ECB</span><span class="tg">Bank of England</span><span class="tg">Bank of Japan</span><span class="tg">Inflation (CPI)</span><span class="tg">Interest rates</span><span class="tg">Jobs report</span><span class="tg">GDP</span><span class="tg">Recession</span><span class="tg">AI stocks</span><span class="tg">Anthropic</span><span class="tg">OpenAI</span><span class="tg">Earnings</span><span class="tg">Oil prices</span><span class="tg">Crypto market</span></div>
   </section>
 
   <section id="sources" aria-labelledby="src-h">

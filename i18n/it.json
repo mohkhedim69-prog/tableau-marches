@@ -165,5 +165,7 @@
  "legal": "Note legali · Privacy",
  "seo.title": "Mercati mondiali, notizie economiche e calendario, in diretta",
  "seo.h1": "Macroscope: mercati mondiali, notizie economiche e calendario, in diretta",
- "seo.desc": "Borse (FTSE MIB, S&P 500, Nasdaq), bitcoin e criptovalute, petrolio, oro, valute e banche centrali in diretta, con i titoli di Bloomberg, CNBC e FT e il calendario economico della settimana. Solo informazione, non consulenza finanziaria."
+ "seo.desc": "Borse (FTSE MIB, S&P 500, Nasdaq), bitcoin e criptovalute, petrolio, oro, valute e banche centrali in diretta, con i titoli di Bloomberg, CNBC e FT e il calendario economico della settimana. Solo informazione, non consulenza finanziaria.",
+ "about.h": "Cosa copre Macroscope",
+ "about.p": "Borsa in diretta (FTSE MIB, S&P 500, Nasdaq, Dow Jones, DAX, Nikkei), bitcoin e criptovalute, Nvidia, Apple, Tesla e i giganti tech, oro, petrolio, dollaro ed euro, tassi d'interesse, inflazione e decisioni delle banche centrali (Fed, BCE), con i titoli di Bloomberg, CNBC, del Financial Times e il calendario economico della settimana."
 }
