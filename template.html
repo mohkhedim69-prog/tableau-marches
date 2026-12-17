@@ -297,6 +297,7 @@ span.tg{color:var(--mute)}
 .wf{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
 .wf .ix-check{font-size:14.5px}
 .wf .gap{flex:1}
+.ph-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .wl2{list-style:none;margin:0;padding:0}
 .wi{display:grid;grid-template-columns:62px minmax(0,1fr) 140px;gap:16px;padding:16px;border-bottom:1px solid var(--line2);align-items:start}
 .wi:last-child{border-bottom:0}
@@ -369,6 +370,7 @@ span.tg{color:var(--mute)}
 .g-chg{display:flex;flex-wrap:wrap;gap:6px 16px;padding:6px 16px 0;font:14px var(--mono)}
 .g-chg .src{font-family:var(--sans);color:var(--mute)}
 #g-fig{position:relative;margin:0;padding:8px 6px 10px}
+#g-fig.ld #g-svg{opacity:.55;transition:opacity .2s}
 #g-svg{display:block;width:100%;height:380px;direction:ltr}
 #g-svg .axis{font:11.5px var(--mono);fill:var(--mute)}
 #g-tip{position:absolute;display:none;transform:translate(-50%,calc(-100% - 12px));background:var(--ink);color:var(--bg);font:12.5px var(--mono);padding:5px 8px;border-radius:5px;white-space:nowrap;pointer-events:none}
@@ -409,13 +411,15 @@ footer .disc{color:var(--ink);font-weight:600;font-size:15px;margin:0 0 6px}
 footer p{margin:4px 0}
 
 /* écrans moyens et petits : la barre se replie */
-@media(max-width:1240px){.nav{display:none}.ix-burger{display:inline-grid}}
+@media(max-width:1400px){.nav{display:none}.ix-burger{display:inline-grid}}
+/* en-tête : listes de langue et de devise compactes */
+.tools #langDD .ix-dd-btn{min-width:150px}.tools #curDD .ix-dd-btn{min-width:0;width:104px}
 @media(max-width:760px){.clock,.wm small{display:none}#maj{display:none}.topbar{gap:10px}.wm b{font-size:20px}.brand svg{width:32px;height:32px}}
 @media(max-width:480px){.ix-live{display:none!important}}
 /* téléphone : langue en format court, le thème passe dans le menu */
 .dr-tools{display:none}
 @media(max-width:560px){#themeBtn{display:none}.dr-tools{display:flex;align-items:center;gap:10px;padding:10px 12px 4px;border-top:1px solid var(--line);margin-top:6px;color:var(--mute);font-size:14px}
- #langDD{max-width:118px}#langDD .ix-dd-btn{width:100%;max-width:118px;padding-inline:10px!important}#langDD .ix-dd-val{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #curDD{display:none}#curDD2{margin-inline-start:auto}#langDD{max-width:118px}#langDD .ix-dd-btn{width:100%;min-width:0;max-width:118px;padding-inline:10px!important}#langDD .ix-dd-val{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .wm b{font-size:18px}.brand{gap:8px}.tools{gap:8px}}
 </style>
 </head>
@@ -434,13 +438,14 @@ footer p{margin:4px 0}
       <span class="ix-live" id="live" hidden><span class="ix-live-dot" aria-hidden="true"></span><span class="ix-shimmer" data-i18n="live">Live</span></span>
       <span class="clock" id="clock"></span>
       <div id="langDD"></div>
+      <div id="curDD"></div>
       <button class="ix-theme" type="button" id="themeBtn"></button>
       <button class="ix-btn" type="button" id="maj"><span class="ix-swap"><span>Refresh</span></span></button><span id="majOk"></span>
       <button class="ix-burger" type="button" aria-expanded="false" aria-controls="drawer" data-i18n-aria="menu.open"><i></i><i></i><i></i></button>
     </div>
     <nav class="ix-drawer" id="drawer" aria-label="Menu">
       <a href="#wire" data-i18n="nav.wire">Wire</a><a href="#world" data-i18n="nav.regions">World map</a><a href="#chart" data-i18n="nav.markets">Markets</a><a href="#official" data-i18n="nav.official">Official feed</a><a href="#all" data-i18n="nav.all">All assets</a><a href="#sources" data-i18n="nav.sources">Sources</a>
-      <div class="dr-tools"><button class="ix-theme" type="button" data-i18n-aria="theme.dark"></button><span data-i18n="theme.dark">Dark theme</span></div>
+      <div class="dr-tools"><button class="ix-theme" type="button" data-i18n-aria="theme.dark"></button><span data-i18n="theme.dark">Dark theme</span><div id="curDD2"></div></div>
     </nav>
   </div>
   <div class="ticker"><div class="tk-track" id="ticker"></div></div>
@@ -455,7 +460,7 @@ footer p{margin:4px 0}
       <article class="panel lead" id="lead"></article>
       <div class="trend" id="trend"></div>
       <section class="panel" id="wire" aria-labelledby="wire-h">
-        <div class="ph"><h2 id="wire-h" data-i18n="wire">The wire</h2><span class="note" id="wire-n"></span></div>
+        <div class="ph"><h2 id="wire-h" data-i18n="wire">The wire</h2><span class="ph-r"><span class="note" id="wire-n"></span><span id="ctyDD"></span></span></div>
         <fieldset class="wf" id="wf" style="margin:0;border-inline:0;border-top:0;min-width:0"><legend class="ix-sr" data-i18n="wire.filter">Filter</legend></fieldset>
         <ol class="wl2" id="wl2"><!--__SEO__--></ol>
         <div class="more"><button class="btn2" type="button" id="wmore" data-i18n="wire.more">Load more</button></div>
@@ -508,7 +513,7 @@ footer p{margin:4px 0}
         <fieldset id="cats" style="display:flex;flex-wrap:wrap;gap:6px 14px;border:0;margin:0;padding:0"><legend class="ix-sr" data-i18n="wire.filter">Filter</legend></fieldset>
       </div>
       <div class="tbl-box"><table id="tbl"><thead><tr>
-        <th data-k="name" data-i18n="col.asset">Asset</th><th data-k="price" data-i18n="col.last">Last</th><th data-k="c24" data-i18n="p.24h">24 h</th><th data-k="c7" data-i18n="p.7d">7 d</th><th data-k="c30" class="hide-s" data-i18n="p.30d">30 d</th><th data-k="sp" class="hide-s" data-i18n="col.trend">Trend</th><th data-k="vol" class="hide-s" data-i18n="col.vol">Volume</th>
+        <th data-k="name" data-i18n="col.asset">Asset</th><th data-k="price" data-i18n="col.last">Last</th><th data-k="c24" data-i18n="p.24h">24 h</th><th data-k="c7" data-i18n="p.7d">7 d</th><th data-k="c30" class="hide-s" data-i18n="p.30d">30 d</th><th data-k="c1y" class="hide-s" data-i18n="p.1y">1 y</th><th data-k="sp" class="hide-s" data-i18n="col.trend">Trend</th><th data-k="vol" class="hide-s" data-i18n="col.vol">Volume</th>
       </tr></thead><tbody></tbody></table></div>
     </div>
   </section>
@@ -564,11 +569,18 @@ const isTr = i => !showOrig && hasTr(i);
 const ttl = i => isTr(i) ? i.tr[L] : i.title;
 const ptxt = p => isTr(p) ? p.tr[L] : p.text;
 
-const SYM = {USD:'$',EUR:'€',GBP:'£',JPY:'¥',USX:'¢'};
+const SYM = {USD:'$',EUR:'€',GBP:'£',JPY:'¥',USX:'¢',RUB:'₽',CNY:'CN¥',INR:'₹',KRW:'₩',HKD:'HK$'};
+// devise d'affichage (dollar par défaut) ; LOC = chaque actif dans sa devise d'origine
+const CURS = ['USD','EUR','JPY','RUB','GBP','CNY','LOC'];
+let CUR = CURS.includes(store.get('cur', 'USD')) ? store.get('cur', 'USD') : 'USD';
+const usdPer = c => { if (c === 'USD') return 1; if (c === 'USX') return 0.01; if (c === 'HKD') return 1 / 7.8;
+  const d = byId(c + 'USD=X'); if (d && d.price) return d.price; const i = byId('USD' + c + '=X'); return i && i.price ? 1 / i.price : null; };
+const convOk = a => CUR !== 'LOC' && a.cur && a.cat !== 'indice' && a.cat !== 'devise' && a.cat !== 'taux' && usdPer(a.cur) && usdPer(CUR);
+const cv = (a, v = a.price) => v == null || !convOk(a) ? v : v * usdPer(a.cur) / usdPer(CUR);
 // bandeau : les grands repères toujours en tête, puis les mouvements urgents du jour
 const KEYS = ['^GSPC','^IXIC','^DJI','^FCHI','bitcoin','ethereum','^GDAXI','^STOXX50E','^FTSE','^N225','^HSI','GC=F','BZ=F','EURUSD=X','USDJPY=X','^TNX','^VIX'];
 const WATCH = ['^GSPC','^IXIC','^STOXX50E','^N225','bitcoin','ethereum','GC=F','BZ=F','EURUSD=X','^TNX'];
-const ACATS = ['indice','action','crypto','matiere','taux','devise','skin'];
+const ACATS = ['indice','action','crypto','matiere','taux','devise'];
 let DATA = null, A = [], NEWS = [], POSTS = [];
 let per = 'c24', rkDir = 1, cats = new Set(ACATS), q = '', sortK = 'vol', sortD = -1, sel = '^GSPC', live = false, lastLive = null, gPer = 90;
 let topics = null; const knownTopics = new Set();
@@ -581,14 +593,14 @@ function parts(a, v = a.price){
   if (a.cat === 'taux') return {d:2, suffix:' %'};
   const d = v >= 1000 ? (a.cat === 'devise' ? 2 : 0) : v >= 10 ? 2 : v >= 1 ? (a.cat === 'devise' ? 4 : 3) : v >= 0.01 ? 4 : 6;
   if (a.cat === 'indice' || a.cat === 'devise' || !a.cur) return {d, suffix:''};
-  const s = SYM[a.cur]; return {d, suffix:' ' + (s || a.cur)};
+  const c = convOk(a) ? CUR : a.cur, s = SYM[c]; return {d, suffix:' ' + (s || c)};
 }
 // en arabe (de droite à gauche), les chiffres signés restent lisibles de gauche à droite
 const iso = s => L === 'ar' ? '\u2066' + s + '\u2069' : s;
-const fmtP = (a, v = a.price) => { if (v == null) return '—'; const p = parts(a, v); return iso(nf(v, p.d) + p.suffix); };
+const fmtP = (a, v = a.price) => { if (v == null) return '—'; v = cv(a, v); const p = parts(a, v); return iso(nf(v, p.d) + p.suffix); };
 const fmtC = v => v == null || isNaN(v) ? '—' : iso((v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v), Math.abs(v) < 10 ? 2 : 1) + ' %');
 const cls = v => v > 0 ? 'up' : v < 0 ? 'down' : '';
-const fmtV = v => !v ? '—' : '$' + (+v).toLocaleString(LOC[L], {notation:'compact', maximumFractionDigits:1});
+const fmtV = v => { if (!v) return '—'; const c = CUR === 'LOC' || !usdPer(CUR) ? 'USD' : CUR; return iso((+v / usdPer(c)).toLocaleString(LOC[L], {notation:'compact', maximumFractionDigits:1}) + ' ' + SYM[c]); };
 const hm = t => new Date(t * 1000).toLocaleTimeString(LOC[L], {hour:'2-digit', minute:'2-digit'});
 const when = t => new Date(t * 1000).toLocaleString(LOC[L], {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
 function ago(t){ const m = Math.round((Date.now()/1000 - t) / 60); if (!(m >= 0)) return ''; if (m < 1) return tx('ago.now'); if (m < 60) return tx('ago.m', {n:m}); const h = Math.round(m / 60); return h < 48 ? tx('ago.h', {n:h}) : tx('ago.d', {n:Math.round(h / 24)}); }
@@ -611,6 +623,24 @@ document.addEventListener('error', e => { const t = e.target; if (!t || t.tagNam
 // « traduit · anglais » : un clic montre les titres d'origine (et inversement)
 const trBtn = i => !hasTr(i) ? '' : `<button type="button" class="trl" data-orig title="${esc(showOrig ? i.tr[L] : i.title)}">${GLOBE}${esc(showOrig ? tx('showTranslation') : tx('translatedFrom', {lang: tx('lang.' + srcLang(i))}))}</button>`;
 
+const HIST = new Map(), HBASE = /\.github\.io$/.test(location.hostname) ? 'https://raw.githubusercontent.com/mohkhedim69-prog/tableau-marches/data/hist/' : 'hist/';
+const histFile = id => id.replace(/[^A-Za-z0-9.-]/g, '_') + '.json';
+function longHist(a){
+  if (HIST.has(a.id)) return Promise.resolve(HIST.get(a.id));
+  // false = pas d'historique (404) ; une panne passagère n'est pas retenue, on réessaiera
+  const p = fetch(HBASE + histFile(a.id), {signal:AbortSignal.timeout(10000)}).then(r => r.ok ? r.json() : r.status === 404 ? false : null).catch(() => null)
+    .then(h => { if (h == null) HIST.delete(a.id); else HIST.set(a.id, h); return h; });
+  HIST.set(a.id, p); return p;
+}
+function series(a){
+  if (gPer !== 'max' && gPer <= 90) return last(a, gPer);
+  const h = HIST.get(a.id); if (h === false) return []; if (!h || h instanceof Promise) return null;
+  const s = gPer === 'max' ? h.max : gPer === 1825 ? h.y5 : h.y1;
+  // on raccroche le dernier cours connu (plus récent que l'historique)
+  const out = s.slice(), lp = a.hist && a.hist[a.hist.length - 1];
+  if (lp && out.length && lp[0] > out[out.length - 1][0]) out.push([lp[0], lp[1]]);
+  return out;
+}
 function last(a, days){ if (!a.hist || !a.hist.length) return []; if (a.cat === 'skin') return a.hist; const end = a.hist[a.hist.length - 1][0]; return a.hist.filter(p => p[0] >= end - days * 86400); }
 function spark(a, days = 30){
   const p = last(a, days); if (p.length < 2) return '<svg class="sp" aria-hidden="true"></svg>';
@@ -630,8 +660,11 @@ const EXCH = [
   ['Shanghai', 'Asia/Shanghai', [[570, 690], [780, 900]]],
   ['Hong Kong', 'Asia/Hong_Kong', [[570, 720], [780, 960]]],
   ['Tokyo', 'Asia/Tokyo', [[540, 690], [750, 930]]],
+  ['Seoul', 'Asia/Seoul', [[540, 930]]],
+  ['Taipei', 'Asia/Taipei', [[540, 810]]],
+  ['Sydney', 'Australia/Sydney', [[600, 960]]],
 ];
-const IDX_EX = {'^GSPC':0,'^IXIC':0,'^DJI':0,'^BVSP':1,'^FTSE':2,'^FCHI':3,'^GDAXI':3,'^STOXX50E':3,'^NSEI':4,'000001.SS':5,'^HSI':6,'^N225':7};
+const IDX_EX = {'^GSPC':0,'^IXIC':0,'^DJI':0,'^BVSP':1,'^FTSE':2,'^FCHI':3,'^GDAXI':3,'^STOXX50E':3,'^NSEI':4,'000001.SS':5,'399001.SZ':5,'^HSI':6,'^N225':7,'^KS11':8,'^TWII':9,'^AXJO':10};
 function tzOff(tz, now){ const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone:tz, hourCycle:'h23', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit'}).formatToParts(now).map(x => [x.type, x.value]));
   return Date.UTC(+p.year, p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - now.getTime(); }
 const dur = m => { m = Math.max(1, Math.round(m)); const d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mm = m % 60; return d ? `${d}d ${h}h` : h ? `${h}h${String(mm).padStart(2, '0')}` : `${mm} min`; };
@@ -665,9 +698,9 @@ function ticker(){
   $('#ticker').innerHTML = items + items.replace(/class="tk"/g, 'class="tk" aria-hidden="true"');
 }
 function rowBtn(a){
-  return `<button type="button" class="row-btn" data-id="${esc(a.id)}"><span class="n">${esc(aname(a))}</span><span class="p" data-id="${esc(a.id)}" data-ix-value="${+(lastPrice.get(a.id) ?? a.price)}">${esc(fmtP(a))}</span><span class="s">${spark(a, 7)}</span><span class="c ${cls(a.c24)}">${esc(fmtC(a.c24))}</span></button>`;
+  return `<button type="button" class="row-btn" data-id="${esc(a.id)}"><span class="n">${esc(aname(a))}</span><span class="p" data-id="${esc(a.id)}" data-ix-value="${+cv(a, lastPrice.get(a.id) ?? a.price)}">${esc(fmtP(a))}</span><span class="s">${spark(a, 7)}</span><span class="c ${cls(a.c24)}">${esc(fmtC(a.c24))}</span></button>`;
 }
-function popNumbers(box){ box.querySelectorAll('.p[data-id]').forEach(el => { const a = byId(el.dataset.id); if (!a || a.price == null) return; const p = parts(a); IX.setNumber(el, a.price, {decimals:p.d, suffix:p.suffix, locale:LOC[L]}); }); }
+function popNumbers(box){ box.querySelectorAll('.p[data-id]').forEach(el => { const a = byId(el.dataset.id); if (!a || a.price == null) return; const v = cv(a), p = parts(a, v); IX.setNumber(el, v, {decimals:p.d, suffix:p.suffix, locale:LOC[L]}); }); }
 function watch(){
   const box = $('#wl'), F = [...favs].map(byId).filter(Boolean);
   box.innerHTML = F.map(a => `<li><button class="ix-like" type="button" data-fav="${esc(a.id)}" aria-pressed="true" aria-label="${esc(tx('watch.remove'))} : ${esc(aname(a))}"><span class="ix-like-ic">${STAR}</span></button>${rowBtn(a)}</li>`).join('')
@@ -681,7 +714,7 @@ const starBtn = a => `<button class="ix-like" type="button" data-fav="${esc(a.id
 function pulse(){
   const I = (DATA && DATA.indic) || [];
   $('#pulse').innerHTML = I.map(i => {
-    const val = i.id === 'mcap' || i.id === 'dette' ? '$' + (+i.value).toLocaleString(LOC[L], {notation:'compact', maximumFractionDigits:2})
+    const val = i.id === 'mcap' || i.id === 'dette' ? fmtV(+i.value)
       : i.unit === '%' ? nf(+i.value, i.id === 'btcd' ? 1 : 2) + ' %' : nf(+i.value, 0) + (i.unit ? ' ' + i.unit : '');
     const extra = i.id === 'fng' ? `<span class="gauge" aria-hidden="true"><i style="left:${Math.max(0, Math.min(100, +i.value || 0))}%"></i></span>` : '';
     const note = i.id === 'fng' ? tx('fng.' + Math.min(4, Math.floor((+i.value || 0) / 20.01))) : i.chg != null ? fmtC(i.chg) + ' · 24 h' : i.date ? new Date(i.date * 1000).toLocaleDateString(LOC[L], {day:'numeric', month:'short', year:'numeric'}) : '';
@@ -808,7 +841,9 @@ document.addEventListener('load', e => { const t = e.target; if (!t || t.tagName
 const langRank = g => g === 'en' ? 0 : g === L || g === HOME ? 1 : 2;
 function outlets(i){
   const byLink = new Map(allItems().map(x => [x.link, x]));
-  const all = [i, ...(i.alt || []).map(a => byLink.get(a.l) || {src:a.s, link:a.l, lang:a.g, title:i.title, t:i.t})];
+  // média repris sans son propre titre chez nous : on garde le titre du sujet et toutes ses traductions
+  const tr = Object.assign({}, i.tr, {[srcLang(i)]: i.title});
+  const all = [i, ...(i.alt || []).map(a => byLink.get(a.l) || {src:a.s, link:a.l, lang:a.g, title:tr[a.g] || i.title, tr, t:i.t})];
   const seen = new Set();
   return all.filter(x => x && okUrl(x.link) && !seen.has(x.src) && seen.add(x.src)).map((x, k) => ({x, k})).sort((a, b) => langRank(srcLang(a.x)) - langRank(srcLang(b.x)) || a.k - b.k).map(o => o.x);
 }
@@ -845,8 +880,22 @@ function coverage(){
   $('#cov').innerHTML = out.map(i => { const P = primary(i); return `<li><a href="${href(P.link)}" ${EXT}>${esc(ttl(P))}</a><span class="bar"><i style="width:${Math.round(i.buzz / mx * 120)}px"></i>${esc(tx('outlets', {n:+i.buzz}))} · ${esc(P.src)}</span>${chooser(i, 3)}</li>`; }).join('')
     || `<li class="empty">—</li>`;
 }
+// pays du média (fil seulement) : on y voit tous ses articles, quelle que soit leur langue
+const CTY = {US:/bloomberg|cnbc|marketwatch|nytimes|federalreserve|eia\.gov|decrypt\.co|theblock|fortune/, GB:/\bft\.com|bbc\.|economist|bankofengland|theguardian/,
+  FR:/lefigaro|lemonde|latribune|bfmtv|rfi\.fr|france24|fr\.investing|journalducoin|cryptoast|cointribune/, DE:/handelsblatt|spiegel/, ES:/elpais/,
+  JP:/nikkei|japantimes|toyokeizai|boj\.or\.jp/, CN:/scmp\.com|ftchinese/, IN:/economictimes|livemint/, RU:/moscowtimes|kommersant|vedomosti|cbr\.ru/, DZ:/tsa-algerie/, EU:/ecb\.europa/};
+const ctyOf = i => { let u = ''; try { u = new URL(i.link).hostname; } catch {} for (const c in CTY) if (CTY[c].test(u)) return c; return ''; };
+let cty = '';
+const regionName = c => { try { return new Intl.DisplayNames([LOC[L]], {type:'region'}).of(c); } catch { return c; } };
+function ctyView(){
+  const have = Object.keys(CTY).filter(c => NEWS.some(n => n.items.some(i => ctyOf(i) === c)));
+  if (cty && !have.includes(cty)) cty = '';
+  const old = $('#ctyDD'), n = document.createElement('span'); n.id = 'ctyDD'; old.replaceWith(n);
+  IX.dropdown(n, {label:tx('wire.country'), value:cty, options:[{value:'', label:tx('wire.allCountries')}, ...have.map(c => ({value:c, label:regionName(c)})).sort((a, b) => a.label.localeCompare(b.label, LOC[L]))],
+    onChange: v => { cty = v; shown = 14; keepFocus(wire); fillTr(); }});
+}
 function wireList(){
-  const lists = NEWS.filter(n => topics.has(n.id)).map(n => n.items.filter(i => !usedTop.has(i.link) && okLang(i)));
+  const lists = NEWS.filter(n => topics.has(n.id)).map(n => n.items.filter(i => cty ? ctyOf(i) === cty : !usedTop.has(i.link) && okLang(i)));
   const out = []; while (lists.some(l => l.length)) for (const l of lists) if (l.length) out.push(l.shift());
   return out.sort((a, b) => (b.t || 0) - (a.t || 0));
 }
@@ -855,7 +904,7 @@ function wireFilters(){
   f.innerHTML = lg + NEWS.map(n => `<label class="ix-check"><input type="checkbox" value="${esc(n.id)}" ${topics.has(n.id) ? 'checked' : ''}> ${esc(tx('cat.' + n.id))}</label>`).join('')
     + `<span class="gap"></span><label class="ix-check"><input type="checkbox" id="allLangs" ${allLangs ? 'checked' : ''}> ${esc(tx('wire.langAll'))}</label>`
     + `<label class="ix-check"><input type="checkbox" id="origOnly" ${showOrig ? 'checked' : ''}> ${esc(tx('showOriginal'))}</label>`;
-  IX.init(f);
+  IX.init(f);  ctyView();
 }
 function wire(){
   const all = wireList(), list = all.slice(0, shown), box = $('#wl2');
@@ -881,7 +930,7 @@ function postsView(){
 }
 
 // ---------- marchés du monde ----------
-const REG = [['americas', ['^GSPC','^IXIC','^DJI','^BVSP']], ['europe', ['^STOXX50E','^FCHI','^GDAXI','^FTSE']], ['asia', ['^N225','^HSI','000001.SS','^NSEI']],
+const REG = [['americas', ['^GSPC','^IXIC','^DJI','^BVSP']], ['europe', ['^STOXX50E','^FCHI','^GDAXI','^FTSE']], ['asia', ['^N225','^HSI','000001.SS','399001.SZ','^KS11','^NSEI']],
   ['commo', ['GC=F','SI=F','BZ=F','NG=F','HG=F','KC=F']], ['fx', ['EURUSD=X','USDJPY=X','GBPUSD=X','USDCNY=X','^TNX','^VIX']]];
 function regions(){
   const now = new Date();
@@ -898,28 +947,35 @@ const svg = $('#g-svg'), fig = $('#g-fig'), tip = $('#g-tip');
 function chart(){
   const a = byId(sel) || A[0]; if (!a) return;
   $('#g-nom').textContent = aname(a); $('#g-prix').textContent = fmtP(a);
-  $('#g-chg').innerHTML = [[tx('p.24h'),'c24'],[tx('p.7d'),'c7'],[tx('p.30d'),'c30']].map(([l, k]) => `<span class="${cls(a[k])}">${esc(fmtC(a[k]))} <span class="mute">${esc(l)}</span></span>`).join('')
+  const yr = a.since ? new Date(a.since * 1000).getFullYear() : null;
+  $('#g-chg').innerHTML = [[tx('p.24h'),'c24'],[tx('p.7d'),'c7'],[tx('p.30d'),'c30'],[tx('p.1y'),'c1y'],[tx('p.5y'),'c5y'],[yr ? tx('p.since', {year: yr}) : '','cmax']].filter(([l, k]) => l && a[k] != null).map(([l, k]) => `<span class="${cls(a[k])}">${esc(fmtC(a[k]))} <span class="mute">${esc(l)}</span></span>`).join('')
     + `<span class="src">${esc(tx('acat.' + a.cat))} · ${esc(a.src || '')}</span>`;
   svg.setAttribute('aria-label', aname(a) + ' · ' + fmtP(a));
-  const p = last(a, gPer), W = svg.clientWidth, H = svg.clientHeight;
-  if (p.length < 2 || !W) { svg.innerHTML = ''; return; }
+  const p = series(a), W = svg.clientWidth, H = svg.clientHeight;
+  if (!p) { // historique long pas encore chargé
+    svg.innerHTML = `<text class="axis" x="50%" y="50%" text-anchor="middle">${esc(tx('chart.loading'))}</text>`; fig.classList.add('ld');
+    const want = a.id, wp = gPer; longHist(a).then(h => { fig.classList.remove('ld'); if (sel !== want || gPer !== wp) return;
+      if (h == null) { svg.innerHTML = `<text class="axis" x="50%" y="50%" text-anchor="middle">${esc(tx('error'))}</text>`; return; } chart(); }); return;
+  }
+  fig.classList.remove('ld');
+  if (p.length < 2 || !W) { svg.innerHTML = gPer === 'max' || gPer > 90 ? `<text class="axis" x="50%" y="50%" text-anchor="middle">${esc(tx('chart.nohist'))}</text>` : ''; return; }
   const L0 = 10, R0 = W < 520 ? 60 : 78, T0 = 14, B0 = 28;
   const ys = p.map(x => x[1]), lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo) * 0.1 || hi * 0.01 || 1;
-  const y0 = lo - pad, y1 = hi + pad, t0 = p[0][0], t1 = p[p.length - 1][0];
+  const y0 = lo > 0 && lo - pad <= 0 ? lo * 0.6 : lo - pad, y1 = hi + pad, t0 = p[0][0], t1 = p[p.length - 1][0]; const span = t1 - t0;
   const X = t => L0 + (t - t0) / (t1 - t0 || 1) * (W - L0 - R0), Y = v => T0 + (1 - (v - y0) / (y1 - y0)) * (H - T0 - B0);
   const c = ys[ys.length - 1] >= ys[0] ? 'var(--up)' : 'var(--down)';
   const line = p.map((x, i) => (i ? 'L' : 'M') + X(x[0]).toFixed(1) + ',' + Y(x[1]).toFixed(1)).join('');
   let ax = '';
-  for (let i = 0; i <= 4; i++) { const v = y0 + (y1 - y0) * i / 4, y = Y(v); ax += `<line x1="${L0}" x2="${W - R0}" y1="${y}" y2="${y}" stroke="var(--line2)"/><text class="axis" x="${W - R0 + 8}" y="${y + 4}">${esc(fmtP({cat: a.cat === 'taux' ? 'taux' : 'indice'}, v))}</text>`; }
+  for (let i = 0; i <= 4; i++) { const v = y0 + (y1 - y0) * i / 4, y = Y(v); ax += `<line x1="${L0}" x2="${W - R0}" y1="${y}" y2="${y}" stroke="var(--line2)"/><text class="axis" x="${W - R0 + 8}" y="${y + 4}">${esc((c => iso(nf(c, parts(a.cat === 'taux' ? a : {cat:'indice'}, c).d)))(cv(a, v)))}</text>`; }
   const n = W < 520 ? 3 : 6;
-  for (let i = 0; i < n; i++) { const t = t0 + (t1 - t0) * i / (n - 1); ax += `<text class="axis" x="${X(t)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${esc(new Date(t * 1000).toLocaleDateString(LOC[L], {day:'numeric', month:'short'}))}</text>`; }
+  for (let i = 0; i < n; i++) { const t = t0 + (t1 - t0) * i / (n - 1); ax += `<text class="axis" x="${X(t)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${esc(new Date(t * 1000).toLocaleDateString(LOC[L], span > 400 * 86400 ? {month:'short', year:'numeric'} : {day:'numeric', month:'short'}))}</text>`; }
   svg.innerHTML = ax + `<path d="${line}L${X(t1)},${H - B0}L${X(t0)},${H - B0}Z" fill="${c}" opacity=".08"/><path d="${line}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><line id="g-x" y1="${T0}" y2="${H - B0}" stroke="var(--mute)" stroke-dasharray="3 3" style="display:none"/><circle id="g-pt" r="4.5" fill="${c}" stroke="var(--panel)" stroke-width="2" style="display:none"/>`;
   svg.onpointermove = e => {
     const r = svg.getBoundingClientRect(), mx = e.clientX - r.left; let best = p[0];
     for (const x of p) if (Math.abs(X(x[0]) - mx) < Math.abs(X(best[0]) - mx)) best = x;
     const cx = X(best[0]), cy = Y(best[1]), pt = svg.querySelector('#g-pt'), gx = svg.querySelector('#g-x');
     pt.setAttribute('cx', cx); pt.setAttribute('cy', cy); pt.style.display = ''; gx.setAttribute('x1', cx); gx.setAttribute('x2', cx); gx.style.display = '';
-    tip.textContent = new Date(best[0] * 1000).toLocaleDateString(LOC[L], {day:'numeric', month:'long'}) + ' · ' + fmtP(a, best[1]);
+    tip.textContent = new Date(best[0] * 1000).toLocaleDateString(LOC[L], span > 400 * 86400 ? {day:'numeric', month:'long', year:'numeric'} : {day:'numeric', month:'long'}) + ' · ' + fmtP(a, best[1]);
     tip.style.display = 'block'; tip.style.left = Math.min(Math.max(cx, 90), W - 90) + 'px'; tip.style.top = (cy + 8) + 'px';
   };
   svg.onpointerleave = () => { tip.style.display = 'none'; for (const s of ['#g-pt', '#g-x']) { const el = svg.querySelector(s); if (el) el.style.display = 'none'; } };
@@ -937,11 +993,11 @@ function table(fromInput){
   const words = norm(q);
   const rows = A.filter(a => cats.has(a.cat) && (!words || norm(a.name + ' ' + aname(a) + ' ' + a.code + ' ' + tx('acat.' + a.cat)).includes(words)));
   const k = sortK === 'sp' ? 'c30' : sortK;
-  rows.sort((x, y) => { const a = k === 'name' ? aname(x) : x[k], b = k === 'name' ? aname(y) : y[k]; if (a == null) return 1; if (b == null) return -1; return (typeof a === 'string' ? a.localeCompare(b, LOC[L]) : a - b) * sortD; });
+  rows.sort((x, y) => { const g = r => k === 'name' ? aname(r) : k === 'price' ? cv(r) : r[k], a = g(x), b = g(y); if (a == null) return 1; if (b == null) return -1; return (typeof a === 'string' ? a.localeCompare(b, LOC[L]) : a - b) * sortD; });
   document.querySelectorAll('#tbl th').forEach(th => th.dataset.k === sortK ? th.setAttribute('aria-sort', sortD > 0 ? 'ascending' : 'descending') : th.removeAttribute('aria-sort'));
   $('#tbl tbody').innerHTML = rows.map(a => `<tr data-id="${esc(a.id)}"><td>${starBtn(a)}<button type="button" class="nm" data-id="${esc(a.id)}">${esc(aname(a))}</button><div class="cd" style="padding-inline-start:36px">${esc(a.code)} · ${esc(tx('acat.' + a.cat))}${a.rank ? ' · #' + esc(a.rank) : ''}</div></td>
-    <td>${esc(fmtP(a))}</td><td class="${cls(a.c24)}">${esc(fmtC(a.c24))}</td><td class="${cls(a.c7)}">${esc(fmtC(a.c7))}</td><td class="hide-s ${cls(a.c30)}">${esc(fmtC(a.c30))}</td><td class="hide-s">${spark(a)}</td><td class="hide-s">${esc(fmtV(a.vol))}</td></tr>`).join('')
-    || `<tr><td class="empty" colspan="7">${esc(tx('all.noResult', {q}))}</td></tr>`;
+    <td>${esc(fmtP(a))}</td><td class="${cls(a.c24)}">${esc(fmtC(a.c24))}</td><td class="${cls(a.c7)}">${esc(fmtC(a.c7))}</td><td class="hide-s ${cls(a.c30)}">${esc(fmtC(a.c30))}</td><td class="hide-s ${cls(a.c1y)}">${esc(a.c1y == null ? '—' : fmtC(a.c1y))}</td><td class="hide-s">${spark(a)}</td><td class="hide-s">${esc(fmtV(a.vol))}</td></tr>`).join('')
+    || `<tr><td class="empty" colspan="8">${esc(tx('all.noResult', {q}))}</td></tr>`;
   $('#all-n').textContent = rows.length + ' / ' + A.length;
   IX.init($('#tbl tbody'));
   clearTimeout(shakeTimer);
@@ -957,7 +1013,7 @@ function sourcesView(){
   const by = {}; for (const n of NEWS) for (const i of n.items) (by[n.id] ||= new Set()).add(i.src);
   const groups = Object.entries(by).map(([c, s]) => `<div><b>${esc(tx('cat.' + c))}</b>${esc([...s].sort((a, b) => a.localeCompare(b)).join(' · '))}</div>`);
   const off = [...new Set(POSTS.map(p => p.name))].sort(); if (off.length) groups.push(`<div><b>${esc(tx('official'))}</b>${esc(off.join(' · '))}</div>`);
-  groups.push(`<div><b>${esc(tx('nav.markets'))}</b>Yahoo Finance · CoinGecko · Skinport · alternative.me · ECB Data · Eurostat · US Treasury · mempool.space</div>`);
+  groups.push(`<div><b>${esc(tx('nav.markets'))}</b>Yahoo Finance · CoinGecko · alternative.me · ECB Data · Eurostat · US Treasury · mempool.space</div>`);
   $('#srcs').innerHTML = groups.join('');
 }
 
@@ -976,8 +1032,12 @@ function applyLang(){
   // listes déroulantes refaites dans la nouvelle langue
   const dd = (id, cfg) => { const old = $(id), n = document.createElement('div'); n.id = old.id; old.replaceWith(n); IX.dropdown(n, cfg); };
   dd('#langDD', {label:tx('language'), value:L, options:LANGS.map(l => ({value:l, label:(I18N.ui[l] || {})['lang.' + l] || l})), onChange: v => { if (v === L) return; L = v; store.set('lang', v); setTimeout(() => { applyLang(); everything(); const b = $('#langDD .ix-dd-btn'); if (b) b.focus({preventScroll:true}); }, 0); }});
-  dd('#g-per', {label:tx('period'), value:String(gPer), options:[7, 30, 90, 365].map(n => ({value:String(n), label:n === 365 ? tx('p.1y') : n.toLocaleString(LOC[L], {style:'unit', unit:'day', unitDisplay:'long'})})), onChange: v => { gPer = +v; chart(); }});
-  dd('#r-per', {label:tx('period'), value:per, options:[{value:'c24',label:tx('p.24h')},{value:'c7',label:tx('p.7d')},{value:'c30',label:tx('p.30d')}], onChange: v => { per = v; ranks(); }});
+  const curOpts = CURS.map(c => ({value:c, label:c === 'LOC' ? tx('cur.native') : SYM[c] + ' ' + c}));
+  const setCur = v => { if (v === CUR) return; CUR = v; store.set('cur', v); lastPrice.clear(); setTimeout(() => { applyLang(); prices(); const b = $(matchMedia('(max-width:560px)').matches ? '#curDD2 .ix-dd-btn' : '#curDD .ix-dd-btn'); if (b) b.focus(); }, 0); };
+  dd('#curDD', {label:tx('currency'), value:CUR, options:curOpts, onChange:setCur});
+  dd('#curDD2', {label:tx('currency'), value:CUR, options:curOpts, onChange:setCur});
+  dd('#g-per', {label:tx('period'), value:String(gPer), options:[7, 30, 90, 365, 1825, 'max'].map(n => ({value:String(n), label:n === 365 ? tx('p.1y') : n === 1825 ? tx('p.5y') : n === 'max' ? tx('p.max') : n.toLocaleString(LOC[L], {style:'unit', unit:'day', unitDisplay:'long'})})), onChange: v => { gPer = v === 'max' ? v : +v; chart(); }});
+  dd('#r-per', {label:tx('period'), value:per, options:[{value:'c24',label:tx('p.24h')},{value:'c7',label:tx('p.7d')},{value:'c30',label:tx('p.30d')},{value:'c1y',label:tx('p.1y')}], onChange: v => { per = v; ranks(); }});
 }
 
 function keepFocus(fn){
@@ -1006,7 +1066,7 @@ function pick(id, scroll){ sel = id; chart(); if (scroll) $('#chart').scrollInto
 const RAW = 'https://raw.githubusercontent.com/mohkhedim69-prog/tableau-marches/data/data.json';
 async function fetchData(){
   const srcs = /\.github\.io$/.test(location.hostname) ? [RAW, 'data.json'] : ['data.json'];
-  for (const s of srcs) { try { const r = await fetch(s + '?t=' + Date.now(), {cache:'no-store', signal:AbortSignal.timeout(8000)}); if (r.ok) { const d = await r.json(); if (d && Array.isArray(d.assets)) return d; } } catch {} }
+  for (const s of srcs) { try { const r = await fetch(s + '?m=' + Math.floor(Date.now() / 60000), {cache:'no-cache', signal:AbortSignal.timeout(8000)}); if (r.ok) { const d = await r.json(); if (d && Array.isArray(d.assets)) return d; } } catch {} }
   return null;
 }
 let first = true;
@@ -1016,7 +1076,7 @@ async function loadData(manual){
   if (DATA && !(d.generated > DATA.generated)) return false;
   const oldLinks = new Set(allItems().map(i => i.link));
   const keepLive = live ? A.filter(a => a.cat === 'crypto') : [];
-  DATA = d; A = d.assets; NEWS = d.news || []; POSTS = d.social || [];
+  DATA = d; A = d.assets; NEWS = d.news || []; POSTS = d.social || []; if ($('#ctyDD')) ctyView();
   if (!topics) topics = new Set();
   let added = false; for (const n of NEWS) if (!knownTopics.has(n.id)) { knownTopics.add(n.id); topics.add(n.id); added = true; }
   for (const k of keepLive) { const a = byId(k.id); if (a && lastLive && lastLive > d.generated) Object.assign(a, {price:k.price, c24:k.c24, c7:k.c7, c30:k.c30, vol:k.vol, hist:k.hist}); }
@@ -1047,7 +1107,8 @@ let trBusy = false, trAgain = false;
 const trCache = store.get('trc', {});
 function visibleItems(){
   const ids = new Set([...document.querySelectorAll('#lead a[href], #trend h3 a, #cov a, #wl2 h3 a, #urgent a, #brief a.tt')].map(x => x.getAttribute('href')));
-  return [...allItems().filter(i => ids.has(i.link)), ...POSTS.slice(0, postsShown), ...calEv()];
+  // une carte peut pointer vers un autre média du même sujet (version anglaise) : on reconnaît aussi ces liens
+  return [...allItems().filter(i => ids.has(i.link) || (i.alt || []).some(x => ids.has(x.l))), ...POSTS.slice(0, postsShown), ...calEv()];
 }
 async function fillTr(){
   if (!DATA) return; if (trBusy) { trAgain = true; return; } trBusy = true; trAgain = false;
@@ -1122,7 +1183,7 @@ btn.addEventListener('click', async () => {
   setTimeout(() => { IX.swapText(btn, tx('refresh')); $('#majOk').innerHTML = ''; btn.disabled = false; }, 1200);
 });
 loadData().then(() => refresh());
-setInterval(async () => { if (!document.hidden) { await loadData(); await refresh(); } }, 120000);
+setInterval(async () => { if (!document.hidden) { await loadData(); await refresh(); } }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadData(); });
 }
 </script>

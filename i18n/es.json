@@ -167,5 +167,16 @@
  "seo.h1": "Macroscope: mercados mundiales, noticias económicas y agenda, en vivo",
  "seo.desc": "Bolsas (S&P 500, Nasdaq, IBEX), bitcoin y criptomonedas, petróleo, oro, divisas y bancos centrales en vivo, con titulares de Bloomberg, CNBC, el FT y El País, y la agenda económica de la semana. Información, no asesoramiento de inversión.",
  "about.h": "Lo que cubre Macroscope",
- "about.p": "Bolsa en vivo (S&P 500, Nasdaq, Dow Jones, IBEX, DAX, Nikkei), bitcoin y criptomonedas, Nvidia, Apple, Tesla y las grandes tecnológicas, oro, petróleo, dólar y euro, tipos de interés, inflación y decisiones de los bancos centrales (Fed, BCE), con los titulares de Bloomberg, CNBC, el Financial Times, El País y la agenda económica de la semana."
+ "about.p": "Bolsa en vivo (S&P 500, Nasdaq, Dow Jones, IBEX, DAX, Nikkei), bitcoin y criptomonedas, Nvidia, Apple, Tesla y las grandes tecnológicas, oro, petróleo, dólar y euro, tipos de interés, inflación y decisiones de los bancos centrales (Fed, BCE), con los titulares de Bloomberg, CNBC, el Financial Times, El País y la agenda económica de la semana.",
+ "cat.asie": "Asia",
+ "lang.ru": "Ruso",
+ "p.5y": "5 años",
+ "p.max": "Desde el inicio",
+ "p.since": "desde {year}",
+ "chart.loading": "Cargando el historial…",
+ "chart.nohist": "No hay historial largo para este activo.",
+ "currency": "Moneda",
+ "cur.native": "Moneda local",
+ "wire.country": "País del medio",
+ "wire.allCountries": "Todos los países"
 }

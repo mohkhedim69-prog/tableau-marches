@@ -1,5 +1,5 @@
 // Tableau de bord des marchés : récupère les données publiques gratuites
-// (Yahoo Finance, CoinGecko, Skinport pour les skins CS2, flux RSS de médias, tout sans clé)
+// (Yahoo Finance, CoinGecko, flux RSS de médias, tout sans clé)
 // et fabrique index.html.
 // Usage : node build.mjs   →   écrit index.html à côté de ce fichier.
 import { readFile, writeFile, mkdir, cp } from 'node:fs/promises';
@@ -26,6 +26,10 @@ const YAHOO = [
   ['indice', '^N225', 'Nikkei 225', 'N225'],
   ['indice', '^HSI', 'Hang Seng', 'HSI'],
   ['indice', '000001.SS', 'Shanghai Composite', 'SSE'],
+  ['indice', '399001.SZ', 'Shenzhen Component', 'SZSE'],
+  ['indice', '^KS11', 'KOSPI (Corée du Sud)', 'KOSPI'],
+  ['indice', '^TWII', 'Taiex (Taïwan)', 'TAIEX'],
+  ['indice', '^AXJO', 'S&P/ASX 200 (Australie)', 'ASX'],
   ['indice', '^NSEI', 'Nifty 50 (Inde)', 'NIFTY'],
   ['indice', '^BVSP', 'Bovespa (Brésil)', 'BVSP'],
   ['indice', '^VIX', 'VIX (indice de la peur)', 'VIX'],
@@ -47,6 +51,14 @@ const YAHOO = [
   ['action', 'PLTR', 'Palantir', 'PLTR'],
   ['action', 'COIN', 'Coinbase', 'COIN'],
   ['action', 'XOM', 'ExxonMobil', 'XOM'],
+  ['action', '7203.T', 'Toyota', '7203'],
+  ['action', '6758.T', 'Sony', '6758'],
+  ['action', '9984.T', 'SoftBank Group', '9984'],
+  ['action', '0700.HK', 'Tencent', '0700'],
+  ['action', '9988.HK', 'Alibaba', '9988'],
+  ['action', '1211.HK', 'BYD', '1211'],
+  ['action', '005930.KS', 'Samsung Electronics', '005930'],
+  ['action', 'RELIANCE.NS', 'Reliance Industries', 'RELIANCE'],
   ['action', 'MC.PA', 'LVMH', 'MC'],
   ['action', 'RMS.PA', 'Hermès', 'RMS'],
   ['action', 'OR.PA', "L'Oréal", 'OR'],
@@ -78,6 +90,9 @@ const YAHOO = [
   ['devise', 'USDCHF=X', 'Dollar / Franc suisse', 'USD/CHF'],
   ['devise', 'USDCNY=X', 'Dollar / Yuan', 'USD/CNY'],
   ['devise', 'USDTRY=X', 'Dollar / Livre turque', 'USD/TRY'],
+  ['devise', 'USDRUB=X', 'Dollar / Rouble', 'USD/RUB'],
+  ['devise', 'USDKRW=X', 'Dollar / Won', 'USD/KRW'],
+  ['devise', 'USDINR=X', 'Dollar / Roupie indienne', 'USD/INR'],
 ];
 
 async function getJSON(url, tries = 3) {
@@ -147,13 +162,26 @@ const FEEDS = [
   ['monde', 'Économie mondiale', 'https://rss.nytimes.com/services/xml/rss/nyt/Business.xml', 'New York Times', 'en', 3, 'en'],
   ['monde', 'Économie mondiale', 'https://www.economist.com/finance-and-economics/rss.xml', 'The Economist', '', 2, 'en'],
   ['monde', 'Économie mondiale', 'https://www.cnbc.com/id/20910258/device/rss/rss.html', 'CNBC', '', 2, 'en'],
-  ['monde', 'Économie mondiale', 'https://www.scmp.com/rss/318421/feed', 'South China Morning Post', '', 2, 'en'],
   ['monde', 'Économie mondiale', 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/economia/portada', 'El País', '', 2, 'es'],
   ['monde', 'Économie mondiale', 'https://www.spiegel.de/wirtschaft/index.rss', 'Der Spiegel', '', 2, 'de'],
+  // Asie : presse de référence japonaise, chinoise, indienne (en anglais, et dans leur langue pour les visiteurs de ces pays)
+  ['asie', 'Asie', 'https://asia.nikkei.com/rss/feed/nar', 'Nikkei Asia', 'en', 4, 'en'],
+  ['asie', 'Asie', 'https://www.scmp.com/rss/318421/feed', 'South China Morning Post', '', 3, 'en'],
+  ['asie', 'Asie', 'https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms', 'The Economic Times', '', 2, 'en'],
+  ['asie', 'Asie', 'https://www.livemint.com/rss/markets', 'Mint', '', 2, 'en'],
+  ['asie', 'Asie', 'https://www.japantimes.co.jp/feed/', 'The Japan Times', 'en', 2, 'en'],
+  ['asie', 'Asie', 'https://toyokeizai.net/list/feed/rss', '東洋経済', 'tk', 3, 'ja'],
+  ['asie', 'Asie', 'https://www.ftchinese.com/rss/feed', 'FT中文网', 'zh', 3, 'zh'],
+  // Russie : presse économique indépendante (The Moscow Times) et quotidiens d'affaires (Kommersant, Vedomosti)
+  ['monde', 'Économie mondiale', 'https://www.themoscowtimes.com/rss/business', 'The Moscow Times', '', 2, 'en'],
+  ['monde', 'Économie mondiale', 'https://www.kommersant.ru/RSS/section-economics.xml', 'Kommersant', '', 2, 'ru'],
+  ['monde', 'Économie mondiale', 'https://www.vedomosti.ru/rss/rubric/economics', 'Vedomosti', '', 2, 'ru'],
   // Banques centrales et institutions (communiqués officiels)
   ['banques', 'Banques centrales', 'https://www.federalreserve.gov/feeds/press_monetary.xml', 'Réserve fédérale', '', 3, 'en'],
   ['banques', 'Banques centrales', 'https://www.ecb.europa.eu/rss/press.html', 'BCE', '', 3, 'en'],
   ['banques', 'Banques centrales', 'https://www.bankofengland.co.uk/rss/news', "Banque d'Angleterre", '', 2, 'en'],
+  ['banques', 'Banques centrales', 'https://www.boj.or.jp/en/rss/whatsnew.xml', 'Banque du Japon', '', 2, 'en'],
+  ['banques', 'Banques centrales', 'https://www.cbr.ru/rss/eventrss', 'Banque de Russie', '', 2, 'ru'],
   ['banques', 'Banques centrales', 'https://www.wto.org/library/rss/latest_news_e.xml', 'OMC', '', 2, 'en'],
 ];
 // filtre « économie » pour les flux anglais généralistes
@@ -162,9 +190,10 @@ const DZ = /dinar|hydrocarbure|Sonatrach|p[ée]trol|\bgaz\b|\bFMI\b|r[ée]serves
 const ECO = /bourse|march[ée]s? (financiers?|boursiers?|actions|obligataires?|des changes|p[ée]trolier)|\bactions?\b|\bcours\b|\btaux\b|inflation|banque|\bBCE\b|\bFed\b|dollar|\beuro\b|devise|forex|p[ée]trol|brent|\bgaz\b|\bl[’']or\b|\bonce\b|mati[èe]res? premi|bitcoin|crypto|\bether|investi|placement|r[ée]sultats|b[ée]n[ée]fice|chiffre d[’']affaires|milliards?|croissance|r[ée]cession|\bPIB\b|\bdette|douane|tarifs? douaniers?|nvidia|apple|tesla|microsoft|\bIA\b|semi-conducteur|\bpuces?\b|valorisation|introduction en bourse|\bIPO\b|fusion|rachat|acquisition|\bOpep|banque centrale|wall street|\bCAC\b|nasdaq|\bOCDE\b|\bFMI\b|ch[ôo]mage|emploi am[ée]ricain/i;
 const POLITIQUE = /pr[ée]sidentielle|[ée]lection|M[ée]lenchon|Le Pen|Bardella|Zemmour|Retailleau|Lisnard|[ÉE]douard Philippe|\bLFI\b|\bRN\b|sondage|municipales|l[ée]gislatives|faits divers|meurtre|proc[èe]s/i;
 const HORS_SUJET = /march[ée]s? de No[ëe]l|climatoscept|gr[èe]ve|cheptel|\blait|laiti|recette|m[ée]t[ée]o|football|cin[ée]ma|tourisme/i;
-const POL_EN = /election|campaign|deport|immigra|asylum|militia|disarm|Hamas|Hezbollah|ceasefire|airstrike|shooting|murder|abortion|Supreme Court|impeach|midterm|Democrats?\b|Republicans?\b|senator|governor|wildfire|hurricane|football|NFL|NBA/i;
+const POL_EN = /election|campaign|deport|immigra|asylum|militia|disarm|Hamas|Hezbollah|ceasefire|airstrike|shooting|murder|abortion|Supreme Court|impeach|midterm|Democrats?\b|Republicans?\b|senator|governor|wildfire|hurricane|football|NFL|NBA|Epstein|Justice Department|Pentagon|plane crash|dead in|killed/i;
+const ECO_JA = /株|円安|円高|為替|日銀|金利|景気|経済|市場|決算|物価|投資|銀行|GDP|インフレ|関税|賃金|企業|業績|半導体|原油|輸出|輸入/;
+const ECO_ZH = /股|经济|經濟|市场|市場|央行|利率|美元|人民币|人民幣|贸易|貿易|关税|關稅|通胀|通脹|银行|銀行|投资|投資|GDP|芯片|晶片|英伟达|油价|债|債|美联储|企业|公司/;
 const PUB = /warrant|turbo|cashback|code promo|parrainage|bonus de bienvenue|meilleurs? (courtier|broker|plateforme)|offre exclusive|jeu concours/i;
-const SKINS = /case|caisse|skin|collection|operation|armory|market|trade|sticker|knife|couteau|glove|gant|souvenir|charm/i;
 const PER_FEED = 6;
 const unesc = t => t.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
   .replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim();
@@ -222,7 +251,7 @@ async function news(prevNews = []) {
       let n = 0;
       for (const m of xml.matchAll(/<item[\s>]([\s\S]*?)<\/item>/g)) {
         const g = tag => (m[1].match(new RegExp('<' + tag + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + tag + '>')) || [])[1];
-        const title = strip(g('title')), link = unesc(g('link') || '').trim();
+        let title = strip(g('title')); const link = unesc(g('link') || '').trim();
         const t = Math.floor(Date.parse(strip(g('pubDate'))) / 1000) || null;
         let desc = strip(g('description')); if (desc.length > 160) desc = desc.slice(0, 157).replace(/\s\S*$/, '') + '…'; // extrait très court (droits voisins)
         const key = title.toLowerCase().slice(0, 60);
@@ -232,6 +261,12 @@ async function news(prevNews = []) {
         if (filtre === 'eco' && !ECO.test(title + ' ' + desc)) continue;
         if (filtre === 'dz' && !DZ.test(title + ' ' + desc)) continue;
         if (filtre === 'en' && !ECO_EN.test(title + ' ' + desc)) continue;
+        if (filtre === 'tk') { // Toyo Keizai : rubrique dans le titre (« … | 政治・経済・投資 | 東洋経済オンライン »)
+          if (!/\| 政治・経済・投資 \|/.test(title)) continue;
+          title = title.replace(/\s*\|[^|]*\|\s*東洋経済オンライン\s*$/, '');
+        }
+        if (filtre === 'ja' && !ECO_JA.test(title)) continue;
+        if (filtre === 'zh' && !ECO_ZH.test(title)) continue;
         seen.add(key); pool.push({ src, title, t, link, lang });
         if (n < (max || PER_FEED)) { n++; items.push({ cat, label, src, title, link, t, desc, lang, imgUrl: imageOf(m[1]) }); }
       }
@@ -349,40 +384,6 @@ async function indicateurs() {
   return out.filter(x => Number.isFinite(x.value)).sort((a, b) => ordre.indexOf(a.id) - ordre.indexOf(b.id));
 }
 
-// Skins CS2 : statistiques de ventes Skinport (médianes 24 h / 7 j / 30 j / 90 j)
-async function skins() {
-  const r = await fetchTimeout('https://api.skinport.com/v1/sales/history?app_id=730&currency=USD', 60000, { ...UA, 'Accept-Encoding': 'br' });
-  if (!r.ok) throw new Error('Skinport ' + r.status);
-  const all = await r.json();
-  const med = (x, k) => x[k] && x[k].median;
-  const liquid = all.filter(x => x.last_30_days.volume >= 100 && med(x, 'last_7_days') && med(x, 'last_30_days') && med(x, 'last_90_days'));
-  const now = Math.floor(Date.now() / 1000);
-  const mk = (x, cat) => {
-    const p24 = med(x, 'last_24_hours') || med(x, 'last_7_days');
-    return {
-      id: 'cs2:' + x.market_hash_name, cat: 'skin', name: x.market_hash_name, code: cat, cur: 'USD', price: p24, t: now,
-      c24: pct(p24, med(x, 'last_7_days')), c7: pct(med(x, 'last_7_days'), med(x, 'last_30_days')), c30: pct(med(x, 'last_30_days'), med(x, 'last_90_days')),
-      vol: x.last_7_days.volume / 7 * p24, sales24: x.last_24_hours.volume, link: /^https:\/\//.test(x.item_page) ? x.item_page : null,
-      hist: [[now - 45 * DAY, med(x, 'last_90_days')], [now - 15 * DAY, med(x, 'last_30_days')], [now - 3.5 * DAY, med(x, 'last_7_days')], [now, p24]],
-      src: 'Skinport',
-    };
-  };
-  // les plus échangés en valeur (couteaux, gants, armes chères) + les caisses les plus vendues
-  const byValue = liquid.filter(x => !/Case$|Capsule$|Package$|Sticker|Graffiti|Music Kit|Patch/.test(x.market_hash_name))
-    .sort((a, b) => b.last_30_days.volume * med(b, 'last_30_days') - a.last_30_days.volume * med(a, 'last_30_days')).slice(0, 18).map(x => mk(x, 'Skin'));
-  const cases = liquid.filter(x => /Case$/.test(x.market_hash_name)).sort((a, b) => b.last_30_days.volume - a.last_30_days.volume).slice(0, 7).map(x => mk(x, 'Caisse'));
-  // Indice du marché : somme des médianes des 100 objets les plus échangés en valeur
-  const top = liquid.filter(x => med(x, 'last_24_hours')).sort((a, b) => b.last_30_days.volume * med(b, 'last_30_days') - a.last_30_days.volume * med(a, 'last_30_days')).slice(0, 100);
-  const sum = k => top.reduce((s, x) => s + med(x, k), 0);
-  const i24 = sum('last_24_hours'), i7 = sum('last_7_days'), i30 = sum('last_30_days'), i90 = sum('last_90_days');
-  const base = i90 / 100;
-  const index = {
-    id: 'cs2:index', cat: 'skin', name: 'Indice skins CS2 (100 objets)', code: 'Indice', cur: '', price: i24 / base, t: now,
-    c24: pct(i24, i7), c7: pct(i7, i30), c30: pct(i30, i90), vol: null,
-    hist: [[now - 45 * DAY, 100], [now - 15 * DAY, i30 / base], [now - 3.5 * DAY, i7 / base], [now, i24 / base]], src: 'Skinport',
-  };
-  return [index, ...byValue, ...cases];
-}
 
 async function main() {
   const out = [];
@@ -406,7 +407,9 @@ async function main() {
     } catch (e) { console.error('Échec', sym, e.message); }
   }
   // volume de la dernière séance en dollars (titres × prix × change)
-  for (const a of out) { if (a.shares) a.vol = a.shares * a.price * (a.cur === "EUR" ? eurusd : 1); delete a.shares; }
+  // conversion en dollars : euro, yen, won, roupie, yuan (taux du relevé), dollar de Hong Kong (arrimé vers 7,8)
+  const fx = c => c === 'USD' ? 1 : c === 'EUR' ? eurusd : c === 'HKD' ? 1 / 7.8 : (r => r ? 1 / r.price : null)(out.find(x => x.id === 'USD' + c + '=X'));
+  for (const a of out) { if (a.shares) { const k = fx(a.cur); a.vol = k ? a.shares * a.price * k : null; } delete a.shares; }
 
   // Cryptos : top par capitalisation (CoinGecko), sans stablecoins ni jetons « enveloppés »
   const cg = await getJSON('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=90&page=1&sparkline=true&price_change_percentage=24h,7d,30d');
@@ -434,9 +437,6 @@ async function main() {
     });
   }
 
-  // Skins CS2 (Skinport)
-  let skinsN = 0;
-  try { const sk = await skins(); out.push(...sk); skinsN = sk.length; } catch (e) { console.error('Skins CS2', e.message); }
 
   // Actualités : refaites au plus toutes les NEWS_MIN minutes (10 par défaut) ; les vignettes déjà faites
   // sont reprises du relevé précédent (PREV_FILE = fichier local, sinon PREV_URL = data.json en ligne).
@@ -463,6 +463,14 @@ async function main() {
   for (const i of items) { const x = tr.get(i.link); if (x && Object.keys(x).length) i.tr = x; }
   for (const p of posts) { const x = tr.get(p.url); if (x && Object.keys(x).length) p.tr = x; }
   for (const e of cal.ev) { const x = tr.get('cal:' + e.title); if (x && Object.keys(x).length) e.tr = x; }
+  // variation sur 1 an, 5 ans et depuis le début (calculées par hist.mjs, 4 fois par jour)
+  try {
+    const hx = JSON.parse(await readFile(join(process.env.HIST_DIR || join(here, 'hist'), 'index.json'), 'utf8')).assets;
+    for (const a of out) { const h = hx[a.id]; if (h) Object.assign(a, { c1y: h.c1y, c5y: h.c5y, cmax: h.cmax, since: h.since, lh: 1 }); }
+  } catch { // pas d'historique ici (publication de la page) : on reprend les chiffres du relevé précédent
+    const pv = new Map((prev && prev.assets || []).map(a => [a.id, a]));
+    for (const a of out) { const h = pv.get(a.id); if (h && h.lh) Object.assign(a, { c1y: h.c1y, c5y: h.c5y, cmax: h.cmax, since: h.since, lh: 1 }); }
+  }
   const data = { generated: Math.floor(Date.now() / 1000), newsAt, eurusd, assets: out, news: actus, social: posts, indic, cal };
   const tpl = await readFile(join(here, 'template.html'), 'utf8');
   const outDir = process.env.OUT_DIR || here;
@@ -478,7 +486,7 @@ async function main() {
   // fichiers fixes du site : polices hébergées chez nous, mentions légales
   if (outDir !== here) { await cp(join(here, 'fonts'), join(outDir, 'fonts'), { recursive: true }); await cp(join(here, 'legal.html'), join(outDir, 'legal.html')); await cp(join(here, 'logos'), join(outDir, 'logos'), { recursive: true }); await cp(join(here, 'og.png'), join(outDir, 'og.png')); }
   await writeFile(join(outDir, 'data.json'), JSON.stringify(data)); // la page en ligne le relit toute seule
-  console.log(`index.html écrit : ${out.length} actifs (${coins.length} cryptos), ${skinsN} skins CS2, ${actus.reduce((n, x) => n + x.items.length, 0)} actualités (${actus.reduce((n, x) => n + x.items.filter(i => i.img).length, 0)} avec image), ${posts.length} posts officiels, ${indic.length} indicateurs.`);
+  console.log(`index.html écrit : ${out.length} actifs (${coins.length} cryptos), ${actus.reduce((n, x) => n + x.items.length, 0)} actualités (${actus.reduce((n, x) => n + x.items.filter(i => i.img).length, 0)} avec image), ${posts.length} posts officiels, ${indic.length} indicateurs.`);
 }
 
 main().catch(e => { console.error(e); process.exit(1); });

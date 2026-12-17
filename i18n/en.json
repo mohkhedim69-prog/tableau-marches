@@ -167,5 +167,16 @@
  "seo.h1": "Macroscope: world markets, economic news and calendar, live",
  "seo.desc": "Stock markets (S&P 500, Nasdaq, CAC 40), bitcoin and crypto, oil, gold, currencies and central banks, live, with headlines from Bloomberg, CNBC, the FT and the NYT and this week's economic calendar. Information only, not investment advice.",
  "about.h": "What Macroscope covers",
- "about.p": "Live stock markets (S&P 500, Nasdaq, Dow Jones, CAC 40, DAX, Nikkei), bitcoin and crypto, Nvidia, Apple, Tesla and the big tech stocks, gold, oil, the dollar and the euro, interest rates, inflation and central bank decisions (Fed, ECB), with the headlines of Bloomberg, CNBC, the Financial Times, the New York Times and the economic calendar of the week."
+ "about.p": "Live stock markets (S&P 500, Nasdaq, Dow Jones, CAC 40, DAX, Nikkei), bitcoin and crypto, Nvidia, Apple, Tesla and the big tech stocks, gold, oil, the dollar and the euro, interest rates, inflation and central bank decisions (Fed, ECB), with the headlines of Bloomberg, CNBC, the Financial Times, the New York Times and the economic calendar of the week.",
+ "cat.asie": "Asia",
+ "lang.ru": "Russian",
+ "p.5y": "5 years",
+ "p.max": "Since the start",
+ "p.since": "since {year}",
+ "chart.loading": "Loading history…",
+ "chart.nohist": "Long history not available for this asset.",
+ "currency": "Currency",
+ "cur.native": "Local currency",
+ "wire.country": "Outlet country",
+ "wire.allCountries": "All countries"
 }

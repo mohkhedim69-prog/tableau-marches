@@ -167,5 +167,16 @@
  "seo.h1": "Macroscope: Weltmärkte, Wirtschaftsnachrichten und Wirtschaftskalender, live",
  "seo.desc": "Börsen (DAX, S&P 500, Nasdaq), Bitcoin und Kryptowährungen, Öl, Gold, Devisen und Notenbanken live, mit Schlagzeilen von Bloomberg, CNBC, FT, Handelsblatt und Spiegel sowie dem Wirtschaftskalender der Woche. Nur Information, keine Anlageberatung.",
  "about.h": "Was Macroscope abdeckt",
- "about.p": "Börse live (DAX, S&P 500, Nasdaq, Dow Jones, CAC 40, Nikkei), Bitcoin und Kryptowährungen, Nvidia, Apple, Tesla und die großen Tech-Aktien, Gold, Öl, Dollar und Euro, Zinsen, Inflation und Notenbank-Entscheidungen (Fed, EZB), mit den Schlagzeilen von Bloomberg, CNBC, Financial Times, Handelsblatt, Spiegel und dem Wirtschaftskalender der Woche."
+ "about.p": "Börse live (DAX, S&P 500, Nasdaq, Dow Jones, CAC 40, Nikkei), Bitcoin und Kryptowährungen, Nvidia, Apple, Tesla und die großen Tech-Aktien, Gold, Öl, Dollar und Euro, Zinsen, Inflation und Notenbank-Entscheidungen (Fed, EZB), mit den Schlagzeilen von Bloomberg, CNBC, Financial Times, Handelsblatt, Spiegel und dem Wirtschaftskalender der Woche.",
+ "cat.asie": "Asien",
+ "lang.ru": "Russisch",
+ "p.5y": "5 Jahre",
+ "p.max": "Seit Beginn",
+ "p.since": "seit {year}",
+ "chart.loading": "Verlauf wird geladen…",
+ "chart.nohist": "Kein langer Verlauf für diesen Wert.",
+ "currency": "Währung",
+ "cur.native": "Lokale Währung",
+ "wire.country": "Land des Mediums",
+ "wire.allCountries": "Alle Länder"
 }

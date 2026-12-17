@@ -37,8 +37,10 @@ jobs:
             if [ -s prev.json ]; then export PREV_FILE=prev.json; fi
             if node build.mjs && node -e 'const d=require("./site/data.json"); const c=d.assets.filter(a=>a.cat==="crypto").length; if (d.assets.length < 50 || c < 15) process.exit(1)'; then
               cp site/data.json prev.json
-              rm -rf pub && mkdir pub && cp site/data.json pub/
-              ( cd pub && git init -q -b data && git add data.json \
+              # historique long (1 an, 5 ans, depuis le début) : une fois au début de chaque passage
+              if [ ! -s hist/index.json ]; then node hist.mjs site/data.json || echo "Historique raté"; fi
+              rm -rf pub && mkdir pub && cp site/data.json pub/ && if [ -d hist ]; then cp -r hist pub/; fi
+              ( cd pub && git init -q -b data && git add -A \
                 && git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Relevé $(date -u +%H:%M) UTC" \
                 && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data ) \
                 && echo "Publié à $(date -u +%H:%M:%S)" || echo "Envoi raté"

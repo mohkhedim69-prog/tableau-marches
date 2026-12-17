@@ -167,5 +167,16 @@
  "seo.h1": "Macroscope : marchés mondiaux, actualité économique et agenda, en direct",
  "seo.desc": "Bourses (CAC 40, S&P 500, Nasdaq), bitcoin et cryptos, pétrole, or, devises et banques centrales en direct, avec les titres de Bloomberg, CNBC, du FT, du Monde et du Figaro, et l'agenda économique de la semaine. Information, pas un conseil en investissement.",
  "about.h": "Ce que couvre Macroscope",
- "about.p": "Bourse en direct (CAC 40, S&P 500, Nasdaq, Dow Jones, DAX, Nikkei), bitcoin et cryptomonnaies, Nvidia, Apple, Tesla et les géants de la tech, or, pétrole, dollar et euro, taux d'intérêt, inflation et décisions des banques centrales (Fed, BCE), avec les titres de Bloomberg, CNBC, du Financial Times, du Monde, du Figaro et l'agenda économique de la semaine."
+ "about.p": "Bourse en direct (CAC 40, S&P 500, Nasdaq, Dow Jones, DAX, Nikkei), bitcoin et cryptomonnaies, Nvidia, Apple, Tesla et les géants de la tech, or, pétrole, dollar et euro, taux d'intérêt, inflation et décisions des banques centrales (Fed, BCE), avec les titres de Bloomberg, CNBC, du Financial Times, du Monde, du Figaro et l'agenda économique de la semaine.",
+ "cat.asie": "Asie",
+ "lang.ru": "Russe",
+ "p.5y": "5 ans",
+ "p.max": "Depuis le début",
+ "p.since": "depuis {year}",
+ "chart.loading": "Chargement de l'historique…",
+ "chart.nohist": "Pas d'historique long pour cet actif.",
+ "currency": "Devise",
+ "cur.native": "Devise d'origine",
+ "wire.country": "Pays du média",
+ "wire.allCountries": "Tous les pays"
 }
