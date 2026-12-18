@@ -97,7 +97,8 @@ button{cursor:pointer}
 [dir=rtl] .tk-track{animation-name:tk-rtl}
 @keyframes tk{to{transform:translateX(-50%)}}
 @keyframes tk-rtl{to{transform:translateX(50%)}}
-@media(prefers-reduced-motion:reduce){.tk-track{animation:none}.ticker{overflow-x:auto;scrollbar-width:none}.ticker::-webkit-scrollbar{display:none}}
+/* animations coupées dans le système : la bande roule quand même, plus lentement (pause au survol) */
+@media(prefers-reduced-motion:reduce){.tk-track{animation-duration:140s!important;animation-iteration-count:infinite!important}}
 .tk-track,.tk{flex:none}
 .tk{display:inline-flex;gap:8px;align-items:baseline;font-size:14px;background:none;border:0;padding:0;cursor:pointer}
 .tk b{font-weight:600}

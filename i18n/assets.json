@@ -493,5 +493,38 @@
   "ar": "الدولار / الروبية الهندية",
   "zh": "美元/印度卢比",
   "ja": "ドル／インドルピー"
+ },
+ "LMT": {
+  "en": "Lockheed Martin",
+  "fr": "Lockheed Martin",
+  "es": "Lockheed Martin",
+  "pt": "Lockheed Martin",
+  "de": "Lockheed Martin",
+  "it": "Lockheed Martin",
+  "ar": "لوكهيد مارتن",
+  "zh": "洛克希德·马丁",
+  "ja": "ロッキード・マーチン"
+ },
+ "RHM.DE": {
+  "en": "Rheinmetall",
+  "fr": "Rheinmetall",
+  "es": "Rheinmetall",
+  "pt": "Rheinmetall",
+  "de": "Rheinmetall",
+  "it": "Rheinmetall",
+  "ar": "راينميتال",
+  "zh": "莱茵金属",
+  "ja": "ラインメタル"
+ },
+ "HO.PA": {
+  "en": "Thales",
+  "fr": "Thales",
+  "es": "Thales",
+  "pt": "Thales",
+  "de": "Thales",
+  "it": "Thales",
+  "ar": "تاليس",
+  "zh": "泰雷兹",
+  "ja": "タレス"
  }
 }

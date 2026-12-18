@@ -51,6 +51,9 @@ const YAHOO = [
   ['action', 'PLTR', 'Palantir', 'PLTR'],
   ['action', 'COIN', 'Coinbase', 'COIN'],
   ['action', 'XOM', 'ExxonMobil', 'XOM'],
+  ['action', 'LMT', 'Lockheed Martin', 'LMT'],
+  ['action', 'RHM.DE', 'Rheinmetall', 'RHM'],
+  ['action', 'HO.PA', 'Thales', 'HO'],
   ['action', '7203.T', 'Toyota', '7203'],
   ['action', '6758.T', 'Sony', '6758'],
   ['action', '9984.T', 'SoftBank Group', '9984'],
@@ -193,6 +196,26 @@ const HORS_SUJET = /march[ée]s? de No[ëe]l|climatoscept|gr[èe]ve|cheptel|\bla
 const POL_EN = /election|campaign|deport|immigra|asylum|militia|disarm|Hamas|Hezbollah|ceasefire|airstrike|shooting|murder|abortion|Supreme Court|impeach|midterm|Democrats?\b|Republicans?\b|senator|governor|wildfire|hurricane|football|NFL|NBA|Epstein|Justice Department|Pentagon|plane crash|dead in|killed/i;
 const ECO_JA = /株|円安|円高|為替|日銀|金利|景気|経済|市場|決算|物価|投資|銀行|GDP|インフレ|関税|賃金|企業|業績|半導体|原油|輸出|輸入/;
 const ECO_ZH = /股|经济|經濟|市场|市場|央行|利率|美元|人民币|人民幣|贸易|貿易|关税|關稅|通胀|通脹|银行|銀行|投资|投資|GDP|芯片|晶片|英伟达|油价|债|債|美联储|企业|公司/;
+// hors sujet, toutes langues : consommation courante, faits divers, militaire, loisirs, courrier des lecteurs
+const OFF = new RegExp([
+  'recett|\\bbi[èe]re\\b|\\bbeer\\b|\\bBier\\b|rappel(le|é)?s? (de |d’|d\'|du |des )?(produit|lot|bi[èe]re|fromage|viande|jambon|steak)|product recall|food recall|Rückruf',
+  'dark web|drogue|\\bdrugs?\\b|trafiquant|agressions?|attaques? à domicile|cambriol|kidnapp|enl[èe]vement|homicide|\\bmeurtre|murder',
+  'GSDF|Self-Defense Forces? officer|training (accident|exercise)|exercices? militaires?|défilé militaire|military parade|mort d.un (soldat|officier)|soldiers? (dies|died)|military academy|école militaire|uniformes?',
+  'PlayStation|Xbox|Nintendo|console de jeux|jeux vidéo|video games?|jouets?\\b|\\btoys?\\b|Kidults',
+  'cartes? SIM|SIM cards?|horoscope|célébrit|celebrity|mariage|wedding|dating|recipe',
+  '\\bmy (best )?(friend|wife|husband|mother|father|sister|brother|daughter|son|parents|boyfriend|girlfriend)\\b|\\bshould I\\b|\\bI\\’?m \\d+|impulse buys?|what experts say she|what experts say he|Moneyist',
+  'Heizen mit Holz|Koizumi',
+].join('|'), 'i');
+// rubriques générales (monde, Asie) : il faut un vrai sujet économique, quelle que soit la langue
+const ECO_DE = /Börse|Aktie|Dax|Zins|Inflation|Wirtschaft|Konjunktur|Unternehmen|Bank|Euro|Dollar|Ölpreis|Zoll|Handel|Milliard|Umsatz|Gewinn|Insolvenz|Steuer|Haushalt/i;
+const ECO_ES = /bolsa|acci[oó]n|mercado|inflaci[oó]n|tipos de inter[eé]s|banco|econom|empresa|d[oó]lar|euro|petr[oó]leo|aranc|comercio|millones|PIB|deuda|impuest|presupuest|OPA/i;
+const ECO_RU = /рубл|ставк|ЦБ|банк|бирж|акци|инфляц|экономик|бюджет|налог|нефт|газ|доход|ВВП|торгов|санкци|компани|инвест|рынк|долг|кредит/i;
+const ECO_PLUS = /econom|[ée]conom|globali|mondialisation|shipping|maritime|supply chain|cha[iî]ne d.approvisionnement|logisti|compan|entreprise|firms?\b|business|hiring|jobs?\b|emplois?|trade|commerce|real estate|immobili|propert|housing|logement|industr|fusion|acquisition|takeover|rachat|Santa rally|サプライチェーン|供給網|物流|企業|供应链|并购/i;
+const ecoAny = t => bigWar(t) || ECO_PLUS.test(t) || ECO.test(t) || ECO_EN.test(t) || ECO_DE.test(t) || ECO_ES.test(t) || ECO_RU.test(t) || ECO_JA.test(t) || ECO_ZH.test(t) || DZ.test(t);
+// guerre et défense : gardées si c'est un grand événement ou si l'économie est touchée (pétrole, marchés, sanctions, entreprises de défense)
+const WAR_MAJOR = /invasion|envahi|declares? war|déclar\w* la guerre|war (breaks out|erupts)|guerre (éclate|ouverte|totale)|nuclear|nucléaire militaire|blockade|blocus|Taiwan Strait|détroit de Taïwan|Strait of Hormuz|détroit d.Ormuz|mobilisation générale|martial law|loi martiale/i;
+const WAR_ECO = /oil|pétrol|crude|\bbrut\b|\bgas\b|\bgaz\b|tanker|pétrolier|shipping|maritime|Red Sea|mer Rouge|Hormuz|Ormuz|sanction|embargo|markets?|marchés|stocks?|Bourse|defen[cs]e (stocks?|spending|budget|contracts?|industry|groups?|companies)|dépenses militaires|budget de la défense|industrie de (la )?défense|réarmement|rearm|Rheinmetall|Thales|Lockheed|Dassault|BAE Systems|Leonardo|Safran|KNDS|Raytheon|RTX|Northrop|General Dynamics|Hanwha|Saab|arms (deal|exports?|sales)|ventes? d.armes|Rüstung/i;
+const bigWar = t => WAR_MAJOR.test(t) || WAR_ECO.test(t);
 const PUB = /warrant|turbo|cashback|code promo|parrainage|bonus de bienvenue|meilleurs? (courtier|broker|plateforme)|offre exclusive|jeu concours/i;
 const PER_FEED = 6;
 const unesc = t => t.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
@@ -257,7 +280,8 @@ async function news(prevNews = []) {
         const key = title.toLowerCase().slice(0, 60);
         if (!title || !/^https:\/\//.test(link) || seen.has(key)) continue;
         if (t && Date.now() / 1000 - t > 10 * 86400) continue; // trop ancien
-        if (PUB.test(title) || POLITIQUE.test(title) || HORS_SUJET.test(title) || (lang !== 'fr' && POL_EN.test(title))) continue;
+        if (PUB.test(title) || POLITIQUE.test(title) || HORS_SUJET.test(title) || OFF.test(title) || (lang !== 'fr' && POL_EN.test(title) && !bigWar(title + ' ' + desc))) continue;
+        if ((cat === 'monde' || cat === 'asie') && !ecoAny(title + ' ' + desc)) continue;
         if (filtre === 'eco' && !ECO.test(title + ' ' + desc)) continue;
         if (filtre === 'dz' && !DZ.test(title + ' ' + desc)) continue;
         if (filtre === 'en' && !ECO_EN.test(title + ' ' + desc)) continue;
