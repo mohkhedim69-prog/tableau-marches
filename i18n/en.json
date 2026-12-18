@@ -178,5 +178,15 @@
  "currency": "Currency",
  "cur.native": "Local currency",
  "wire.country": "Outlet country",
- "wire.allCountries": "All countries"
+ "wire.allCountries": "All countries",
+ "wire.intl": "International",
+ "wire.mix": "World + {place}",
+ "wire.view": "News view",
+ "zone.europe": "Europe",
+ "zone.africa": "Africa",
+ "zone.mideast": "Middle East",
+ "zone.asia": "Asia",
+ "zone.americas": "Americas",
+ "zone.latam": "Latin America",
+ "zone.oceania": "Oceania"
 }

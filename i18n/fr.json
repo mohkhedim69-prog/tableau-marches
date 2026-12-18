@@ -178,5 +178,15 @@
  "currency": "Devise",
  "cur.native": "Devise d'origine",
  "wire.country": "Pays du média",
- "wire.allCountries": "Tous les pays"
+ "wire.allCountries": "Tous les pays",
+ "wire.intl": "International",
+ "wire.mix": "Monde + {place}",
+ "wire.view": "Affichage des actualités",
+ "zone.europe": "Europe",
+ "zone.africa": "Afrique",
+ "zone.mideast": "Moyen-Orient",
+ "zone.asia": "Asie",
+ "zone.americas": "Amériques",
+ "zone.latam": "Amérique latine",
+ "zone.oceania": "Océanie"
 }

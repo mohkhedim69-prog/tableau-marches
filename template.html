@@ -298,6 +298,11 @@ span.tg{color:var(--mute)}
 .wf{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
 .wf .ix-check{font-size:14.5px}
 .wf .gap{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--mute);font:inherit;font-size:13.5px;font-weight:600;padding:7px 11px;cursor:pointer;white-space:nowrap}
+.seg button+button{border-inline-start:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--panel2);color:var(--ink)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .ph-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .wl2{list-style:none;margin:0;padding:0}
 .wi{display:grid;grid-template-columns:62px minmax(0,1fr) 140px;gap:16px;padding:16px;border-bottom:1px solid var(--line2);align-items:start}
@@ -461,7 +466,7 @@ footer p{margin:4px 0}
       <article class="panel lead" id="lead"></article>
       <div class="trend" id="trend"></div>
       <section class="panel" id="wire" aria-labelledby="wire-h">
-        <div class="ph"><h2 id="wire-h" data-i18n="wire">The wire</h2><span class="ph-r"><span class="note" id="wire-n"></span><span id="ctyDD"></span></span></div>
+        <div class="ph"><h2 id="wire-h" data-i18n="wire">The wire</h2><span class="ph-r"><span class="note" id="wire-n"></span><span class="seg" id="wseg" role="group" data-i18n-aria="wire.view"></span><span id="ctyDD"></span></span></div>
         <fieldset class="wf" id="wf" style="margin:0;border-inline:0;border-top:0;min-width:0"><legend class="ix-sr" data-i18n="wire.filter">Filter</legend></fieldset>
         <ol class="wl2" id="wl2"><!--__SEO__--></ol>
         <div class="more"><button class="btn2" type="button" id="wmore" data-i18n="wire.more">Load more</button></div>
@@ -563,7 +568,9 @@ const srcLang = i => (i.lang || 'fr').slice(0, 2);
 // extrait très court (droits voisins de la presse) : la première phrase, 160 caractères au plus
 const brief = d => { let t = String(d || '').replace(/\s+/g, ' ').trim(); const m = t.match(/^.{40,160}?[.!?](\s|$)/); if (m) return m[0].trim(); return t.length > 160 ? t.slice(0, 157).replace(/\s+\S*$/, '') + '…' : t; };
 // langues montrées : l'anglais (les grands titres mondiaux) + la langue choisie ; les autres sur demande
-const okLang = i => allLangs || srcLang(i) === 'en' || srcLang(i) === L || srcLang(i) === HOME;
+// haut de page : l'international (médias anglophones de référence et institutions), quelle que soit la langue du visiteur
+const okIntl = i => srcLang(i) === 'en' || i.cat === 'banques';
+const okLang = i => allLangs || okIntl(i);
 let showOrig = store.get('orig', false);
 const hasTr = i => !!(i.tr && i.tr[L]) && srcLang(i) !== L;
 const isTr = i => !showOrig && hasTr(i);
@@ -882,13 +889,42 @@ function coverage(){
     || `<li class="empty">—</li>`;
 }
 // pays du média (fil seulement) : on y voit tous ses articles, quelle que soit leur langue
-const CTY = {US:/bloomberg|cnbc|marketwatch|nytimes|federalreserve|eia\.gov|decrypt\.co|theblock|fortune/, GB:/\bft\.com|bbc\.|economist|bankofengland|theguardian/,
+const CTY = {US:/(^|\.)bloomberg\.com|cnbc|marketwatch|nytimes|federalreserve|eia\.gov|decrypt\.co|theblock|fortune/, GB:/\bft\.com|bbc\.|(^|\.)economist\.com|bankofengland|theguardian/,
   FR:/lefigaro|lemonde|latribune|bfmtv|rfi\.fr|france24|fr\.investing|journalducoin|cryptoast|cointribune/, DE:/handelsblatt|spiegel/, ES:/elpais/,
-  JP:/nikkei|japantimes|toyokeizai|boj\.or\.jp/, CN:/scmp\.com|ftchinese/, IN:/economictimes|livemint/, RU:/moscowtimes|kommersant|vedomosti|cbr\.ru/, DZ:/tsa-algerie/, EU:/ecb\.europa/};
+  JP:/nikkei|japantimes|toyokeizai|boj\.or\.jp/, CN:/scmp\.com|ftchinese/, IN:/economictimes|livemint/, RU:/moscowtimes|kommersant|vedomosti|cbr\.ru/, DZ:/tsa-algerie/, EU:/ecb\.europa/,
+  IT:/ilsole24ore/, NG:/businessday\.ng/, ZA:/moneyweb/, AFR:/jeuneafrique|theafricareport/, AE:/thenationalnews/, QA:/aljazeera/,
+  LATAM:/bloomberglinea/, BR:/infomoney/, MX:/eleconomista\.com\.mx/, AU:/abc\.net\.au/};
 const ctyOf = i => { let u = ''; try { u = new URL(i.link).hostname; } catch {} for (const c in CTY) if (CTY[c].test(u)) return c; return ''; };
 let cty = '';
-const regionName = c => { try { return new Intl.DisplayNames([LOC[L]], {type:'region'}).of(c); } catch { return c; } };
+const regionName = c => c === 'AFR' ? tx('zone.africa') : c === 'LATAM' ? tx('zone.latam') : (() => { try { return new Intl.DisplayNames([LOC[L]], {type:'region'}).of(c); } catch { return c; } })();
+// ---------- où est le visiteur : pays (fuseau horaire, sinon langue du navigateur) et continent ----------
+const TZC = {Paris:'FR',Berlin:'DE',Madrid:'ES',London:'GB',Rome:'IT',Lisbon:'PT',Brussels:'BE',Amsterdam:'NL',Zurich:'CH',Vienna:'AT',Warsaw:'PL',Moscow:'RU',Kiev:'UA',Kyiv:'UA',Athens:'GR',Stockholm:'SE',Oslo:'NO',Copenhagen:'DK',Helsinki:'FI',Dublin:'IE',Prague:'CZ',Budapest:'HU',Bucharest:'RO',Luxembourg:'LU',Monaco:'MC',Istanbul:'TR',
+  Algiers:'DZ',Casablanca:'MA',Tunis:'TN',Cairo:'EG',Lagos:'NG',Johannesburg:'ZA',Nairobi:'KE',Abidjan:'CI',Dakar:'SN',Accra:'GH',Kinshasa:'CD',Douala:'CM',
+  Dubai:'AE',Riyadh:'SA',Qatar:'QA',Kuwait:'KW',Bahrain:'BH',Tehran:'IR',Jerusalem:'IL',Beirut:'LB',Amman:'JO',Baghdad:'IQ',
+  Tokyo:'JP',Shanghai:'CN',Hong_Kong:'HK',Seoul:'KR',Taipei:'TW',Kolkata:'IN',Calcutta:'IN',Singapore:'SG',Jakarta:'ID',Bangkok:'TH',Manila:'PH',
+  New_York:'US',Chicago:'US',Denver:'US',Los_Angeles:'US',Phoenix:'US',Anchorage:'US',Toronto:'CA',Vancouver:'CA',Montreal:'CA',Mexico_City:'MX',Bogota:'CO',Lima:'PE',Santiago:'CL',Buenos_Aires:'AR',Sao_Paulo:'BR',Caracas:'VE',
+  Sydney:'AU',Melbourne:'AU',Brisbane:'AU',Perth:'AU',Auckland:'NZ'};
+const CONT = {europe:'FR DE ES GB IT PT BE NL CH AT PL RU UA GR SE NO DK FI IE CZ HU RO LU MC EU', africa:'DZ MA TN EG NG ZA KE CI SN GH CD CM AFR', mideast:'AE SA QA KW BH IR IL LB JO IQ TR',
+  asia:'JP CN HK KR TW IN SG ID TH PH', americas:'US CA MX CO PE CL AR BR VE LATAM', oceania:'AU NZ'};
+const contOf = c => Object.keys(CONT).find(k => CONT[k].split(' ').includes(c)) || '';
+const ME = (() => { let tz = ''; try { tz = new URLSearchParams(location.search).get('tz') || Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
+  let c = TZC[tz.split('/').pop()] || '';
+  if (!c) for (const l of (navigator.languages || [navigator.language || ''])) { const m = String(l).match(/-([A-Za-z]{2})$/); if (m) { c = m[1].toUpperCase(); break; } }
+  const k = contOf(c) || (/^Europe/.test(tz) ? 'europe' : /^Africa/.test(tz) ? 'africa' : /^America/.test(tz) ? 'americas' : /^(Australia|Pacific)/.test(tz) ? 'oceania' : /^Asia/.test(tz) ? 'asia' : '');
+  return {c, k}; })();
+// local = le pays du visiteur en Europe (s'il a ses médias ici), sinon son continent
+const byCountry = () => ME.k === 'europe' && ME.c in CTY;
+const isLocal = i => { const o = ctyOf(i); if (!o || !ME.k) return false; return byCountry() ? o === ME.c : contOf(o) === ME.k; };
+const place = () => byCountry() ? regionName(ME.c) : tx('zone.' + ME.k);
+let wmode = ME.k ? store.get('wmode', 'mix') : 'intl';
+function segView(){
+  const b = $('#wseg'); if (!b) return;
+  if (!ME.k) { b.hidden = true; return; }
+  const opts = [['intl', tx('wire.intl')], ['mix', tx('wire.mix', {place:place()})], ['local', place()]];
+  b.innerHTML = opts.map(([v, l]) => `<button type="button" data-wmode="${v}" aria-pressed="${wmode === v}">${esc(l)}</button>`).join('');
+}
 function ctyView(){
+  segView();
   const have = Object.keys(CTY).filter(c => NEWS.some(n => n.items.some(i => ctyOf(i) === c)));
   if (cty && !have.includes(cty)) cty = '';
   const old = $('#ctyDD'), n = document.createElement('span'); n.id = 'ctyDD'; old.replaceWith(n);
@@ -896,9 +932,14 @@ function ctyView(){
     onChange: v => { cty = v; shown = 14; keepFocus(wire); fillTr(); }});
 }
 function wireList(){
-  const lists = NEWS.filter(n => topics.has(n.id)).map(n => n.items.filter(i => cty ? ctyOf(i) === cty : !usedTop.has(i.link) && okLang(i)));
-  const out = []; while (lists.some(l => l.length)) for (const l of lists) if (l.length) out.push(l.shift());
-  return out.sort((a, b) => (b.t || 0) - (a.t || 0));
+  const pick = f => { const lists = NEWS.filter(n => topics.has(n.id)).map(n => n.items.filter(i => !usedTop.has(i.link) && f(i)));
+    const out = []; while (lists.some(l => l.length)) for (const l of lists) if (l.length) out.push(l.shift());
+    return out.sort((a, b) => (b.t || 0) - (a.t || 0)); };
+  if (cty) return pick(i => ctyOf(i) === cty);
+  if (wmode === 'local') { // le local d'abord ; s'il y en a peu, l'international prend le relais
+    const loc = pick(isLocal); return loc.length >= 8 ? loc : loc.concat(pick(i => !isLocal(i) && okLang(i)));
+  }
+  return pick(i => okLang(i) || (wmode === 'mix' && isLocal(i)));
 }
 function wireFilters(){
   const f = $('#wf'), lg = f.querySelector('legend').outerHTML;
@@ -1145,6 +1186,7 @@ IX.skeleton($('#wl2'), 'news', 6); IX.skeleton($('#trend'), 'tile', 3); IX.skele
 new ResizeObserver(() => chart()).observe(fig);
 setInterval(sessions, 30000);
 document.addEventListener('click', e => {
+  const wm = e.target.closest('[data-wmode]'); if (wm) { wmode = wm.dataset.wmode; store.set('wmode', wmode); shown = 14; keepFocus(() => { segView(); wire(); }); fillTr(); const nb = $(`#wseg [data-wmode="${wmode}"]`); if (nb) nb.focus(); return; }
   if (e.target.closest('[data-orig]')) { showOrig = !showOrig; store.set('orig', showOrig); wireFilters(); newsViews(); moversView(); return; }
   if (e.target.closest('[data-fav]')) return;
   const pk = e.target.closest('button.row-btn,button.nm,button.cell,button.tk'); if (pk) { pick(pk.dataset.id, true); return; }

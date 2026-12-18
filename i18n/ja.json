@@ -178,5 +178,15 @@
  "currency": "通貨",
  "cur.native": "現地通貨",
  "wire.country": "媒体の国",
- "wire.allCountries": "すべての国"
+ "wire.allCountries": "すべての国",
+ "wire.intl": "国際",
+ "wire.mix": "世界 + {place}",
+ "wire.view": "ニュース表示",
+ "zone.europe": "ヨーロッパ",
+ "zone.africa": "アフリカ",
+ "zone.mideast": "中東",
+ "zone.asia": "アジア",
+ "zone.americas": "南北アメリカ",
+ "zone.latam": "ラテンアメリカ",
+ "zone.oceania": "オセアニア"
 }

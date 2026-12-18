@@ -178,5 +178,15 @@
  "currency": "العملة",
  "cur.native": "العملة المحلية",
  "wire.country": "بلد الوسيلة الإعلامية",
- "wire.allCountries": "كل البلدان"
+ "wire.allCountries": "كل البلدان",
+ "wire.intl": "دولي",
+ "wire.mix": "العالم + {place}",
+ "wire.view": "عرض الأخبار",
+ "zone.europe": "أوروبا",
+ "zone.africa": "أفريقيا",
+ "zone.mideast": "الشرق الأوسط",
+ "zone.asia": "آسيا",
+ "zone.americas": "الأمريكتان",
+ "zone.latam": "أمريكا اللاتينية",
+ "zone.oceania": "أوقيانوسيا"
 }

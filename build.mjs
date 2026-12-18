@@ -179,6 +179,18 @@ const FEEDS = [
   ['monde', 'Économie mondiale', 'https://www.themoscowtimes.com/rss/business', 'The Moscow Times', '', 2, 'en'],
   ['monde', 'Économie mondiale', 'https://www.kommersant.ru/RSS/section-economics.xml', 'Kommersant', '', 2, 'ru'],
   ['monde', 'Économie mondiale', 'https://www.vedomosti.ru/rss/rubric/economics', 'Vedomosti', '', 2, 'ru'],
+  // Afrique, Moyen-Orient, Amérique latine, Italie, Océanie : presse économique de référence (pour l'onglet « Local »)
+  ['monde', 'Économie mondiale', 'https://www.jeuneafrique.com/rubriques/economie-entreprises/feed/', 'Jeune Afrique', 'eco', 3],
+  ['monde', 'Économie mondiale', 'https://www.theafricareport.com/feed/', 'The Africa Report', 'en', 2, 'en'],
+  ['monde', 'Économie mondiale', 'https://www.moneyweb.co.za/feed/', 'Moneyweb', '', 2, 'en'],
+  ['monde', 'Économie mondiale', 'https://businessday.ng/feed/', 'BusinessDay', 'en', 2, 'en'],
+  ['monde', 'Économie mondiale', 'https://www.thenationalnews.com/arc/outboundfeeds/rss/category/business/?outputType=xml', 'The National', '', 3, 'en'],
+  ['monde', 'Économie mondiale', 'https://www.aljazeera.com/xml/rss/all.xml', 'Al Jazeera', 'en', 2, 'en'],
+  ['monde', 'Économie mondiale', 'https://www.bloomberglinea.com/arc/outboundfeeds/rss/?outputType=xml', 'Bloomberg Línea', 'es', 3, 'es'],
+  ['monde', 'Économie mondiale', 'https://www.infomoney.com.br/feed/', 'InfoMoney', 'pt', 2, 'pt'],
+  ['monde', 'Économie mondiale', 'https://www.eleconomista.com.mx/rss/ultimas-noticias', 'El Economista', 'es', 2, 'es'],
+  ['monde', 'Économie mondiale', 'https://www.ilsole24ore.com/rss/finanza.xml', 'Il Sole 24 Ore', '', 3, 'it'],
+  ['monde', 'Économie mondiale', 'https://www.abc.net.au/news/feed/51892/rss.xml', 'ABC News', 'en', 2, 'en'],
   // Banques centrales et institutions (communiqués officiels)
   ['banques', 'Banques centrales', 'https://www.federalreserve.gov/feeds/press_monetary.xml', 'Réserve fédérale', '', 3, 'en'],
   ['banques', 'Banques centrales', 'https://www.ecb.europa.eu/rss/press.html', 'BCE', '', 3, 'en'],
@@ -211,7 +223,8 @@ const ECO_DE = /Börse|Aktie|Dax|Zins|Inflation|Wirtschaft|Konjunktur|Unternehme
 const ECO_ES = /bolsa|acci[oó]n|mercado|inflaci[oó]n|tipos de inter[eé]s|banco|econom|empresa|d[oó]lar|euro|petr[oó]leo|aranc|comercio|millones|PIB|deuda|impuest|presupuest|OPA/i;
 const ECO_RU = /рубл|ставк|ЦБ|банк|бирж|акци|инфляц|экономик|бюджет|налог|нефт|газ|доход|ВВП|торгов|санкци|компани|инвест|рынк|долг|кредит/i;
 const ECO_PLUS = /econom|[ée]conom|globali|mondialisation|shipping|maritime|supply chain|cha[iî]ne d.approvisionnement|logisti|compan|entreprise|firms?\b|business|hiring|jobs?\b|emplois?|trade|commerce|real estate|immobili|propert|housing|logement|industr|fusion|acquisition|takeover|rachat|Santa rally|サプライチェーン|供給網|物流|企業|供应链|并购/i;
-const ecoAny = t => bigWar(t) || ECO_PLUS.test(t) || ECO.test(t) || ECO_EN.test(t) || ECO_DE.test(t) || ECO_ES.test(t) || ECO_RU.test(t) || ECO_JA.test(t) || ECO_ZH.test(t) || DZ.test(t);
+const ECO_PT = /a[çc][õo]es|bolsa|Ibovespa|d[óo]lar|juros|Selic|infla[çc][ãa]o|banco|economia|empresa|petr[óo]leo|tribut|imposto|PIB|d[íi]vida|Tesouro|mercado|lucro|receita|investiment/i;
+const ecoAny = t => bigWar(t) || ECO_PT.test(t) || ECO_PLUS.test(t) || ECO.test(t) || ECO_EN.test(t) || ECO_DE.test(t) || ECO_ES.test(t) || ECO_RU.test(t) || ECO_JA.test(t) || ECO_ZH.test(t) || DZ.test(t);
 // guerre et défense : gardées si c'est un grand événement ou si l'économie est touchée (pétrole, marchés, sanctions, entreprises de défense)
 const WAR_MAJOR = /invasion|envahi|declares? war|déclar\w* la guerre|war (breaks out|erupts)|guerre (éclate|ouverte|totale)|nuclear|nucléaire militaire|blockade|blocus|Taiwan Strait|détroit de Taïwan|Strait of Hormuz|détroit d.Ormuz|mobilisation générale|martial law|loi martiale/i;
 const WAR_ECO = /oil|pétrol|crude|\bbrut\b|\bgas\b|\bgaz\b|tanker|pétrolier|shipping|maritime|Red Sea|mer Rouge|Hormuz|Ormuz|sanction|embargo|markets?|marchés|stocks?|Bourse|defen[cs]e (stocks?|spending|budget|contracts?|industry|groups?|companies)|dépenses militaires|budget de la défense|industrie de (la )?défense|réarmement|rearm|Rheinmetall|Thales|Lockheed|Dassault|BAE Systems|Leonardo|Safran|KNDS|Raytheon|RTX|Northrop|General Dynamics|Hanwha|Saab|arms (deal|exports?|sales)|ventes? d.armes|Rüstung/i;
@@ -289,6 +302,8 @@ async function news(prevNews = []) {
           if (!/\| 政治・経済・投資 \|/.test(title)) continue;
           title = title.replace(/\s*\|[^|]*\|\s*東洋経済オンライン\s*$/, '');
         }
+        if (filtre === 'es' && !ECO_ES.test(title + ' ' + desc)) continue;
+        if (filtre === 'pt' && !ECO_PT.test(title + ' ' + desc)) continue;
         if (filtre === 'ja' && !ECO_JA.test(title)) continue;
         if (filtre === 'zh' && !ECO_ZH.test(title)) continue;
         seen.add(key); pool.push({ src, title, t, link, lang });

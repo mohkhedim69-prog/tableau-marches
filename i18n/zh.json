@@ -178,5 +178,15 @@
  "currency": "货币",
  "cur.native": "本地货币",
  "wire.country": "媒体所在国家",
- "wire.allCountries": "所有国家"
+ "wire.allCountries": "所有国家",
+ "wire.intl": "国际",
+ "wire.mix": "全球 + {place}",
+ "wire.view": "新闻视图",
+ "zone.europe": "欧洲",
+ "zone.africa": "非洲",
+ "zone.mideast": "中东",
+ "zone.asia": "亚洲",
+ "zone.americas": "美洲",
+ "zone.latam": "拉丁美洲",
+ "zone.oceania": "大洋洲"
 }
