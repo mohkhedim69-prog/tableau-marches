@@ -2,7 +2,9 @@
 # Les tâches programmées de GitHub partent avec beaucoup de retard (souvent 2 h) : chaque passage
 # reste donc actif environ 5 h 40, refait le relevé toutes les 5 min lui-même, puis lance
 # le passage suivant (le programme ci-dessous ne sert que de secours). Le résultat
-# (data.json seul) est poussé dans la branche « data », que la page relit toutes les 2 min.
+# (data.json, hist/ et l'archive du jour days/) est poussé dans la branche « data », que la page relit toutes les 2 min.
+# La branche n'a toujours qu'un seul commit : elle est clonée au début du passage (avec hist/ et days/),
+# puis chaque relevé remplace ce commit (amend + push forcé) ; seuls les fichiers modifiés partent.
 name: Relevé des marchés
 on:
   schedule:
@@ -23,26 +25,68 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
+      - name: Dépendances (traduction locale)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Modèle de traduction (cache)
+        id: modele
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .cache/models
+          key: nllb600m-enc8-dec4-dec8-v1
+      - name: Télécharger le modèle (si absent du cache)
+        id: warm
+        if: steps.modele.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          node -e "import('./translate.mjs').then(async m => process.exit((await m.warmup()) ? 0 : 1))"
+      - name: Sauver le modèle
+        if: steps.modele.outputs.cache-hit != 'true' && steps.warm.outcome == 'success'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .cache/models
+          key: nllb600m-enc8-dec4-dec8-v1
+      - name: Cache des traductions
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .cache/tr-cache.json
+          key: trcache-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: trcache-
       - name: Relevés toutes les 5 min pendant 5 h 40
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OUT_DIR: site
           NEWS_MIN: 10
+          TR_BUDGET_MS: 100000
         run: |
           curl -sfL -o prev.json "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/data/data.json?t=$(date +%s)" || rm -f prev.json
+          # branche data actuelle : archive des jours (days/) et historique long (hist/), sinon perdus au push forcé
+          raw="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/data"
+          rm -rf pub
+          if ! git clone -q --depth 1 --branch data "https://github.com/$GITHUB_REPOSITORY.git" pub; then
+            echo "Clone de la branche data raté : on repart des fichiers du jour"
+            rm -rf pub && mkdir -p pub/days && ( cd pub && git init -q -b data )
+            for f in index.json "$(date -u +%F).json" "$(date -u -d yesterday +%F).json"; do curl -sfL -o "pub/days/$f" "$raw/days/$f?t=$(date +%s)" || rm -f "pub/days/$f"; done
+          fi
+          mkdir -p pub/days
+          # l'historique long repart du précédent : un actif que Yahoo ne sert pas cette fois garde le sien
+          rm -rf hist && if [ -d pub/hist ]; then cp -r pub/hist hist; fi
+          histfait=0
           fin=$((SECONDS + 20400)); tour=0
           while [ $SECONDS -lt $fin ]; do
             debut=$SECONDS
             if [ -s prev.json ]; then export PREV_FILE=prev.json; fi
             if node build.mjs && node -e 'const d=require("./site/data.json"); const c=d.assets.filter(a=>a.cat==="crypto").length; if (d.assets.length < 50 || c < 15) process.exit(1)'; then
               cp site/data.json prev.json
-              # historique long (1 an, 5 ans, depuis le début) : une fois au début de chaque passage
-              if [ ! -s hist/index.json ]; then node hist.mjs site/data.json || echo "Historique raté"; fi
-              rm -rf pub && mkdir pub && cp site/data.json pub/ && if [ -d hist ]; then cp -r hist pub/; fi
-              ( cd pub && git init -q -b data && git add -A \
-                && git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Relevé $(date -u +%H:%M) UTC" \
-                && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data ) \
+              # historique long (1 an, 5 ans, depuis le début, 5 derniers jours) : une fois au début de chaque passage
+              if [ $histfait -eq 0 ]; then histfait=1; node hist.mjs site/data.json || echo "Historique raté"; fi
+              cp site/data.json pub/
+              node archive.mjs site/data.json pub/days || echo "Archive ratée"
+              if [ -s hist/index.json ]; then rm -rf pub/hist && cp -r hist pub/hist; fi
+              ( cd pub && git add -A \
+                && if git rev-parse -q --verify HEAD >/dev/null; then amend=--amend; else amend=; fi \
+                && git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q $amend -m "Relevé $(date -u +%H:%M) UTC" \
+                && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:data ) \
                 && echo "Publié à $(date -u +%H:%M:%S)" || echo "Envoi raté"
             else
               echo "Relevé incomplet, pas publié"
@@ -52,6 +96,12 @@ jobs:
             attente=$((300 - (SECONDS - debut)))
             if [ $attente -gt 0 ] && [ $((SECONDS + attente)) -lt $fin ]; then sleep $attente; else break; fi
           done
+      - name: Sauver le cache des traductions
+        if: always()
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .cache/tr-cache.json
+          key: trcache-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Lancer le passage suivant
         shell: bash
         env:

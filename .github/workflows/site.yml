@@ -30,6 +30,7 @@ jobs:
         run: node build.mjs
         env:
           OUT_DIR: site
+          TR_LOCAL: "0"
           PREV_URL: https://raw.githubusercontent.com/${{ github.repository }}/data/data.json
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:

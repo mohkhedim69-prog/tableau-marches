@@ -4,3 +4,7 @@ index.html
 data.json
 sitemap.xml
 hist/
+node_modules/
+.cache/
+tr-cache.json
+days/
