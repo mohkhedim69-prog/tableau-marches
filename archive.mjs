@@ -18,7 +18,10 @@ const FIELDS = ['cat', 'label', 'src', 'title', 'link', 't', 'desc', 'lang', 'im
 const pick = i => Object.fromEntries(FIELDS.filter(k => i[k] !== undefined && i[k] !== null).map(k => [k, i[k]]));
 
 const data = JSON.parse(await readFile(DATA, 'utf8'));
-const now = data.generated || Math.floor(Date.now() / 1000), today = day(now), oldest = day(now - (KEEP - 1) * DAY);
+// l'archive n'est complète qu'à partir de sa mise en route : les jours d'avant (bribes du fil) ne sont pas gardés
+const START = process.env.ARCHIVE_START || '2026-12-22';
+const now = data.generated || Math.floor(Date.now() / 1000), today = day(now);
+const oldest = [day(now - (KEEP - 1) * DAY), START].sort().pop();
 await mkdir(DIR, { recursive: true });
 
 // articles du relevé, rangés par jour (sans date ou daté du futur : aujourd'hui)
