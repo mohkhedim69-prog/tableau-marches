@@ -329,12 +329,15 @@
       val.textContent = i >= 0 ? opts[i].label : '';
     }
     function isOpen() { return host.classList.contains('ix-open'); }
+    function outside(e) { if (!host.contains(e.target)) close(false); }
     function open() {
       if (isOpen()) return;
+      d.addEventListener('pointerdown', outside); // retiré à la fermeture : rien ne s'accumule
       host.classList.add('ix-open'); btn.setAttribute('aria-expanded', 'true');
       setActive(Math.max(0, idx(value))); list.focus({ preventScroll: true });
     }
     function close(focusBtn) {
+      d.removeEventListener('pointerdown', outside);
       if (!isOpen()) return;
       host.classList.remove('ix-open'); btn.setAttribute('aria-expanded', 'false');
       if (focusBtn) btn.focus();
@@ -372,7 +375,6 @@
       set(opts[li._ixI].value); close(true);
     });
     list.addEventListener('mousemove', function (e) { var li = closest(e.target, '.ix-dd-opt'); if (li && li._ixI !== active) setActive(li._ixI); });
-    d.addEventListener('pointerdown', function (e) { if (isOpen() && !host.contains(e.target)) close(false); });
     host.addEventListener('focusout', function (e) { if (e.relatedTarget && !host.contains(e.relatedTarget)) close(false); });
     render();
     host._ix = { el: host, open: open, close: close, set: set, get value() { return value; } };

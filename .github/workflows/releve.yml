@@ -71,30 +71,44 @@ jobs:
           mkdir -p pub/days
           # l'historique long repart du précédent : un actif que Yahoo ne sert pas cette fois garde le sien
           rm -rf hist && if [ -d pub/hist ]; then cp -r pub/hist hist; fi
-          histfait=0
+          # économie, crypto, sociétés : repris du passage précédent, puis rafraîchis chacun à son rythme
+          rm -rf x && if [ -d pub/x ]; then cp -r pub/x x; fi; mkdir -p x
+          histfait=0; eco=0; soc=0
+          publie() {
+            ( cd pub && git add -A \
+              && if git rev-parse -q --verify HEAD >/dev/null; then amend=--amend; else amend=; fi \
+              && git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q $amend -m "Relevé $(date -u +%H:%M) UTC" \
+              && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:data ) \
+              && echo "Publié à $(date -u +%H:%M:%S)" || echo "Envoi raté"
+          }
           fin=$((SECONDS + 20400)); tour=0
           while [ $SECONDS -lt $fin ]; do
             debut=$SECONDS
             if [ -s prev.json ]; then export PREV_FILE=prev.json; fi
             if node build.mjs && node -e 'const d=require("./site/data.json"); const c=d.assets.filter(a=>a.cat==="crypto").length; if (d.assets.length < 50 || c < 15) process.exit(1)'; then
               cp site/data.json prev.json
-              # historique long (1 an, 5 ans, depuis le début, 5 derniers jours) : une fois au début de chaque passage
-              if [ $histfait -eq 0 ]; then histfait=1; node hist.mjs site/data.json || echo "Historique raté"; fi
               cp site/data.json pub/
               node archive.mjs site/data.json pub/days || echo "Archive ratée"
+              # les scripts lents tournent à ce tour : les cours frais partent d'abord, sans les attendre
+              if [ $histfait -eq 0 ] || [ $tour -ge $soc ]; then publie; fi
+              # historique long (1 an, 5 ans, depuis le début, 5 derniers jours) : une fois au début de chaque passage
+              if [ $histfait -eq 0 ]; then histfait=1; node hist.mjs site/data.json || echo "Historique raté"; fi
+              # les scripts gardent leurs anciennes valeurs quand une source ne répond pas
+              # économie : une fois par passage, trois essais au plus
+              if [ $eco -lt 3 ]; then if timeout 240 node eco.mjs x; then eco=3; else eco=$((eco + 1)); echo "Économie ratée"; fi; fi
+              DATA_FILE=site/data.json timeout 120 node crypto.mjs x || echo "Crypto ratée"
+              if [ $tour -ge $soc ]; then if timeout 240 node stocks.mjs x; then soc=$((tour + 6)); else soc=$((tour + 2)); echo "Sociétés ratées"; fi; fi
+              if [ -n "$(ls -A x)" ]; then rm -rf pub/x && cp -r x pub/x; fi
               if [ -s hist/index.json ]; then rm -rf pub/hist && cp -r hist pub/hist; fi
-              ( cd pub && git add -A \
-                && if git rev-parse -q --verify HEAD >/dev/null; then amend=--amend; else amend=; fi \
-                && git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q $amend -m "Relevé $(date -u +%H:%M) UTC" \
-                && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:data ) \
-                && echo "Publié à $(date -u +%H:%M:%S)" || echo "Envoi raté"
+              publie
             else
               echo "Relevé incomplet, pas publié"
             fi
             # chaque heure : republier la page, pour que Google y lise des titres frais
             tour=$((tour + 1)); if [ $((tour % 12)) -eq 0 ]; then gh workflow run site.yml --repo "$GITHUB_REPOSITORY" --ref main || true; fi
             attente=$((300 - (SECONDS - debut)))
-            if [ $attente -gt 0 ] && [ $((SECONDS + attente)) -lt $fin ]; then sleep $attente; else break; fi
+            # tour plus long que 5 min (le premier) : on enchaîne sans attendre, sans arrêter le passage
+            if [ $attente -gt 0 ]; then if [ $((SECONDS + attente)) -lt $fin ]; then sleep $attente; else break; fi; fi
           done
       - name: Sauver le cache des traductions
         if: always()

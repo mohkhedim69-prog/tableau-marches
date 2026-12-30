@@ -3870,5 +3870,1426 @@
   "ar": "سوق دبي المالي",
   "zh": "迪拜金融市场指数",
   "ja": "ドバイ金融市場指数"
+ },
+ "KE=F": {
+  "en": "Kansas HRW wheat (bu, ¢)",
+  "fr": "Blé HRW Kansas (boisseau, cents)",
+  "es": "Trigo HRW Kansas (bushel, ¢)",
+  "pt": "Trigo HRW Kansas (bushel, ¢)",
+  "de": "Weizen HRW Kansas (Scheffel, ¢)",
+  "it": "Grano HRW Kansas (bushel, ¢)",
+  "ar": "قمح كانساس HRW (بوشل، سنت)",
+  "zh": "堪萨斯硬红冬小麦（蒲式耳，美分）",
+  "ja": "カンザス小麦HRW（ブッシェル、セント）"
+ },
+ "ZL=F": {
+  "en": "Soybean oil (lb, ¢)",
+  "fr": "Huile de soja (livre, cents)",
+  "es": "Aceite de soja (libra, ¢)",
+  "pt": "Óleo de soja (libra, ¢)",
+  "de": "Sojaöl (Pfund, ¢)",
+  "it": "Olio di soia (libbra, ¢)",
+  "ar": "زيت الصويا (رطل، سنت)",
+  "zh": "豆油（磅，美分）",
+  "ja": "大豆油（ポンド、セント）"
+ },
+ "ZM=F": {
+  "en": "Soybean meal (short ton)",
+  "fr": "Tourteau de soja (tonne courte)",
+  "es": "Harina de soja (tonelada corta)",
+  "pt": "Farelo de soja (tonelada curta)",
+  "de": "Sojaschrot (Short Ton)",
+  "it": "Farina di soia (tonnellata corta)",
+  "ar": "كسب الصويا (طن قصير)",
+  "zh": "豆粕（短吨）",
+  "ja": "大豆ミール（ショートトン）"
+ },
+ "ZO=F": {
+  "en": "Oats (bu, ¢)",
+  "fr": "Avoine (boisseau, cents)",
+  "es": "Avena (bushel, ¢)",
+  "pt": "Aveia (bushel, ¢)",
+  "de": "Hafer (Scheffel, ¢)",
+  "it": "Avena (bushel, ¢)",
+  "ar": "الشوفان (بوشل، سنت)",
+  "zh": "燕麦（蒲式耳，美分）",
+  "ja": "オーツ麦（ブッシェル、セント）"
+ },
+ "ZR=F": {
+  "en": "Rough rice (cwt)",
+  "fr": "Riz paddy (quintal US)",
+  "es": "Arroz (quintal EE. UU.)",
+  "pt": "Arroz em casca (cwt)",
+  "de": "Rohreis (cwt)",
+  "it": "Riso grezzo (cwt)",
+  "ar": "الأرز الخام (قنطار أمريكي)",
+  "zh": "稻谷（英担）",
+  "ja": "もみ米（cwt）"
+ },
+ "GF=F": {
+  "en": "Feeder cattle (lb, ¢)",
+  "fr": "Bovins à l'engrais (livre, cents)",
+  "es": "Ganado de engorde (libra, ¢)",
+  "pt": "Boi para engorda (libra, ¢)",
+  "de": "Mastrind (Pfund, ¢)",
+  "it": "Bovini da ingrasso (libbra, ¢)",
+  "ar": "عجول التسمين (رطل، سنت)",
+  "zh": "育肥牛（磅，美分）",
+  "ja": "肥育素牛（ポンド、セント）"
+ },
+ "DC=F": {
+  "en": "Milk, class III (cwt)",
+  "fr": "Lait, classe III (quintal US)",
+  "es": "Leche, clase III (quintal EE. UU.)",
+  "pt": "Leite, classe III (cwt)",
+  "de": "Milch, Klasse III (cwt)",
+  "it": "Latte, classe III (cwt)",
+  "ar": "الحليب، الفئة الثالثة (قنطار أمريكي)",
+  "zh": "牛奶，三级（英担）",
+  "ja": "牛乳クラスIII（cwt）"
+ },
+ "LBR=F": {
+  "en": "Lumber (1,000 board feet)",
+  "fr": "Bois d'œuvre (1 000 pieds-planche)",
+  "es": "Madera (1000 pies tablares)",
+  "pt": "Madeira serrada (1.000 pés de tábua)",
+  "de": "Bauholz (1.000 Board Feet)",
+  "it": "Legname (1.000 board feet)",
+  "ar": "الخشب (1000 قدم لوحي)",
+  "zh": "木材（千板英尺）",
+  "ja": "木材（1000ボードフィート）"
+ },
+ "HRC=F": {
+  "en": "Hot-rolled steel, US (short ton)",
+  "fr": "Acier laminé à chaud, US (tonne courte)",
+  "es": "Acero laminado en caliente, EE. UU. (tonelada corta)",
+  "pt": "Aço laminado a quente, EUA (tonelada curta)",
+  "de": "Warmgewalzter Stahl, USA (Short Ton)",
+  "it": "Acciaio laminato a caldo, USA (tonnellata corta)",
+  "ar": "الفولاذ المدرفل على الساخن، أمريكا (طن قصير)",
+  "zh": "美国热轧钢（短吨）",
+  "ja": "米国熱延鋼板（ショートトン）"
+ },
+ "EURCAD=X": {
+  "en": "Euro / Canadian dollar",
+  "fr": "Euro / Dollar canadien",
+  "es": "Euro / Dólar canadiense",
+  "pt": "Euro / Dólar canadense",
+  "de": "Euro / Kanadischer Dollar",
+  "it": "Euro / Dollaro canadese",
+  "ar": "اليورو / الدولار الكندي",
+  "zh": "欧元/加元",
+  "ja": "ユーロ/カナダドル"
+ },
+ "EURAUD=X": {
+  "en": "Euro / Australian dollar",
+  "fr": "Euro / Dollar australien",
+  "es": "Euro / Dólar australiano",
+  "pt": "Euro / Dólar australiano",
+  "de": "Euro / Australischer Dollar",
+  "it": "Euro / Dollaro australiano",
+  "ar": "اليورو / الدولار الأسترالي",
+  "zh": "欧元/澳元",
+  "ja": "ユーロ/豪ドル"
+ },
+ "EURSEK=X": {
+  "en": "Euro / Swedish krona",
+  "fr": "Euro / Couronne suédoise",
+  "es": "Euro / Corona sueca",
+  "pt": "Euro / Coroa sueca",
+  "de": "Euro / Schwedische Krone",
+  "it": "Euro / Corona svedese",
+  "ar": "اليورو / الكرونة السويدية",
+  "zh": "欧元/瑞典克朗",
+  "ja": "ユーロ/スウェーデンクローナ"
+ },
+ "EURNOK=X": {
+  "en": "Euro / Norwegian krone",
+  "fr": "Euro / Couronne norvégienne",
+  "es": "Euro / Corona noruega",
+  "pt": "Euro / Coroa norueguesa",
+  "de": "Euro / Norwegische Krone",
+  "it": "Euro / Corona norvegese",
+  "ar": "اليورو / الكرونة النرويجية",
+  "zh": "欧元/挪威克朗",
+  "ja": "ユーロ/ノルウェークローネ"
+ },
+ "EURPLN=X": {
+  "en": "Euro / Zloty",
+  "fr": "Euro / Zloty",
+  "es": "Euro / Esloti",
+  "pt": "Euro / Zloty",
+  "de": "Euro / Zloty",
+  "it": "Euro / Zloty",
+  "ar": "اليورو / الزلوتي",
+  "zh": "欧元/波兰兹罗提",
+  "ja": "ユーロ/ズロチ"
+ },
+ "EURTRY=X": {
+  "en": "Euro / Turkish lira",
+  "fr": "Euro / Livre turque",
+  "es": "Euro / Lira turca",
+  "pt": "Euro / Lira turca",
+  "de": "Euro / Türkische Lira",
+  "it": "Euro / Lira turca",
+  "ar": "اليورو / الليرة التركية",
+  "zh": "欧元/土耳其里拉",
+  "ja": "ユーロ/トルコリラ"
+ },
+ "EURCNY=X": {
+  "en": "Euro / Yuan",
+  "fr": "Euro / Yuan",
+  "es": "Euro / Yuan",
+  "pt": "Euro / Iuane",
+  "de": "Euro / Yuan",
+  "it": "Euro / Yuan",
+  "ar": "اليورو / اليوان",
+  "zh": "欧元/人民币",
+  "ja": "ユーロ/人民元"
+ },
+ "GBPJPY=X": {
+  "en": "Pound / Yen",
+  "fr": "Livre / Yen",
+  "es": "Libra / Yen",
+  "pt": "Libra / Iene",
+  "de": "Pfund / Yen",
+  "it": "Sterlina / Yen",
+  "ar": "الجنيه الإسترليني / الين",
+  "zh": "英镑/日元",
+  "ja": "ポンド/円"
+ },
+ "AUDJPY=X": {
+  "en": "Australian dollar / Yen",
+  "fr": "Dollar australien / Yen",
+  "es": "Dólar australiano / Yen",
+  "pt": "Dólar australiano / Iene",
+  "de": "Australischer Dollar / Yen",
+  "it": "Dollaro australiano / Yen",
+  "ar": "الدولار الأسترالي / الين",
+  "zh": "澳元/日元",
+  "ja": "豪ドル/円"
+ },
+ "USDTHB=X": {
+  "en": "Dollar / Thai baht",
+  "fr": "Dollar / Baht thaïlandais",
+  "es": "Dólar / Baht tailandés",
+  "pt": "Dólar / Baht tailandês",
+  "de": "Dollar / Thailändischer Baht",
+  "it": "Dollaro / Baht thailandese",
+  "ar": "الدولار / البات التايلاندي",
+  "zh": "美元/泰铢",
+  "ja": "ドル/タイバーツ"
+ },
+ "USDMYR=X": {
+  "en": "Dollar / Malaysian ringgit",
+  "fr": "Dollar / Ringgit malaisien",
+  "es": "Dólar / Ringgit malasio",
+  "pt": "Dólar / Ringgit malaio",
+  "de": "Dollar / Malaysischer Ringgit",
+  "it": "Dollaro / Ringgit malese",
+  "ar": "الدولار / الرينغيت الماليزي",
+  "zh": "美元/马来西亚林吉特",
+  "ja": "ドル/マレーシアリンギット"
+ },
+ "USDPHP=X": {
+  "en": "Dollar / Philippine peso",
+  "fr": "Dollar / Peso philippin",
+  "es": "Dólar / Peso filipino",
+  "pt": "Dólar / Peso filipino",
+  "de": "Dollar / Philippinischer Peso",
+  "it": "Dollaro / Peso filippino",
+  "ar": "الدولار / البيزو الفلبيني",
+  "zh": "美元/菲律宾比索",
+  "ja": "ドル/フィリピンペソ"
+ },
+ "USDVND=X": {
+  "en": "Dollar / Vietnamese dong",
+  "fr": "Dollar / Dong vietnamien",
+  "es": "Dólar / Dong vietnamita",
+  "pt": "Dólar / Dong vietnamita",
+  "de": "Dollar / Vietnamesischer Dong",
+  "it": "Dollaro / Dong vietnamita",
+  "ar": "الدولار / الدونغ الفيتنامي",
+  "zh": "美元/越南盾",
+  "ja": "ドル/ベトナムドン"
+ },
+ "USDCZK=X": {
+  "en": "Dollar / Czech koruna",
+  "fr": "Dollar / Couronne tchèque",
+  "es": "Dólar / Corona checa",
+  "pt": "Dólar / Coroa tcheca",
+  "de": "Dollar / Tschechische Krone",
+  "it": "Dollaro / Corona ceca",
+  "ar": "الدولار / الكرونة التشيكية",
+  "zh": "美元/捷克克朗",
+  "ja": "ドル/チェココルナ"
+ },
+ "USDHUF=X": {
+  "en": "Dollar / Hungarian forint",
+  "fr": "Dollar / Forint hongrois",
+  "es": "Dólar / Forinto húngaro",
+  "pt": "Dólar / Florim húngaro",
+  "de": "Dollar / Ungarischer Forint",
+  "it": "Dollaro / Fiorino ungherese",
+  "ar": "الدولار / الفورنت المجري",
+  "zh": "美元/匈牙利福林",
+  "ja": "ドル/ハンガリーフォリント"
+ },
+ "USDCLP=X": {
+  "en": "Dollar / Chilean peso",
+  "fr": "Dollar / Peso chilien",
+  "es": "Dólar / Peso chileno",
+  "pt": "Dólar / Peso chileno",
+  "de": "Dollar / Chilenischer Peso",
+  "it": "Dollaro / Peso cileno",
+  "ar": "الدولار / البيزو التشيلي",
+  "zh": "美元/智利比索",
+  "ja": "ドル/チリペソ"
+ },
+ "USDCOP=X": {
+  "en": "Dollar / Colombian peso",
+  "fr": "Dollar / Peso colombien",
+  "es": "Dólar / Peso colombiano",
+  "pt": "Dólar / Peso colombiano",
+  "de": "Dollar / Kolumbianischer Peso",
+  "it": "Dollaro / Peso colombiano",
+  "ar": "الدولار / البيزو الكولومبي",
+  "zh": "美元/哥伦比亚比索",
+  "ja": "ドル/コロンビアペソ"
+ },
+ "USDPEN=X": {
+  "en": "Dollar / Peruvian sol",
+  "fr": "Dollar / Sol péruvien",
+  "es": "Dólar / Sol peruano",
+  "pt": "Dólar / Sol peruano",
+  "de": "Dollar / Peruanischer Sol",
+  "it": "Dollaro / Sol peruviano",
+  "ar": "الدولار / السول البيروفي",
+  "zh": "美元/秘鲁索尔",
+  "ja": "ドル/ペルーソル"
+ },
+ "USDPKR=X": {
+  "en": "Dollar / Pakistani rupee",
+  "fr": "Dollar / Roupie pakistanaise",
+  "es": "Dólar / Rupia pakistaní",
+  "pt": "Dólar / Rupia paquistanesa",
+  "de": "Dollar / Pakistanische Rupie",
+  "it": "Dollaro / Rupia pakistana",
+  "ar": "الدولار / الروبية الباكستانية",
+  "zh": "美元/巴基斯坦卢比",
+  "ja": "ドル/パキスタンルピー"
+ },
+ "USDGHS=X": {
+  "en": "Dollar / Ghanaian cedi",
+  "fr": "Dollar / Cedi ghanéen",
+  "es": "Dólar / Cedi ghanés",
+  "pt": "Dólar / Cedi ganês",
+  "de": "Dollar / Ghanaischer Cedi",
+  "it": "Dollaro / Cedi ghanese",
+  "ar": "الدولار / السيدي الغاني",
+  "zh": "美元/加纳塞地",
+  "ja": "ドル/ガーナセディ"
+ },
+ "USDKWD=X": {
+  "en": "Dollar / Kuwaiti dinar",
+  "fr": "Dollar / Dinar koweïtien",
+  "es": "Dólar / Dinar kuwaití",
+  "pt": "Dólar / Dinar kuwaitiano",
+  "de": "Dollar / Kuwait-Dinar",
+  "it": "Dollaro / Dinaro kuwaitiano",
+  "ar": "الدولار / الدينار الكويتي",
+  "zh": "美元/科威特第纳尔",
+  "ja": "ドル/クウェートディナール"
+ },
+ "USDUAH=X": {
+  "en": "Dollar / Ukrainian hryvnia",
+  "fr": "Dollar / Hryvnia ukrainienne",
+  "es": "Dólar / Grivna ucraniana",
+  "pt": "Dólar / Hryvnia ucraniana",
+  "de": "Dollar / Ukrainische Hrywnja",
+  "it": "Dollaro / Grivnia ucraina",
+  "ar": "الدولار / الهريفنيا الأوكرانية",
+  "zh": "美元/乌克兰格里夫纳",
+  "ja": "ドル/ウクライナフリヴニャ"
+ },
+ "USDKZT=X": {
+  "en": "Dollar / Kazakh tenge",
+  "fr": "Dollar / Tenge kazakh",
+  "es": "Dólar / Tenge kazajo",
+  "pt": "Dólar / Tenge cazaque",
+  "de": "Dollar / Kasachischer Tenge",
+  "it": "Dollaro / Tenge kazako",
+  "ar": "الدولار / التنغي الكازاخستاني",
+  "zh": "美元/哈萨克斯坦坚戈",
+  "ja": "ドル/カザフスタンテンゲ"
+ },
+ "USDBDT=X": {
+  "en": "Dollar / Bangladeshi taka",
+  "fr": "Dollar / Taka bangladais",
+  "es": "Dólar / Taka bangladesí",
+  "pt": "Dólar / Taka de Bangladesh",
+  "de": "Dollar / Bangladeschischer Taka",
+  "it": "Dollaro / Taka bengalese",
+  "ar": "الدولار / التاكا البنغلاديشية",
+  "zh": "美元/孟加拉塔卡",
+  "ja": "ドル/バングラデシュタカ"
+ },
+ "USDXAF=X": {
+  "en": "Dollar / Central African CFA franc",
+  "fr": "Dollar / Franc CFA (Afrique centrale)",
+  "es": "Dólar / Franco CFA (África Central)",
+  "pt": "Dólar / Franco CFA (África Central)",
+  "de": "Dollar / CFA-Franc (Zentralafrika)",
+  "it": "Dollaro / Franco CFA (Africa centrale)",
+  "ar": "الدولار / فرنك وسط أفريقيا",
+  "zh": "美元/中非法郎",
+  "ja": "ドル/中央アフリカCFAフラン"
+ },
+ "EURTND=X": {
+  "en": "Euro / Tunisian dinar",
+  "fr": "Euro / Dinar tunisien",
+  "es": "Euro / Dinar tunecino",
+  "pt": "Euro / Dinar tunisiano",
+  "de": "Euro / Tunesischer Dinar",
+  "it": "Euro / Dinaro tunisino",
+  "ar": "اليورو / الدينار التونسي",
+  "zh": "欧元/突尼斯第纳尔",
+  "ja": "ユーロ/チュニジア・ディナール"
+ },
+ "C": {
+  "ar": "سيتي غروب",
+  "zh": "花旗集团",
+  "ja": "シティグループ"
+ },
+ "SCHW": {
+  "ar": "تشارلز شواب",
+  "zh": "嘉信理财",
+  "ja": "チャールズ・シュワブ"
+ },
+ "BLK": {
+  "ar": "بلاك روك",
+  "zh": "贝莱德",
+  "ja": "ブラックロック"
+ },
+ "BX": {
+  "ar": "بلاكستون",
+  "zh": "黑石集团",
+  "ja": "ブラックストーン"
+ },
+ "COF": {
+  "ar": "كابيتال ون",
+  "zh": "第一资本",
+  "ja": "キャピタル・ワン"
+ },
+ "BNY": {
+  "zh": "纽约梅隆银行",
+  "ja": "バンク・オブ・ニューヨーク・メロン"
+ },
+ "SPGI": {
+  "zh": "标普全球",
+  "ja": "S&Pグローバル"
+ },
+ "MCO": {
+  "ar": "موديز",
+  "zh": "穆迪",
+  "ja": "ムーディーズ"
+ },
+ "ICE": {
+  "zh": "洲际交易所",
+  "ja": "インターコンチネンタル取引所"
+ },
+ "CME": {
+  "zh": "芝商所",
+  "ja": "CMEグループ"
+ },
+ "CB": {
+  "zh": "安达保险",
+  "ja": "チャブ"
+ },
+ "PGR": {
+  "zh": "前进保险",
+  "ja": "プログレッシブ"
+ },
+ "PYPL": {
+  "ar": "باي بال",
+  "zh": "PayPal",
+  "ja": "ペイパル"
+ },
+ "HOOD": {
+  "ar": "روبن هود",
+  "ja": "ロビンフッド"
+ },
+ "INTU": {
+  "ar": "إنتويت",
+  "ja": "インテュイット"
+ },
+ "PANW": {
+  "ar": "بالو ألتو نتوركس",
+  "zh": "派拓网络",
+  "ja": "パロアルトネットワークス"
+ },
+ "CRWD": {
+  "ar": "كراود سترايك",
+  "ja": "クラウドストライク"
+ },
+ "FTNT": {
+  "ar": "فورتينت",
+  "zh": "飞塔",
+  "ja": "フォーティネット"
+ },
+ "SNPS": {
+  "ar": "سينوبسيس",
+  "zh": "新思科技",
+  "ja": "シノプシス"
+ },
+ "CDNS": {
+  "zh": "楷登电子",
+  "ja": "ケイデンス"
+ },
+ "ANET": {
+  "zh": "Arista",
+  "ja": "アリスタネットワークス"
+ },
+ "APH": {
+  "zh": "安费诺",
+  "ja": "アンフェノール"
+ },
+ "LRCX": {
+  "ar": "لام ريسيرش",
+  "zh": "泛林集团",
+  "ja": "ラムリサーチ"
+ },
+ "AMAT": {
+  "ar": "أبلايد ماتيريالز",
+  "zh": "应用材料",
+  "ja": "アプライド マテリアルズ"
+ },
+ "KLAC": {
+  "zh": "科磊",
+  "ja": "KLA"
+ },
+ "ADI": {
+  "zh": "亚德诺",
+  "ja": "アナログ・デバイセズ"
+ },
+ "MRVL": {
+  "ar": "مارفيل",
+  "zh": "美满电子",
+  "ja": "マーベル"
+ },
+ "ARM": {
+  "ar": "آرم",
+  "zh": "安谋",
+  "ja": "アーム"
+ },
+ "DELL": {
+  "ar": "ديل",
+  "zh": "戴尔",
+  "ja": "デル"
+ },
+ "WDC": {
+  "ar": "ويسترن ديجيتال",
+  "zh": "西部数据",
+  "ja": "ウエスタンデジタル"
+ },
+ "STX": {
+  "ar": "سيغيت",
+  "zh": "希捷",
+  "ja": "シーゲイト"
+ },
+ "SNOW": {
+  "ar": "سنوفليك",
+  "ja": "スノーフレーク"
+ },
+ "NET": {
+  "ar": "كلاودفلير",
+  "ja": "クラウドフレア"
+ },
+ "ABNB": {
+  "ar": "إير بي إن بي",
+  "zh": "爱彼迎",
+  "ja": "エアビーアンドビー"
+ },
+ "BKNG": {
+  "ar": "بوكينغ",
+  "zh": "缤客",
+  "ja": "ブッキング"
+ },
+ "DASH": {
+  "ar": "دورداش",
+  "ja": "ドアダッシュ"
+ },
+ "SPOT": {
+  "ar": "سبوتيفاي",
+  "ja": "スポティファイ"
+ },
+ "CMCSA": {
+  "ar": "كومكاست",
+  "zh": "康卡斯特",
+  "ja": "コムキャスト"
+ },
+ "TMUS": {
+  "ar": "تي موبايل",
+  "zh": "T-Mobile US",
+  "ja": "TモバイルUS"
+ },
+ "T": {
+  "ar": "إيه تي آند تي",
+  "zh": "AT&T",
+  "ja": "AT&T"
+ },
+ "VZ": {
+  "ar": "فيرايزون",
+  "zh": "威瑞森",
+  "ja": "ベライゾン"
+ },
+ "LOW": {
+  "ar": "لويز",
+  "zh": "劳氏",
+  "ja": "ロウズ"
+ },
+ "SBUX": {
+  "ar": "ستاربكس",
+  "zh": "星巴克",
+  "ja": "スターバックス"
+ },
+ "CMG": {
+  "ar": "تشيبوتلي",
+  "ja": "チポトレ"
+ },
+ "TGT": {
+  "ar": "تارغت",
+  "zh": "塔吉特",
+  "ja": "ターゲット"
+ },
+ "MAR": {
+  "ar": "ماريوت",
+  "zh": "万豪国际",
+  "ja": "マリオット"
+ },
+ "F": {
+  "ar": "فورد",
+  "zh": "福特汽车",
+  "ja": "フォード"
+ },
+ "GM": {
+  "ar": "جنرال موتورز",
+  "zh": "通用汽车",
+  "ja": "ゼネラルモーターズ"
+ },
+ "MDLZ": {
+  "ar": "مونديليز",
+  "zh": "亿滋国际",
+  "ja": "モンデリーズ"
+ },
+ "PM": {
+  "ar": "فيليب موريس",
+  "zh": "菲利普莫里斯",
+  "ja": "フィリップ・モリス"
+ },
+ "CL": {
+  "ar": "كولغيت بالموليف",
+  "zh": "高露洁棕榄",
+  "ja": "コルゲート・パルモリーブ"
+ },
+ "DHR": {
+  "ar": "داناهر",
+  "zh": "丹纳赫",
+  "ja": "ダナハー"
+ },
+ "ABT": {
+  "ar": "أبوت",
+  "zh": "雅培",
+  "ja": "アボット"
+ },
+ "BMY": {
+  "ar": "بريستول مايرز سكويب",
+  "zh": "百时美施贵宝",
+  "ja": "ブリストル・マイヤーズ スクイブ"
+ },
+ "GILD": {
+  "ar": "جيلياد",
+  "zh": "吉利德科学",
+  "ja": "ギリアド"
+ },
+ "VRTX": {
+  "zh": "福泰制药",
+  "ja": "バーテックス"
+ },
+ "REGN": {
+  "zh": "再生元制药",
+  "ja": "リジェネロン"
+ },
+ "MRNA": {
+  "ar": "موديرنا",
+  "zh": "莫德纳",
+  "ja": "モデルナ"
+ },
+ "SYK": {
+  "ar": "سترايكر",
+  "zh": "史赛克",
+  "ja": "ストライカー"
+ },
+ "BSX": {
+  "ar": "بوسطن ساينتفيك",
+  "zh": "波士顿科学",
+  "ja": "ボストン・サイエンティフィック"
+ },
+ "MDT": {
+  "ar": "مدترونيك",
+  "zh": "美敦力",
+  "ja": "メドトロニック"
+ },
+ "CVS": {
+  "zh": "西维斯健康",
+  "ja": "CVSヘルス"
+ },
+ "MCK": {
+  "ar": "ماكيسون",
+  "zh": "麦克森",
+  "ja": "マッケソン"
+ },
+ "UNP": {
+  "ar": "يونيون باسيفيك",
+  "zh": "联合太平洋",
+  "ja": "ユニオン・パシフィック"
+ },
+ "UPS": {
+  "ar": "يو بي إس",
+  "zh": "联合包裹",
+  "ja": "UPS"
+ },
+ "FDX": {
+  "ar": "فيديكس",
+  "zh": "联邦快递",
+  "ja": "フェデックス"
+ },
+ "DAL": {
+  "ar": "دلتا للطيران",
+  "zh": "达美航空",
+  "ja": "デルタ航空"
+ },
+ "DE": {
+  "ar": "جون دير",
+  "zh": "迪尔",
+  "ja": "ディア"
+ },
+ "HON": {
+  "ar": "هانيويل",
+  "zh": "霍尼韦尔",
+  "ja": "ハネウェル"
+ },
+ "HONA": {
+  "ar": "هانيويل للطيران",
+  "zh": "霍尼韦尔航空航天",
+  "ja": "ハネウェル・エアロスペース"
+ },
+ "MMM": {
+  "ar": "ثري إم",
+  "zh": "3M",
+  "ja": "3M"
+ },
+ "ETN": {
+  "ar": "إيتون",
+  "zh": "伊顿",
+  "ja": "イートン"
+ },
+ "PH": {
+  "zh": "派克汉尼汾",
+  "ja": "パーカー・ハネフィン"
+ },
+ "GEV": {
+  "ar": "جي إي فيرنوفا",
+  "ja": "GEベルノバ"
+ },
+ "VRT": {
+  "zh": "维谛技术",
+  "ja": "バーティブ"
+ },
+ "COP": {
+  "ar": "كونوكو فيليبس",
+  "zh": "康菲石油",
+  "ja": "コノコフィリップス"
+ },
+ "SLB": {
+  "ar": "شلمبرجير",
+  "zh": "斯伦贝谢",
+  "ja": "SLB（シュルンベルジェ）"
+ },
+ "LIN": {
+  "ar": "ليندي",
+  "zh": "林德",
+  "ja": "リンデ"
+ },
+ "SHW": {
+  "zh": "宣伟",
+  "ja": "シャーウィン・ウィリアムズ"
+ },
+ "FCX": {
+  "ar": "فريبورت ماكموران",
+  "zh": "自由港麦克莫兰",
+  "ja": "フリーポート・マクモラン"
+ },
+ "NEM": {
+  "ar": "نيومونت",
+  "zh": "纽蒙特",
+  "ja": "ニューモント"
+ },
+ "NEE": {
+  "zh": "新纪元能源",
+  "ja": "ネクステラ・エナジー"
+ },
+ "DUK": {
+  "zh": "杜克能源",
+  "ja": "デューク・エナジー"
+ },
+ "CEG": {
+  "zh": "联合能源",
+  "ja": "コンステレーション・エナジー"
+ },
+ "PLD": {
+  "zh": "普洛斯（Prologis）",
+  "ja": "プロロジス"
+ },
+ "AMT": {
+  "zh": "美国电塔",
+  "ja": "アメリカン・タワー"
+ },
+ "EQIX": {
+  "zh": "易昆尼克斯",
+  "ja": "エクイニクス"
+ },
+ "BN.TO": {
+  "ar": "بروكفيلد",
+  "zh": "布鲁克菲尔德",
+  "ja": "ブルックフィールド"
+ },
+ "SU.TO": {
+  "ar": "صنكور",
+  "zh": "森科能源",
+  "ja": "サンコー"
+ },
+ "DSY.PA": {
+  "ar": "داسو سيستمز",
+  "zh": "达索系统",
+  "ja": "ダッソー・システムズ"
+ },
+ "CAP.PA": {
+  "ar": "كابجيميني",
+  "zh": "凯捷",
+  "ja": "キャップジェミニ"
+ },
+ "ENGI.PA": {
+  "ar": "إنجي",
+  "ja": "エンジー"
+ },
+ "SGO.PA": {
+  "ar": "سان غوبان",
+  "zh": "圣戈班",
+  "ja": "サンゴバン"
+ },
+ "ML.PA": {
+  "ar": "ميشلان",
+  "zh": "米其林",
+  "ja": "ミシュラン"
+ },
+ "RNO.PA": {
+  "ar": "رينو",
+  "zh": "雷诺",
+  "ja": "ルノー"
+ },
+ "STMPA.PA": {
+  "zh": "意法半导体",
+  "ja": "STマイクロエレクトロニクス"
+ },
+ "PUB.PA": {
+  "ar": "بوبليسيس",
+  "zh": "阳狮集团",
+  "ja": "ピュブリシス"
+ },
+ "ENR.DE": {
+  "ar": "سيمنس للطاقة",
+  "zh": "西门子能源",
+  "ja": "シーメンス・エナジー"
+ },
+ "DHL.DE": {
+  "ar": "دي إتش إل",
+  "zh": "敦豪集团",
+  "ja": "DHLグループ"
+ },
+ "EOAN.DE": {
+  "zh": "意昂集团",
+  "ja": "エーオン"
+ },
+ "MRK.DE": {
+  "ar": "ميرك الألمانية",
+  "zh": "德国默克",
+  "ja": "独メルク"
+ },
+ "DB1.DE": {
+  "zh": "德意志交易所",
+  "ja": "ドイツ取引所"
+ },
+ "CBK.DE": {
+  "ar": "كومرتس بنك",
+  "zh": "德国商业银行",
+  "ja": "コメルツ銀行"
+ },
+ "SHL.DE": {
+  "ar": "سيمنس هيلثينيرز",
+  "zh": "西门子医疗",
+  "ja": "シーメンスヘルシニアーズ"
+ },
+ "P911.DE": {
+  "ar": "بورشه",
+  "zh": "保时捷",
+  "ja": "ポルシェ"
+ },
+ "LHA.DE": {
+  "ar": "لوفتهانزا",
+  "zh": "汉莎航空",
+  "ja": "ルフトハンザ"
+ },
+ "ZAL.DE": {
+  "ar": "زالاندو",
+  "ja": "ザランド"
+ },
+ "PHIA.AS": {
+  "ar": "فيليبس",
+  "zh": "飞利浦",
+  "ja": "フィリップス"
+ },
+ "HEIA.AS": {
+  "ar": "هاينكن",
+  "zh": "喜力",
+  "ja": "ハイネケン"
+ },
+ "AD.AS": {
+  "zh": "阿霍德德尔海兹",
+  "ja": "アホールド・デレーズ"
+ },
+ "ZURN.SW": {
+  "ar": "زيورخ للتأمين",
+  "zh": "苏黎世保险",
+  "ja": "チューリッヒ保険"
+ },
+ "HOLN.SW": {
+  "ar": "هولسيم",
+  "zh": "豪瑞",
+  "ja": "ホルシム"
+ },
+ "LONN.SW": {
+  "zh": "龙沙集团",
+  "ja": "ロンザ"
+ },
+ "G.MI": {
+  "ar": "جنرالي",
+  "zh": "忠利保险",
+  "ja": "ゼネラリ"
+ },
+ "PRY.MI": {
+  "zh": "普睿司曼",
+  "ja": "プリズミアン"
+ },
+ "STLAM.MI": {
+  "ar": "ستيلانتيس",
+  "zh": "斯特兰蒂斯",
+  "ja": "ステランティス"
+ },
+ "TEF.MC": {
+  "ar": "تيليفونيكا",
+  "zh": "西班牙电信",
+  "ja": "テレフォニカ"
+ },
+ "CABK.MC": {
+  "ar": "كايشا بنك",
+  "ja": "カイシャバンク"
+ },
+ "REP.MC": {
+  "ar": "ريبسول",
+  "zh": "雷普索尔",
+  "ja": "レプソル"
+ },
+ "AMS.MC": {
+  "zh": "艾玛迪斯",
+  "ja": "アマデウス"
+ },
+ "EDP.LS": {
+  "zh": "葡萄牙电力",
+  "ja": "EDP"
+ },
+ "RYA.IR": {
+  "ar": "رايان إير",
+  "zh": "瑞安航空",
+  "ja": "ライアンエアー"
+ },
+ "ORSTED.CO": {
+  "ar": "أورستد",
+  "zh": "沃旭能源",
+  "ja": "オーステッド"
+ },
+ "VWS.CO": {
+  "ar": "فيستاس",
+  "zh": "维斯塔斯",
+  "ja": "ベスタス"
+ },
+ "HM-B.ST": {
+  "ar": "إتش آند إم",
+  "zh": "H&M",
+  "ja": "H&M"
+ },
+ "NOKIA.HE": {
+  "ar": "نوكيا",
+  "zh": "诺基亚",
+  "ja": "ノキア"
+ },
+ "NDA-FI.HE": {
+  "zh": "北欧联合银行",
+  "ja": "ノルデア銀行"
+ },
+ "CDR.WA": {
+  "ja": "CDプロジェクト"
+ },
+ "BATS.L": {
+  "ar": "بريتيش أمريكان توباكو",
+  "zh": "英美烟草",
+  "ja": "ブリティッシュ・アメリカン・タバコ"
+ },
+ "NG.L": {
+  "zh": "英国国家电网",
+  "ja": "ナショナル・グリッド"
+ },
+ "REL.L": {
+  "zh": "励讯集团",
+  "ja": "RELX"
+ },
+ "GLEN.L": {
+  "ar": "غلينكور",
+  "zh": "嘉能可",
+  "ja": "グレンコア"
+ },
+ "AAL.L": {
+  "ar": "أنغلو أمريكان",
+  "zh": "英美资源",
+  "ja": "アングロ・アメリカン"
+ },
+ "LLOY.L": {
+  "ar": "لويدز",
+  "zh": "劳埃德银行",
+  "ja": "ロイズ・バンキング"
+ },
+ "VOD.L": {
+  "ar": "فودافون",
+  "zh": "沃达丰",
+  "ja": "ボーダフォン"
+ },
+ "TSCO.L": {
+  "ar": "تيسكو",
+  "zh": "乐购",
+  "ja": "テスコ"
+ },
+ "IAG.L": {
+  "zh": "国际航空集团",
+  "ja": "IAG"
+ },
+ "8411.T": {
+  "ar": "ميزوهو",
+  "zh": "瑞穗金融",
+  "ja": "みずほフィナンシャルグループ"
+ },
+ "8001.T": {
+  "ar": "إيتوتشو",
+  "zh": "伊藤忠商事",
+  "ja": "伊藤忠商事"
+ },
+ "8031.T": {
+  "ar": "ميتسوي",
+  "zh": "三井物产",
+  "ja": "三井物産"
+ },
+ "8766.T": {
+  "zh": "东京海上",
+  "ja": "東京海上ホールディングス"
+ },
+ "6857.T": {
+  "ar": "أدفانتست",
+  "zh": "爱德万测试",
+  "ja": "アドバンテスト"
+ },
+ "6723.T": {
+  "ar": "رينيساس",
+  "zh": "瑞萨电子",
+  "ja": "ルネサスエレクトロニクス"
+ },
+ "6981.T": {
+  "ar": "موراتا",
+  "zh": "村田制作所",
+  "ja": "村田製作所"
+ },
+ "6594.T": {
+  "ar": "نيديك",
+  "zh": "尼得科",
+  "ja": "ニデック"
+ },
+ "6301.T": {
+  "ar": "كوماتسو",
+  "zh": "小松制作所",
+  "ja": "小松製作所"
+ },
+ "4568.T": {
+  "ar": "دايتشي سانكيو",
+  "zh": "第一三共",
+  "ja": "第一三共"
+ },
+ "9433.T": {
+  "zh": "KDDI",
+  "ja": "KDDI"
+ },
+ "7741.T": {
+  "zh": "豪雅",
+  "ja": "HOYA"
+ },
+ "4661.T": {
+  "zh": "东方乐园（东京迪士尼）",
+  "ja": "オリエンタルランド"
+ },
+ "2914.T": {
+  "zh": "日本烟草",
+  "ja": "日本たばこ産業（JT）"
+ },
+ "6702.T": {
+  "ar": "فوجيتسو",
+  "zh": "富士通",
+  "ja": "富士通"
+ },
+ "7201.T": {
+  "ar": "نيسان",
+  "zh": "日产汽车",
+  "ja": "日産自動車"
+ },
+ "7751.T": {
+  "ar": "كانون",
+  "zh": "佳能",
+  "ja": "キヤノン"
+ },
+ "5401.T": {
+  "ar": "نيبون ستيل",
+  "zh": "日本制铁",
+  "ja": "日本製鉄"
+ },
+ "3988.HK": {
+  "ar": "بنك الصين",
+  "zh": "中国银行",
+  "ja": "中国銀行"
+ },
+ "1288.HK": {
+  "ar": "البنك الزراعي الصيني",
+  "zh": "中国农业银行",
+  "ja": "中国農業銀行"
+ },
+ "0386.HK": {
+  "ar": "سينوبك",
+  "zh": "中国石化",
+  "ja": "シノペック（中国石油化工）"
+ },
+ "9999.HK": {
+  "ar": "نت إيز",
+  "zh": "网易",
+  "ja": "ネットイース"
+ },
+ "0981.HK": {
+  "zh": "中芯国际",
+  "ja": "SMIC（中芯国際）"
+ },
+ "0992.HK": {
+  "ar": "لينوفو",
+  "zh": "联想集团",
+  "ja": "レノボ"
+ },
+ "0175.HK": {
+  "ar": "جيلي",
+  "zh": "吉利汽车",
+  "ja": "吉利汽車"
+ },
+ "2015.HK": {
+  "zh": "理想汽车",
+  "ja": "理想汽車"
+ },
+ "9992.HK": {
+  "ar": "بوب مارت",
+  "zh": "泡泡玛特",
+  "ja": "ポップマート"
+ },
+ "2628.HK": {
+  "zh": "中国人寿",
+  "ja": "中国人寿保険"
+ },
+ "2899.HK": {
+  "zh": "紫金矿业",
+  "ja": "紫金鉱業"
+ },
+ "PDD": {
+  "zh": "拼多多（PDD）",
+  "ja": "PDDホールディングス（Temu）"
+ },
+ "000858.SZ": {
+  "zh": "五粮液",
+  "ja": "五糧液"
+ },
+ "000333.SZ": {
+  "ar": "ميديا",
+  "zh": "美的集团",
+  "ja": "美的集団"
+ },
+ "600900.SS": {
+  "zh": "长江电力",
+  "ja": "長江電力"
+ },
+ "688256.SS": {
+  "zh": "寒武纪",
+  "ja": "カンブリコン"
+ },
+ "373220.KS": {
+  "zh": "LG新能源",
+  "ja": "LGエネルギーソリューション"
+ },
+ "207940.KS": {
+  "zh": "三星生物制剂",
+  "ja": "サムスンバイオロジクス"
+ },
+ "000270.KS": {
+  "ar": "كيا",
+  "zh": "起亚",
+  "ja": "起亜"
+ },
+ "035420.KS": {
+  "zh": "Naver",
+  "ja": "ネイバー"
+ },
+ "068270.KS": {
+  "ar": "سلتريون",
+  "zh": "赛尔群",
+  "ja": "セルトリオン"
+ },
+ "329180.KS": {
+  "zh": "HD现代重工",
+  "ja": "HD現代重工業"
+ },
+ "2308.TW": {
+  "zh": "台达电子",
+  "ja": "デルタ電子（台達電子）"
+ },
+ "2382.TW": {
+  "zh": "广达电脑",
+  "ja": "クアンタ・コンピューター（広達電脳）"
+ },
+ "2412.TW": {
+  "zh": "中华电信",
+  "ja": "中華電信"
+ },
+ "NAB.AX": {
+  "zh": "澳大利亚国民银行",
+  "ja": "ナショナルオーストラリア銀行"
+ },
+ "WBC.AX": {
+  "zh": "西太平洋银行",
+  "ja": "ウエストパック銀行"
+ },
+ "MQG.AX": {
+  "ar": "ماكواري",
+  "zh": "麦格理集团",
+  "ja": "マッコーリー"
+ },
+ "WDS.AX": {
+  "zh": "伍德赛德能源",
+  "ja": "ウッドサイド・エナジー"
+ },
+ "O39.SI": {
+  "zh": "华侨银行",
+  "ja": "OCBC銀行"
+ },
+ "U11.SI": {
+  "zh": "大华银行",
+  "ja": "UOB（大華銀行）"
+ },
+ "SE": {
+  "zh": "冬海集团（Shopee）",
+  "ja": "シー（Shopee）"
+ },
+ "GRAB": {
+  "ar": "غراب",
+  "zh": "Grab",
+  "ja": "グラブ"
+ },
+ "BBCA.JK": {
+  "zh": "中亚银行",
+  "ja": "バンク・セントラル・アジア"
+ },
+ "BBRI.JK": {
+  "zh": "印尼人民银行",
+  "ja": "バンク・ラヤット・インドネシア"
+ },
+ "TLKM.JK": {
+  "zh": "印尼电信",
+  "ja": "テレコムニカシ・インドネシア"
+ },
+ "1155.KL": {
+  "ar": "مايبنك",
+  "zh": "马来亚银行",
+  "ja": "メイバンク"
+ },
+ "PTT.BK": {
+  "zh": "泰国国家石油",
+  "ja": "PTT（タイ石油公社）"
+ },
+ "MARUTI.NS": {
+  "ar": "ماروتي سوزوكي",
+  "zh": "马鲁蒂铃木",
+  "ja": "マルチ・スズキ"
+ },
+ "M&M.NS": {
+  "ar": "ماهيندرا",
+  "zh": "马恒达",
+  "ja": "マヒンドラ"
+ },
+ "SUNPHARMA.NS": {
+  "ar": "صن فارما",
+  "zh": "太阳制药",
+  "ja": "サン・ファーマ"
+ },
+ "TATASTEEL.NS": {
+  "ar": "تاتا ستيل",
+  "zh": "塔塔钢铁",
+  "ja": "タタ・スチール"
+ },
+ "BBDC4.SA": {
+  "ar": "براديسكو",
+  "ja": "ブラデスコ銀行"
+ },
+ "BBAS3.SA": {
+  "ar": "بنك البرازيل",
+  "zh": "巴西银行",
+  "ja": "ブラジル銀行"
+ },
+ "ABEV3.SA": {
+  "ja": "アンベブ"
+ },
+ "1180.SR": {
+  "ar": "البنك الأهلي السعودي",
+  "zh": "沙特国家银行",
+  "ja": "サウジ・ナショナル・バンク"
+ },
+ "7010.SR": {
+  "ar": "إس تي سي (الاتصالات السعودية)",
+  "zh": "沙特电信",
+  "ja": "サウジ・テレコム"
+ },
+ "2010.SR": {
+  "ar": "سابك",
+  "zh": "沙特基础工业",
+  "ja": "SABIC"
+ },
+ "1211.SR": {
+  "ar": "معادن"
+ },
+ "2082.SR": {
+  "ar": "أكوا باور"
+ },
+ "IQCD.QA": {
+  "ar": "صناعات قطر"
+ },
+ "EMIRATESNBD.AE": {
+  "ar": "بنك الإمارات دبي الوطني",
+  "zh": "阿联酋国民银行",
+  "ja": "エミレーツNBD"
+ },
+ "DEWA.AE": {
+  "ar": "هيئة كهرباء ومياه دبي (ديوا)",
+  "zh": "迪拜水电局",
+  "ja": "ドバイ電力水道局"
+ },
+ "CHKP": {
+  "ar": "تشيك بوينت",
+  "zh": "捷邦",
+  "ja": "チェック・ポイント"
+ },
+ "LUMI.TA": {
+  "ar": "بنك لئومي"
+ },
+ "ESLT.TA": {
+  "ar": "إلبيت سيستمز",
+  "zh": "埃尔比特系统",
+  "ja": "エルビット・システムズ"
+ },
+ "SBK.JO": {
+  "ar": "ستاندرد بنك",
+  "zh": "标准银行",
+  "ja": "スタンダード銀行"
+ },
+ "SOL.JO": {
+  "ar": "ساسول",
+  "ja": "サソール"
+ },
+ "GFI.JO": {
+  "ar": "غولد فيلدز",
+  "zh": "金田",
+  "ja": "ゴールド・フィールズ"
+ },
+ "ANG.JO": {
+  "ar": "أنغلوغولد أشانتي",
+  "zh": "盎格鲁阿散蒂黄金",
+  "ja": "アングロゴールド・アシャンティ"
+ },
+ "BMO.TO": {
+  "en": "Bank of Montreal",
+  "fr": "Banque de Montréal",
+  "es": "Bank of Montreal",
+  "pt": "Bank of Montreal",
+  "de": "Bank of Montreal",
+  "it": "Bank of Montreal",
+  "ar": "بنك مونتريال",
+  "zh": "蒙特利尔银行",
+  "ja": "モントリオール銀行"
+ },
+ "BNS.TO": {
+  "en": "Scotiabank",
+  "fr": "Banque Scotia",
+  "es": "Scotiabank",
+  "pt": "Scotiabank",
+  "de": "Scotiabank",
+  "it": "Scotiabank",
+  "ar": "سكوتيابنك",
+  "zh": "丰业银行",
+  "ja": "スコシアバンク"
+ },
+ "CNR.TO": {
+  "en": "Canadian National (CN)",
+  "fr": "Canadien National (CN)",
+  "es": "Canadian National (CN)",
+  "pt": "Canadian National (CN)",
+  "de": "Canadian National (CN)",
+  "it": "Canadian National (CN)",
+  "ar": "السكك الحديدية الوطنية الكندية",
+  "zh": "加拿大国家铁路",
+  "ja": "カナディアン・ナショナル鉄道"
+ },
+ "CP.TO": {
+  "en": "Canadian Pacific (CPKC)",
+  "fr": "Canadien Pacifique (CPKC)",
+  "es": "Canadian Pacific (CPKC)",
+  "pt": "Canadian Pacific (CPKC)",
+  "de": "Canadian Pacific (CPKC)",
+  "it": "Canadian Pacific (CPKC)",
+  "ar": "كنديان باسيفيك",
+  "zh": "加拿大太平洋铁路",
+  "ja": "カナディアン・パシフィック鉄道"
+ },
+ "SPCX": {
+  "ar": "سبيس إكس",
+  "ja": "スペースX"
+ },
+ "ANT": {
+  "ar": "أنثروبيك",
+  "ja": "アンソロピック"
  }
 }

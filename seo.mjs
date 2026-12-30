@@ -7,7 +7,7 @@ const ok = u => typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/.test(u);
 // Les 30 derniers titres (anglais d'abord), au format du fil ; la page les remplace dès qu'elle charge.
 export function prerender(page, data) {
   const items = (data.news || []).flatMap(g => g.items || []).filter(i => ok(i.link) && i.title);
-  items.sort((a, b) => ((a.lang || 'fr') !== 'en') - ((b.lang || 'fr') !== 'en') || (b.t || 0) - (a.t || 0));
+  items.sort((a, b) => ((b.buzz || 1) > 1) - ((a.buzz || 1) > 1) || ((a.lang || 'fr') !== 'en') - ((b.lang || 'fr') !== 'en') || (b.t || 0) - (a.t || 0));
   const seen = new Set(), list = items.filter(i => !seen.has(i.title) && seen.add(i.title)).slice(0, 30);
   const html = list.map(i => `<li class="wi"><span class="tm"></span><div><h3><a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a></h3><div class="meta"><b>${esc(i.src)}</b></div></div></li>`).join('');
   return page.replace('<!--__SEO__-->', () => html);

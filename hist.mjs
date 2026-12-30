@@ -3,8 +3,11 @@
 //   y1 = 1 an au jour le jour, y5 = 5 ans à la semaine, max = depuis le début au mois, d5 = 5 derniers jours en barres d'une heure.
 // Sources : Yahoo Finance (actions, indices, matières, devises, taux US, cryptos sous CODE-USD), Binance puis CoinGecko pour les cryptos
 // absentes de Yahoo, BCE pour les taux de la zone euro. Tout sans clé.
-// Refait une fois par passage du relevé : 5 actifs à la fois, nouvel essai si un service freine, actif sauté s'il ne répond pas
-// (son ancien fichier et sa ligne de l'index sont alors gardés). Usage : node hist.mjs [data.json]
+// Refait une fois par passage du relevé, en deux temps :
+//   1) les courbes de TOUS les actifs, 20 symboles par appel (point d'accès « spark » de Yahoo : 3 appels pour 20 actifs) ;
+//   2) dans le temps qui reste, action par action et fonds par fonds : volume moyen, dividendes et divisions du titre (relus par
+//      stocks.mjs dans l'index), en commençant par les relevés les plus anciens : tout est couvert sur un ou plusieurs passages.
+// Un actif qui ne répond pas garde son ancien fichier et sa ligne de l'index. Usage : node hist.mjs [data.json]
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,8 +55,28 @@ const monthly = pts => lastBy(pts, t => new Date(t * 1000).toISOString().slice(0
 const from = (pts, t) => pts.filter(p => p[0] >= t);
 const shape = (days, max, d5 = []) => { const now = days[days.length - 1][0]; return { y1: from(days, now - 366 * DAY), y5: weekly(from(days, now - 5 * 366 * DAY)), max: max || monthly(days), d5 }; };
 
-async function fromYahoo(sym) {
-  const [d, mx, h] = await Promise.all([yahoo(sym, '5y', '1d'), yahoo(sym, 'max', '1mo'), yahoo(sym, '5d', '60m')]);
+// Courbes par paquets de 20 : lots.get('5y').get(symbole) = { pts, off }. Un paquet raté laisse ses symboles à l'appel individuel.
+const LOTS = [['5y', '1d'], ['max', '1mo'], ['5d', '60m']], lots = new Map(LOTS.map(([r]) => [r, new Map()]));
+async function yahooLots(syms) {
+  const jobs = [];
+  for (const [range, interval] of LOTS) for (let i = 0; i < syms.length; i += 20) jobs.push([range, interval, syms.slice(i, i + 20)]);
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    while (jobs.length) {
+      const [range, interval, b] = jobs.shift();
+      const j = await getJSON(`https://query1.finance.yahoo.com/v7/finance/spark?symbols=${b.map(encodeURIComponent).join(',')}&range=${range}&interval=${interval}`);
+      for (const x of j?.spark?.result || []) {
+        const r = x.response?.[0]; if (!r) continue;
+        const cl = r.indicators?.quote?.[0]?.close || [];
+        lots.get(range).set(x.symbol, { pts: (r.timestamp || []).map((t, k) => [t, cl[k]]).filter(p => p[1] != null && isFinite(p[1]) && p[1] > 0).map(([t, c]) => [t, r6(c)]), off: r.meta?.gmtoffset || 0 });
+      }
+      await sleep(100);
+    }
+  }));
+}
+const lot = async (sym, range, interval) => lots.get(range).get(sym) || yahoo(sym, range, interval);
+async function fromYahoo(sym, solo = true) {
+  if (!solo && !lots.get('5y').get(sym)) return null; // crypto inconnue de Yahoo : pas d'appel individuel
+  const [d, mx, h] = await Promise.all(LOTS.map(([r, i]) => lot(sym, r, i)));
   let days = d.pts;
   // places sans historique journalier chez Yahoo (Varsovie, Riyad, Le Caire, Bangkok…) : clôtures refaites à partir des barres d'une heure
   if (days.length < 20) { const hh = await yahoo(sym, '2y', '60m'); if (hh.pts.length) days = daily(hh.pts, hh.off); }
@@ -77,6 +100,16 @@ async function fromCoinGecko(id) {
   if (!j) { cgRefus++; return null; }
   const days = daily((j.prices || []).filter(p => p[1] > 0).map(([t, c]) => [Math.floor(t / 1000), r6(c)]));
   return days.length < 20 ? null : shape(days);
+}
+// Fiche titre d'une action ou d'un fonds, sur 2 ans : volume moyen des 63 dernières séances (av, en titres), dividendes détachés sur
+// 12 mois (dv, dans la monnaie du cours), divisions du titre (spl : [date, rapport]), date du relevé (dt)
+async function detail(sym) {
+  const j = await getJSON(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=2y&interval=1d&events=div,splits`);
+  const r = j?.chart?.result?.[0]; if (!r) return null;
+  const now = Math.floor(Date.now() / 1000), v = (r.indicators?.quote?.[0]?.volume || []).filter(x => x > 0).slice(-63);
+  const div = Object.values(r.events?.dividends || {}).filter(x => x.date > now - 365 * DAY && x.date <= now && x.amount > 0);
+  const spl = Object.values(r.events?.splits || {}).filter(x => x.numerator > 0 && x.denominator > 0).map(x => [x.date, r6(x.numerator / x.denominator)]);
+  return { av: v.length >= 15 ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : null, dv: r6(div.reduce((s, x) => s + x.amount, 0)), ...(spl.length ? { spl } : {}), dt: now };
 }
 const near = (h, price) => { const last = h && h.y1[h.y1.length - 1]; return last && Math.abs(last[1] / price - 1) <= 0.15 ? h : null; };
 // la BCE est parfois très lente : appel lancé dès le début, attendu après les autres actifs
@@ -121,27 +154,29 @@ async function one(a, cg = false) {
     // un même code peut être un autre jeton : on vérifie chaque fois que le prix colle. Yahoo, puis Binance, puis CoinGecko
     if (cg) h = near(await fromCoinGecko(a.id), a.price);
     else {
-      h = near(await fromYahoo(a.code + '-USD'), a.price) || near(await fromBinance(a.code), a.price);
+      h = near(await fromYahoo(a.code + '-USD', false), a.price) || near(await fromBinance(a.code), a.price);
       if (!h) { cgQueue.push(a); return; }
     }
   } else h = await fromYahoo(a.id);
   if (!h || !h.y1.length) { failed.push(a.id); return; }
   await writeFile(join(OUT, histFile(a.id)), JSON.stringify({ id: a.id, ...h }));
   const { y1, y5, max } = h, now = y1[y1.length - 1], first = max[0] || y5[0] || y1[0], pct = pctOf(a);
+  const { av, dv, spl, dt } = index[a.id] || {}; // fiche titre du passage précédent
   index[a.id] = {
     c1y: y1[0][0] <= now[0] - 350 * DAY ? pct(now[1], at(y1, now[0] - 365 * DAY) ?? y1[0][1]) : null,
     c5y: y5.length && y5[0][0] < now[0] - 4.5 * 365 * DAY ? pct(now[1], at(y5, now[0] - 5 * 365 * DAY) ?? y5[0][1]) : null,
     since: first[0], cmax: pct(now[1], first[1]),
+    ...(dt ? { av, dv, ...(spl ? { spl } : {}), dt } : {}),
   };
   ok++;
 }
 const total = assets.length + bce.length;
+await yahooLots(assets.map(a => (a.cat === 'crypto' ? a.code + '-USD' : a.id)));
 await Promise.all(Array.from({ length: CONC }, async () => {
   while (k < assets.length) {
     const a = assets[k++];
     if (Date.now() - t0 > BUDGET) { late++; continue; }
     try { await one(a); } catch { failed.push(a.id); }
-    await sleep(100);
   }
 }));
 // taux de la zone euro (BCE)
@@ -151,8 +186,18 @@ for (const a of cgQueue) {
   if (Date.now() - t0 > BUDGET) { late++; continue; }
   try { await one(a, true); } catch { failed.push(a.id); }
 }
+// fiches titres : les plus anciennes d'abord, tant qu'il reste du temps
+const fiches = assets.filter(a => (a.cat === 'action' || a.cat === 'etf') && index[a.id]).sort((a, b) => (index[a.id].dt || 0) - (index[b.id].dt || 0));
+let nf = 0, kf = 0;
+await Promise.all(Array.from({ length: CONC }, async () => {
+  while (kf < fiches.length && Date.now() - t0 < BUDGET) {
+    const a = fiches[kf++];
+    try { const d = await detail(a.id); if (d) { delete index[a.id].spl; Object.assign(index[a.id], d); nf++; } } catch { /* fiche précédente gardée */ }
+    await sleep(100);
+  }
+}));
 // les actifs sortis du relevé disparaissent de l'index
 const ids = new Set([...assets, ...bce].map(a => a.id));
 for (const id of Object.keys(index)) if (!ids.has(id)) delete index[id];
 await writeFile(join(OUT, 'index.json'), JSON.stringify({ generated: Math.floor(Date.now() / 1000), assets: index }));
-console.log(`Historique : ${ok} actifs sur ${total} en ${((Date.now() - t0) / 1000).toFixed(0)} s` + (late ? `, ${late} remis au prochain passage` : '') + (failed.length ? ` ; sans historique : ${failed.join(' ')}` : ''));
+console.log(`Historique : ${ok} actifs sur ${total} en ${((Date.now() - t0) / 1000).toFixed(0)} s` + (late ? `, ${late} remis au prochain passage` : '') + `, ${nf} fiches titres sur ${fiches.length}` + (failed.length ? ` ; sans historique : ${failed.join(' ')}` : ''));

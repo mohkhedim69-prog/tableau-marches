@@ -14,7 +14,7 @@ const DIR = process.argv[3] || process.env.DAYS_DIR || join(process.env.OUT_DIR 
 const KEEP = 120, DAY = 86400, CAP = 3000;
 const day = t => new Date(t * 1000).toISOString().slice(0, 10);
 const readJSON = async (f, d) => { try { return JSON.parse(await readFile(f, 'utf8')); } catch { return d; } };
-const FIELDS = ['cat', 'label', 'src', 'title', 'link', 't', 'desc', 'lang', 'img', 'tr', 'buzz', 'alt'];
+const FIELDS = ['cat', 'label', 'src', 'title', 'link', 't', 'desc', 'lang', 'img', 'tr', 'buzz', 'alt', 'w'];
 const pick = i => Object.fromEntries(FIELDS.filter(k => i[k] !== undefined && i[k] !== null).map(k => [k, i[k]]));
 
 const data = JSON.parse(await readFile(DATA, 'utf8'));

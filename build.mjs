@@ -2,10 +2,11 @@
 // (Yahoo Finance, CoinGecko, flux RSS de médias, tout sans clé)
 // et fabrique index.html.
 // Usage : node build.mjs   →   écrit index.html à côté de ce fichier.
-import { readFile, writeFile, mkdir, cp } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { translateAll, LANGS } from './translate.mjs';
-import { withCsp } from './secure.mjs';
-import { prerender, sitemap } from './seo.mjs';
+import { writePage } from './page.mjs';
+import { FEEDS_EXTRA, FEEDS_EXTRA_PLUS, parseFeed, feedText } from './feeds-extra.mjs';
+import { groupStories, score, isUrgent } from './rank.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,6 +23,7 @@ const I = (sym, name, code, reg) => ['indice', sym, name, code, reg];
 const A = (sym, name, reg) => ['action', sym, name, sym.replace(/\.[A-Z]+$/, '').replace(/^(\d{4})\.HK$/, '$1'), reg];
 const M = (sym, name, code) => ['matiere', sym, name, code, 'global'];
 const D = (sym, name) => ['devise', sym, name, sym.replace(/=X$/, '').replace(/^([A-Z]{3})([A-Z]{3})$/, '$1/$2'), 'global'];
+const E = (sym, name, reg) => ['etf', sym, name, sym.replace(/\.[A-Z]+$/, ''), reg];
 const YAHOO = [
   // Indices
   I('^GSPC', 'S&P 500', 'SPX', 'us'), I('^IXIC', 'Nasdaq Composite', 'IXIC', 'us'), I('^NDX', 'Nasdaq 100', 'NDX', 'us'),
@@ -132,6 +134,104 @@ const YAHOO = [
   D('USDSAR=X', 'Dollar / Riyal saoudien'), D('USDAED=X', 'Dollar / Dirham émirati'), D('USDQAR=X', 'Dollar / Riyal qatari'),
   D('USDILS=X', 'Dollar / Shekel'),
 ];
+// Suite de l'univers (mini-graphique de 20 points au lieu de 30, pour garder data.json léger). Secteurs : stocks.mjs.
+const EXTRA = [
+  // États-Unis (suite)
+  A('C', 'Citigroup'), A('SCHW', 'Charles Schwab'), A('BLK', 'BlackRock'), A('BX', 'Blackstone'), A('KKR', 'KKR'), A('COF', 'Capital One'),
+  A('BNY', 'BNY (Bank of New York)'), A('SPGI', 'S&P Global'), A('MCO', "Moody's"), A('ICE', 'Intercontinental Exchange (NYSE)'), A('CME', 'CME Group'), A('CB', 'Chubb'),
+  A('PGR', 'Progressive'), A('PYPL', 'PayPal'), A('HOOD', 'Robinhood'), A('ADP', 'ADP'), A('INTU', 'Intuit'), A('PANW', 'Palo Alto Networks'), A('CRWD', 'CrowdStrike'),
+  A('FTNT', 'Fortinet'), A('SNPS', 'Synopsys'), A('CDNS', 'Cadence'), A('ANET', 'Arista Networks'), A('APH', 'Amphenol'), A('LRCX', 'Lam Research'),
+  A('AMAT', 'Applied Materials'), A('KLAC', 'KLA'), A('ADI', 'Analog Devices'), A('MRVL', 'Marvell'), A('ARM', 'Arm Holdings', 'uk'), A('DELL', 'Dell'),
+  A('WDC', 'Western Digital'), A('STX', 'Seagate'), A('APP', 'AppLovin'), A('SNOW', 'Snowflake'), A('NET', 'Cloudflare'), A('MSTR', 'Strategy (MicroStrategy)'),
+  A('ABNB', 'Airbnb'), A('BKNG', 'Booking Holdings'), A('DASH', 'DoorDash'), A('SPOT', 'Spotify', 'eu'), A('CMCSA', 'Comcast'), A('TMUS', 'T-Mobile US'), A('T', 'AT&T'),
+  A('VZ', 'Verizon'), A('LOW', "Lowe's"), A('TJX', 'TJX'), A('SBUX', 'Starbucks'), A('CMG', 'Chipotle'), A('TGT', 'Target'), A('MAR', 'Marriott'), A('F', 'Ford'),
+  A('GM', 'General Motors'), A('MDLZ', 'Mondelez'), A('PM', 'Philip Morris International'), A('CL', 'Colgate-Palmolive'), A('DHR', 'Danaher'), A('ABT', 'Abbott'),
+  A('BMY', 'Bristol Myers Squibb'), A('GILD', 'Gilead'), A('VRTX', 'Vertex'), A('REGN', 'Regeneron'), A('MRNA', 'Moderna'), A('SYK', 'Stryker'),
+  A('BSX', 'Boston Scientific'), A('MDT', 'Medtronic'), A('CVS', 'CVS Health'), A('HCA', 'HCA Healthcare'), A('MCK', 'McKesson'), A('UNP', 'Union Pacific'),
+  A('UPS', 'UPS'), A('FDX', 'FedEx'), A('DAL', 'Delta Air Lines'), A('DE', 'Deere'), A('HON', 'Honeywell'), A('HONA', 'Honeywell Aerospace'), A('SPCX', 'SpaceX'), A('ANT', 'Anthropic'), A('MMM', '3M'),
+  A('ETN', 'Eaton'), A('PH', 'Parker-Hannifin'), A('GEV', 'GE Vernova'), A('VRT', 'Vertiv'), A('COP', 'ConocoPhillips'), A('SLB', 'SLB (Schlumberger)'),
+  A('EOG', 'EOG Resources'), A('LIN', 'Linde'), A('SHW', 'Sherwin-Williams'), A('FCX', 'Freeport-McMoRan'), A('NEM', 'Newmont'), A('NEE', 'NextEra Energy'),
+  A('DUK', 'Duke Energy'), A('CEG', 'Constellation Energy'), A('PLD', 'Prologis'), A('AMT', 'American Tower'), A('EQIX', 'Equinix'),
+  // Canada (suite)
+  A('BMO.TO', 'Banque de Montréal'), A('BNS.TO', 'Banque Scotia'), A('BN.TO', 'Brookfield'), A('CNR.TO', 'Canadien National (CN)'),
+  A('CP.TO', 'Canadien Pacifique (CPKC)'), A('SU.TO', 'Suncor'), A('AEM.TO', 'Agnico Eagle'), A('CSU.TO', 'Constellation Software'),
+  // Europe (suite)
+  A('DSY.PA', 'Dassault Systèmes'), A('CAP.PA', 'Capgemini'), A('ENGI.PA', 'Engie'), A('SGO.PA', 'Saint-Gobain'), A('ML.PA', 'Michelin'), A('RNO.PA', 'Renault'),
+  A('STMPA.PA', 'STMicroelectronics'), A('PUB.PA', 'Publicis'),
+  A('ENR.DE', 'Siemens Energy'), A('DHL.DE', 'DHL Group'), A('EOAN.DE', 'E.ON'), A('MRK.DE', 'Merck KGaA'), A('DB1.DE', 'Deutsche Börse'), A('CBK.DE', 'Commerzbank'),
+  A('SHL.DE', 'Siemens Healthineers'), A('P911.DE', 'Porsche AG'), A('LHA.DE', 'Lufthansa'), A('ZAL.DE', 'Zalando'),
+  A('PHIA.AS', 'Philips'), A('HEIA.AS', 'Heineken'), A('AD.AS', 'Ahold Delhaize'), A('ARGX.BR', 'argenx'),
+  A('ZURN.SW', 'Zurich Insurance'), A('HOLN.SW', 'Holcim'), A('LONN.SW', 'Lonza'),
+  A('G.MI', 'Generali'), A('PRY.MI', 'Prysmian'), A('STLAM.MI', 'Stellantis'),
+  A('TEF.MC', 'Telefónica'), A('CABK.MC', 'CaixaBank'), A('REP.MC', 'Repsol'), A('AMS.MC', 'Amadeus IT'),
+  A('EDP.LS', 'EDP'), A('JMT.LS', 'Jerónimo Martins'), A('RYA.IR', 'Ryanair'), A('OMV.VI', 'OMV'),
+  A('DSV.CO', 'DSV'), A('ORSTED.CO', 'Ørsted'), A('VWS.CO', 'Vestas'), A('INVE-B.ST', 'Investor AB'), A('HM-B.ST', 'H&M'), A('DNB.OL', 'DNB'),
+  A('KOG.OL', 'Kongsberg Gruppen'), A('MOWI.OL', 'Mowi'), A('NOKIA.HE', 'Nokia'), A('NDA-FI.HE', 'Nordea'),
+  A('PKN.WA', 'Orlen'), A('CDR.WA', 'CD Projekt'), A('ETE.AT', 'National Bank of Greece'), A('ASELS.IS', 'Aselsan'), A('OTP.BD', 'OTP Bank'), A('CEZ.PR', 'ČEZ'),
+  // Royaume-Uni (suite)
+  A('BATS.L', 'British American Tobacco'), A('NG.L', 'National Grid'), A('REL.L', 'RELX'), A('GLEN.L', 'Glencore'), A('AAL.L', 'Anglo American'),
+  A('LLOY.L', 'Lloyds Banking'), A('VOD.L', 'Vodafone'), A('TSCO.L', 'Tesco'), A('IAG.L', 'IAG (British Airways, Iberia)'),
+  // Japon (suite)
+  A('8411.T', 'Mizuho Financial'), A('8001.T', 'Itochu'), A('8031.T', 'Mitsui & Co.'), A('8766.T', 'Tokio Marine'), A('6857.T', 'Advantest'), A('6723.T', 'Renesas'),
+  A('6981.T', 'Murata Manufacturing'), A('6594.T', 'Nidec'), A('6301.T', 'Komatsu'), A('4568.T', 'Daiichi Sankyo'), A('9433.T', 'KDDI'), A('7741.T', 'Hoya'),
+  A('4661.T', 'Oriental Land (Tokyo Disney)'), A('2914.T', 'Japan Tobacco'), A('6702.T', 'Fujitsu'), A('7201.T', 'Nissan'), A('7751.T', 'Canon'),
+  A('5401.T', 'Nippon Steel'),
+  // Chine et Hong Kong (suite)
+  A('3988.HK', 'Bank of China'), A('1288.HK', 'Agricultural Bank of China'), A('0386.HK', 'Sinopec'), A('9999.HK', 'NetEase'), A('0981.HK', 'SMIC'),
+  A('0992.HK', 'Lenovo'), A('0175.HK', 'Geely'), A('2015.HK', 'Li Auto'), A('9992.HK', 'Pop Mart'), A('2628.HK', 'China Life'), A('2899.HK', 'Zijin Mining'),
+  A('PDD', 'PDD Holdings (Temu)', 'cn'), A('000858.SZ', 'Wuliangye'), A('000333.SZ', 'Midea'), A('600900.SS', 'China Yangtze Power'), A('688256.SS', 'Cambricon'),
+  // Asie-Pacifique (suite)
+  A('373220.KS', 'LG Energy Solution'), A('207940.KS', 'Samsung Biologics'), A('000270.KS', 'Kia'), A('035420.KS', 'Naver'), A('068270.KS', 'Celltrion'),
+  A('329180.KS', 'HD Hyundai Heavy Industries'),
+  A('2308.TW', 'Delta Electronics'), A('2382.TW', 'Quanta Computer'), A('2412.TW', 'Chunghwa Telecom'),
+  A('NAB.AX', 'National Australia Bank'), A('WBC.AX', 'Westpac'), A('MQG.AX', 'Macquarie'), A('WES.AX', 'Wesfarmers'), A('WDS.AX', 'Woodside Energy'),
+  A('O39.SI', 'OCBC'), A('U11.SI', 'UOB'), A('SE', 'Sea Limited (Shopee)', 'asia'), A('GRAB', 'Grab', 'asia'),
+  A('BBCA.JK', 'Bank Central Asia'), A('BBRI.JK', 'Bank Rakyat Indonesia'), A('TLKM.JK', 'Telkom Indonesia'), A('1155.KL', 'Maybank'), A('PTT.BK', 'PTT'),
+  A('VIC.VN', 'Vingroup'), A('FPH.NZ', 'Fisher & Paykel Healthcare'),
+  // Inde (suite)
+  A('AXISBANK.NS', 'Axis Bank'), A('KOTAKBANK.NS', 'Kotak Mahindra Bank'), A('BAJFINANCE.NS', 'Bajaj Finance'), A('MARUTI.NS', 'Maruti Suzuki'),
+  A('M&M.NS', 'Mahindra & Mahindra'), A('TMPV.NS', 'Tata Motors Passenger Vehicles'), A('SUNPHARMA.NS', 'Sun Pharma'), A('HCLTECH.NS', 'HCL Technologies'),
+  A('ONGC.NS', 'ONGC'), A('TATASTEEL.NS', 'Tata Steel'), A('TITAN.NS', 'Titan'), A('BEL.NS', 'Bharat Electronics'), A('ADANIPORTS.NS', 'Adani Ports'),
+  A('ETERNAL.NS', 'Eternal (Zomato)'),
+  // Amérique latine (suite)
+  A('BBDC4.SA', 'Bradesco'), A('BBAS3.SA', 'Banco do Brasil'), A('ABEV3.SA', 'Ambev'), A('WEGE3.SA', 'WEG'), A('B3SA3.SA', 'B3'), A('JBS', 'JBS', 'latam'),
+  A('GFNORTEO.MX', 'Banorte'), A('FEMSAUBD.MX', 'FEMSA'), A('GMEXICOB.MX', 'Grupo México'), A('CEMEXCPO.MX', 'Cemex'), A('YPF', 'YPF', 'latam'),
+  A('SQM', 'SQM', 'latam'), A('BAP', 'Credicorp', 'latam'), A('CHILE.SN', 'Banco de Chile'),
+  // Moyen-Orient et Afrique (suite)
+  A('1180.SR', 'Saudi National Bank'), A('7010.SR', 'stc (Saudi Telecom)'), A('2010.SR', 'SABIC'), A('1211.SR', 'Maaden'), A('2082.SR', 'ACWA Power'),
+  A('IQCD.QA', 'Industries Qatar'), A('EMIRATESNBD.AE', 'Emirates NBD'), A('DEWA.AE', 'DEWA'), A('CHKP', 'Check Point', 'mea'), A('LUMI.TA', 'Bank Leumi'),
+  A('ESLT.TA', 'Elbit Systems'), A('NICE.TA', 'NICE'), A('SBK.JO', 'Standard Bank'), A('SOL.JO', 'Sasol'), A('GFI.JO', 'Gold Fields'), A('ANG.JO', 'AngloGold Ashanti'),
+  A('VAL.JO', 'Valterra Platinum'),
+  // ETF (fonds cotés) : le type de fonds est dans stocks.mjs
+  E('VT', 'Vanguard Total World Stock', 'global'), E('ACWI', 'iShares MSCI ACWI', 'global'), E('IWDA.AS', 'iShares Core MSCI World (UCITS)', 'global'),
+  E('VWCE.DE', 'Vanguard FTSE All-World (UCITS)', 'global'), E('SPY', 'SPDR S&P 500', 'us'), E('VOO', 'Vanguard S&P 500', 'us'),
+  E('QQQ', 'Invesco QQQ (Nasdaq 100)', 'us'), E('DIA', 'SPDR Dow Jones', 'us'), E('IWM', 'iShares Russell 2000', 'us'), E('CSPX.L', 'iShares Core S&P 500 (UCITS)', 'us'),
+  E('VGK', 'Vanguard FTSE Europe', 'eu'), E('EZU', 'iShares MSCI Eurozone', 'eu'), E('EWJ', 'iShares MSCI Japan', 'jp'),
+  E('EEM', 'iShares MSCI Emerging Markets', 'global'), E('VWO', 'Vanguard FTSE Emerging Markets', 'global'), E('FXI', 'iShares China Large-Cap', 'cn'),
+  E('KWEB', 'KraneShares CSI China Internet', 'cn'), E('INDA', 'iShares MSCI India', 'in'), E('EWZ', 'iShares MSCI Brazil', 'latam'),
+  E('EWY', 'iShares MSCI South Korea', 'asia'), E('EWT', 'iShares MSCI Taiwan', 'asia'), E('KSA', 'iShares MSCI Saudi Arabia', 'mea'),
+  E('XLK', 'SPDR Technology Select Sector', 'us'), E('XLF', 'SPDR Financial Select Sector', 'us'), E('XLE', 'SPDR Energy Select Sector', 'us'),
+  E('XLV', 'SPDR Health Care Select Sector', 'us'), E('SMH', 'VanEck Semiconductor', 'us'), E('ITA', 'iShares US Aerospace & Defense', 'us'),
+  E('VNQ', 'Vanguard Real Estate', 'us'), E('ARKK', 'ARK Innovation', 'us'), E('SCHD', 'Schwab US Dividend Equity', 'us'),
+  E('TLT', 'iShares 20+ Year Treasury Bond', 'us'), E('IEF', 'iShares 7-10 Year Treasury Bond', 'us'), E('AGG', 'iShares Core US Aggregate Bond', 'us'),
+  E('HYG', 'iShares High Yield Corporate Bond', 'us'), E('BNDX', 'Vanguard Total International Bond', 'global'), E('GLD', 'SPDR Gold Shares', 'global'),
+  E('SLV', 'iShares Silver Trust', 'global'), E('GDX', 'VanEck Gold Miners', 'global'), E('USO', 'United States Oil Fund', 'global'),
+  E('IBIT', 'iShares Bitcoin Trust', 'global'), E('FBTC', 'Fidelity Wise Origin Bitcoin', 'global'), E('ETHA', 'iShares Ethereum Trust', 'global'),
+  // Matières premières (suite)
+  M('KE=F', 'Blé HRW Kansas (boisseau, cents)', 'BLÉHRW'), M('ZL=F', 'Huile de soja (livre, cents)', 'HSOJA'), M('ZM=F', 'Tourteau de soja (tonne courte)', 'TSOJA'), M('ZO=F', 'Avoine (boisseau, cents)', 'AVOINE'),
+  M('ZR=F', 'Riz paddy (quintal US)', 'RIZ'), M('GF=F', "Bovins à l'engrais (livre, cents)", 'BOVENG'), M('DC=F', 'Lait, classe III (quintal US)', 'LAIT'), M('LBR=F', "Bois d'œuvre (1 000 pieds-planche)", 'BOIS'), M('HRC=F', 'Acier laminé à chaud, US (tonne courte)', 'ACIER'),
+  // Devises (suite)
+  D('EURCAD=X', 'Euro / Dollar canadien'), D('EURAUD=X', 'Euro / Dollar australien'), D('EURSEK=X', 'Euro / Couronne suédoise'),
+  D('EURNOK=X', 'Euro / Couronne norvégienne'), D('EURPLN=X', 'Euro / Zloty'), D('EURTRY=X', 'Euro / Livre turque'), D('EURCNY=X', 'Euro / Yuan'),
+  D('GBPJPY=X', 'Livre / Yen'), D('AUDJPY=X', 'Dollar australien / Yen'), D('USDTHB=X', 'Dollar / Baht thaïlandais'), D('USDMYR=X', 'Dollar / Ringgit malaisien'),
+  D('USDPHP=X', 'Dollar / Peso philippin'), D('USDVND=X', 'Dollar / Dong vietnamien'), D('USDCZK=X', 'Dollar / Couronne tchèque'),
+  D('USDHUF=X', 'Dollar / Forint hongrois'), D('USDCLP=X', 'Dollar / Peso chilien'), D('USDCOP=X', 'Dollar / Peso colombien'), D('USDPEN=X', 'Dollar / Sol péruvien'),
+  D('USDPKR=X', 'Dollar / Roupie pakistanaise'), D('USDGHS=X', 'Dollar / Cedi ghanéen'), D('USDKWD=X', 'Dollar / Dinar koweïtien'),
+  D('USDUAH=X', 'Dollar / Hryvnia ukrainienne'), D('USDKZT=X', 'Dollar / Tenge kazakh'), D('USDBDT=X', 'Dollar / Taka bangladais'),
+  D('USDXAF=X', 'Dollar / Franc CFA (Afrique centrale)'), D('EURTND=X', 'Euro / Dinar tunisien'),
+];
+const COURT = new Set(EXTRA.map(x => x[1]));
+YAHOO.push(...EXTRA);
 // Taux souverains de la zone euro (courbe AAA de la BCE, publiée chaque jour ouvré, sans clé)
 const ECB_RATES = [['2Y', 'Taux zone euro 2 ans (%)'], ['5Y', 'Taux zone euro 5 ans (%)'], ['10Y', 'Taux zone euro 10 ans (%)'], ['30Y', 'Taux zone euro 30 ans (%)']];
 const ecbKey = tenor => 'YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_' + tenor;
@@ -139,7 +239,8 @@ const ecbKey = tenor => 'YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_' + tenor;
 // Région déduite du suffixe Yahoo, place de cotation déduite du code de marché Yahoo
 const SUFFIX_REG = { PA: 'eu', DE: 'eu', AS: 'eu', SW: 'eu', MI: 'eu', MC: 'eu', CO: 'eu', ST: 'eu', OL: 'eu', BR: 'eu', LS: 'eu', WA: 'eu', AT: 'eu', IS: 'eu',
   L: 'uk', T: 'jp', HK: 'cn', SS: 'cn', SZ: 'cn', KS: 'asia', TW: 'asia', AX: 'asia', SI: 'asia', NS: 'in', BO: 'in', SA: 'latam', MX: 'latam',
-  SR: 'mea', QA: 'mea', AE: 'mea', CA: 'mea', TA: 'mea', JO: 'mea', TO: 'us' };
+  SR: 'mea', QA: 'mea', AE: 'mea', CA: 'mea', TA: 'mea', JO: 'mea', TO: 'us',
+  IR: 'eu', VI: 'eu', HE: 'eu', BD: 'eu', PR: 'eu', JK: 'asia', KL: 'asia', BK: 'asia', VN: 'asia', NZ: 'asia', SN: 'latam' };
 const regOf = sym => { const m = sym.match(/\.([A-Z]+)$/); return (m && SUFFIX_REG[m[1]]) || 'us'; };
 const EXCH = { NMS: 'Nasdaq', NGM: 'Nasdaq', NCM: 'Nasdaq', NIM: 'Nasdaq', NYQ: 'NYSE', PCX: 'NYSE Arca', ASE: 'NYSE American', SNP: 'S&P', DJI: 'Dow Jones',
   WCB: 'Cboe', CXI: 'Cboe', CGI: 'Cboe', TSI: 'TSX', TOR: 'TSX', SAO: 'B3', MEX: 'BMV', PAR: 'Euronext Paris', GER: 'Xetra', FGI: 'LSE', LSE: 'LSE',
@@ -147,7 +248,8 @@ const EXCH = { NMS: 'Nasdaq', NGM: 'Nasdaq', NCM: 'Nasdaq', NIM: 'Nasdaq', NYQ: 
   LIS: 'Euronext Lisbon', VIE: 'Wiener Börse', WSE: 'GPW', CPH: 'Nasdaq Copenhagen', OSL: 'Oslo Børs', ISE: 'Euronext Dublin', IST: 'Borsa Istanbul',
   ATH: 'Athens', OSA: 'Osaka', JPX: 'Tokyo', HKG: 'HKEX', SHH: 'Shanghai', SHZ: 'Shenzhen', KSC: 'KRX', TAI: 'TWSE', NSI: 'NSE', BSE: 'BSE',
   ASX: 'ASX', NZE: 'NZX', SES: 'SGX', JKT: 'IDX', KLS: 'Bursa Malaysia', SET: 'SET', PHS: 'PSE', VSE: 'HOSE', SAU: 'Tadawul', TLV: 'TASE',
-  CAI: 'EGX', JNB: 'JSE', DOH: 'QSE', DFM: 'DFM', CMX: 'COMEX', NYM: 'NYMEX', CBT: 'CBOT', CME: 'CME', NYB: 'ICE US', CCY: 'Forex' };
+  CAI: 'EGX', JNB: 'JSE', DOH: 'QSE', DFM: 'DFM', CMX: 'COMEX', NYM: 'NYMEX', CBT: 'CBOT', CME: 'CME', NYB: 'ICE US', CCY: 'Forex',
+  NYS: 'NYSE', KOE: 'Kosdaq', BTS: 'Cboe', HEL: 'Nasdaq Helsinki', BUD: 'BÉT', PRA: 'PSE Prague', SGO: 'Santiago' };
 
 async function getJSON(url, tries = 3) {
   for (let i = 0; ; i++) {
@@ -225,7 +327,8 @@ function fromSeries(base, price, t, pts) {
   const last = pts[pts.length - 1];
   const prevIdx = last && sameDay(last[0], t) ? pts.length - 2 : pts.length - 1;
   const prev = pts[prevIdx]?.[1];
-  return { ...base, price, t, c24: pct(price, prev), c7: pct(price, closeAt(pts, t - 7 * DAY)), c30: pct(price, closeAt(pts, t - 30 * DAY)), ...sparkAndSd(pts) };
+  const r3 = v => (v == null ? v : +v.toFixed(3));
+  return { ...base, price, t, c24: r3(pct(price, prev)), c7: r3(pct(price, closeAt(pts, t - 7 * DAY))), c30: r3(pct(price, closeAt(pts, t - 30 * DAY))), ...sparkAndSd(pts) };
 }
 
 // Fiche du relevé précédent, reprise quand une source ne répond pas (sans l'ancien tableau hist, marquée stale)
@@ -268,9 +371,13 @@ async function actifs(prev) {
     if (!g || !g.meta.regularMarketPrice || g.pts.length < 2) { const k = keep(sym); if (k) out.push(k); failed.push(sym); continue; }
     const m = g.meta, price = m.regularMarketPrice, t = m.regularMarketTime;
     if (sym === 'EURUSD=X') eurusd = price;
-    out.push({ ...fromSeries({ id: sym, cat, name, code, cur: m.currency, reg: reg || regOf(sym),
-      ex: cat === 'devise' ? 'Forex' : EXCH[m.exchangeName] || m.exchangeName || undefined }, price, t, g.pts),
-      vol: null, shares: cat === 'action' ? m.regularMarketVolume || null : null, src: 'Yahoo Finance' });
+    const f = fromSeries({ id: sym, cat, name, code, cur: m.currency, reg: reg || regOf(sym),
+      ex: cat === 'devise' ? 'Forex' : EXCH[m.exchangeName] || m.exchangeName || undefined }, price, t, g.pts);
+    // variation de la séance donnée par Yahoo : il manque parfois une clôture dans la série, qui donnerait une variation sur 2 jours
+    // (pas pour les devises, dont la clôture de référence est prise à une autre heure)
+    const d1 = m.regularMarketChangePercent; if (cat !== 'devise' && d1 != null && isFinite(d1)) f.c24 = +(+d1).toFixed(3);
+    out.push({ ...f,
+      vol: null, shares: cat === 'action' || cat === 'etf' ? m.regularMarketVolume || null : null });
   }
   if (eurusd == null) eurusd = prev && prev.eurusd || 1.08;
   // volume de la dernière séance en dollars (titres × prix × change) ; pence, cents sud-africains, agorot : ÷ 100
@@ -284,7 +391,10 @@ async function actifs(prev) {
     if (fxq.get(c + 'USD=X')) return fxq.get(c + 'USD=X');
     return null;
   };
-  for (const a of out) { if (a.shares) { const k = fx(a.cur); a.vol = k ? a.shares * a.price * k : null; } delete a.shares; }
+  for (const a of out) {
+    if (a.shares) { const k = fx(a.cur); a.vol = k ? Math.round(a.shares * a.price * k) : null; } delete a.shares;
+    if (COURT.has(a.id) && a.spark) a.spark = a.spark.slice(-20);
+  }
 
   // 3) Cryptos : top 100 par capitalisation (CoinGecko, un seul appel), sans stablecoins ni jetons « enveloppés »
   let coins = [];
@@ -321,7 +431,7 @@ async function actifs(prev) {
         id: c.id, cat: 'crypto', name: c.name, code: c.symbol.toUpperCase(), cur: 'USD', price: c.current_price,
         t: Math.floor(Date.parse(c.last_updated) / 1000), rank: c.market_cap_rank, mcap: c.market_cap,
         c24: c.price_change_percentage_24h_in_currency, c7: c.price_change_percentage_7d_in_currency, c30: c.price_change_percentage_30d_in_currency,
-        vol: c.total_volume, reg: 'global', ex: 'Crypto', spark, sd, src: 'CoinGecko',
+        vol: c.total_volume, reg: 'global', ex: 'Crypto', spark, sd,
       });
     }
   } else for (const p of prevA.values()) if (p.cat === 'crypto') out.push(keep(p.id));
@@ -496,20 +606,22 @@ async function fetchTimeout(url, ms, headers = UA) {
 async function news(prevNews = []) {
   const items = [], seen = new Set(), pool = [];
   const known = new Map(prevNews.flatMap(g => g.items || []).map(i => [i.link, i]));
-  for (const [cat, label, url, src, filtre, max, lang = 'fr'] of FEEDS) {
+  // tous les flux sont lus en même temps (10 à la fois), puis triés dans l'ordre de la liste
+  const flux = [...FEEDS, ...FEEDS_EXTRA, ...FEEDS_EXTRA_PLUS], lus = []; let f = 0;
+  await Promise.all(Array.from({ length: 10 }, async () => {
+    while (f < flux.length) { const n = f++; try { const r = await fetchTimeout(flux[n][2], 15000); if (!r.ok) throw new Error('HTTP ' + r.status); lus[n] = parseFeed(await feedText(r)); } catch (e) { console.error('Flux', flux[n][3], e.message); } }
+  }));
+  for (const [n0, [cat, label, , src, filtre, max, lang = 'fr']] of flux.entries()) {
     try {
-      const xml = await (await fetchTimeout(url, 15000)).text();
       let n = 0;
-      for (const m of xml.matchAll(/<item[\s>]([\s\S]*?)<\/item>/g)) {
-        const g = tag => (m[1].match(new RegExp('<' + tag + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + tag + '>')) || [])[1];
-        let title = strip(g('title')); const link = unesc(g('link') || '').trim();
-        const t = Math.floor(Date.parse(strip(g('pubDate'))) / 1000) || null;
-        let desc = strip(g('description')); if (desc.length > 160) desc = desc.slice(0, 157).replace(/\s\S*$/, '') + '…'; // extrait très court (droits voisins)
+      for (const m of lus[n0] || []) {
+        let { title, link, t, desc } = m;
+        if (desc.length > 160) desc = desc.slice(0, 157).replace(/\s\S*$/, '') + '…'; // extrait très court (droits voisins)
         const key = title.toLowerCase().slice(0, 60);
-        if (!title || !/^https:\/\//.test(link) || seen.has(key)) continue;
+        if (seen.has(key)) continue;
         if (t && Date.now() / 1000 - t > 10 * 86400) continue; // trop ancien
         if (PUB.test(title) || POLITIQUE.test(title) || HORS_SUJET.test(title) || OFF.test(title) || (lang !== 'fr' && POL_EN.test(title) && !bigWar(title + ' ' + desc))) continue;
-        if ((cat === 'monde' || cat === 'asie') && !ecoAny(title + ' ' + desc)) continue;
+        if ((cat === 'monde' || cat === 'asie' || cat === 'geo') && lang !== 'ar' && !ecoAny(title + ' ' + desc)) continue;
         if (filtre === 'eco' && !ECO.test(title + ' ' + desc)) continue;
         if (filtre === 'dz' && !DZ.test(title + ' ' + desc)) continue;
         if (filtre === 'en' && !ECO_EN.test(title + ' ' + desc)) continue;
@@ -521,8 +633,8 @@ async function news(prevNews = []) {
         if (filtre === 'pt' && !ECO_PT.test(title + ' ' + desc)) continue;
         if (filtre === 'ja' && !ECO_JA.test(title)) continue;
         if (filtre === 'zh' && !ECO_ZH.test(title)) continue;
-        seen.add(key); pool.push({ src, title, t, link, lang });
-        if (n < (max || PER_FEED)) { n++; items.push({ cat, label, src, title, link, t, desc, lang, imgUrl: imageOf(m[1]) }); }
+        seen.add(key); pool.push({ src, title, t, link, lang, desc, cat });
+        if (n < (max || PER_FEED)) { n++; items.push({ cat, label, src, title, link, t, desc, lang, imgUrl: imageOf(m.raw) }); }
       }
     } catch (e) { console.error('Flux', src, e.message); }
   }
@@ -559,29 +671,21 @@ async function news(prevNews = []) {
   return groups;
 }
 
-// « À chaud » : un sujet repris par plusieurs médias différents dans les dernières 24 h.
-// Deux titres parlent du même sujet s'ils partagent au moins deux mots importants.
-const VIDES = new Set('avec dans pour plus moins apres avant depuis entre leur leurs cette selon sous mais comme sont fait faire font tout tous toute toutes encore deja quand alors aussi chez notre votre elle elles nous vous ils dont etre avoir premier premiere nouveau nouvelle nouvelles nouveaux contre pourquoi comment quels quelle quelles jour jours mois annee semaine hausse baisse euros dollars dollar millions milliards fois face vers lors '
-  + 'with from that this will have after ahead over into says said amid what their more than about first could would year years week month '
-  + 'wall street stocks stock market markets shares share news live update updates report deal deals price prices million billion '
-  + 'trump biden president government plan plans says über nach wird nicht eine einen sind'.split(' '));
-const mots = t => new Set(t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !VIDES.has(w) && !/^\d+$/.test(w)));
+// « À chaud » : un sujet repris par plusieurs médias. Le regroupement par sujet et la note de chaque article viennent de rank.mjs.
 function buzz(items, pool = items) {
-  const now = Date.now() / 1000, recent = pool.filter(i => !i.t || now - i.t < 86400);
-  const M = new Map(recent.map(i => [i, mots(i.title)]));
-  for (const i of items) if (!M.has(i) && (!i.t || now - i.t < 86400)) M.set(i, mots(i.title));
-  for (const i of items) {
-    const w = M.get(i); if (!w) { i.buzz = 1; continue; }
-    const nom = x => x.src.replace(/ (Bourse|Argent|Crypto)$/, '');
-    const src = new Set([nom(i)]), alt = new Map();
-    for (const [j, wj] of M) { if (j === i) continue; let c = 0; for (const x of w) if (wj.has(x) && ++c >= 2) break;
-      if (c >= 2) { src.add(nom(j)); const o = alt.get(nom(j)); if (nom(j) !== nom(i) && (!o || (j.t || 0) > (o.t || 0))) alt.set(nom(j), j); } }
-    i.buzz = src.size; delete i.alt;
-    if (src.size > 1) {
-      i.buzzSrc = [...src].slice(0, 8);
+  const now = Date.now() / 1000, chez = new Map(items.map(i => [i.link, i]));
+  // les titres lus mais non gardés comptent aussi pour savoir combien de médias en parlent
+  const all = items.concat(pool.filter(p => !chez.has(p.link) && p.t && now - p.t < 30 * 3600));
+  for (const g of groupStories(all)) for (const i of g.items) {
+    if (chez.get(i.link) !== i) continue;
+    i.buzz = g.buzz; i.buzz3h = g.buzz3h; delete i.alt; delete i.buzzSrc;
+    if (g.buzz > 1) {
+      const nom = x => x.src.replace(/ (Bourse|Argent|Crypto|Éco)$/, ''), vu = new Set([nom(i)]);
+      i.buzzSrc = g.srcs.slice(0, 8);
       // les autres articles sur le même sujet, pour choisir son média (et sa langue)
-      i.alt = [...alt.values()].filter(j => /^https:\/\//.test(j.link || "")).slice(0, 8).map(j => ({ s: j.src, l: j.link, g: j.lang || "fr" }));
+      i.alt = g.items.filter(j => /^https:\/\//.test(j.link || '') && !vu.has(nom(j)) && vu.add(nom(j))).slice(0, 8).map(j => ({ s: j.src, l: j.link, g: j.lang || 'fr' }));
     }
+    i.sc = score(i, now); i.urg = isUrgent(i, now);
   }
 }
 
@@ -621,13 +725,15 @@ async function social() {
 }
 
 // Indicateurs clés (sources officielles, sans clé)
+// Variation 24 h du total crypto : la même que sur la page Crypto (crypto.mjs explique pourquoi pas celle de CoinGecko)
+async function capCrypto() { try { const g = JSON.parse(await readFile('x/crypto.json', 'utf8')).global; return Date.now() / 1000 - g.at < 7200 ? g.mcap24 ?? null : null; } catch { return null; } }
 async function indicateurs() {
   const out = [], J = async u => { const r = await fetchTimeout(u, 20000); if (!r.ok) throw new Error(r.status); return r.json(); };
   const T = async u => { const r = await fetchTimeout(u, 20000); if (!r.ok) throw new Error(r.status); return r.text(); };
   const ecb = async (k) => { const l = (await T('https://data-api.ecb.europa.eu/service/data/' + k + '?lastNObservations=1&format=csvdata&detail=dataonly')).trim().split(/\r?\n/); const h = l[0].split(','), v = l[l.length - 1].split(','); return { v: +v[h.indexOf('OBS_VALUE')], d: v[h.indexOf('TIME_PERIOD')] }; };
   const tasks = [
     async () => { const d = (await J('https://api.alternative.me/fng/?limit=2')).data; out.push({ id: 'fng', label: 'Peur et avidité (crypto)', value: +d[0].value, prev: +d[1].value, unit: '/100', note: { 'Extreme Fear': 'Peur extrême', Fear: 'Peur', Neutral: 'Neutre', Greed: 'Avidité', 'Extreme Greed': 'Avidité extrême' }[d[0].value_classification] || d[0].value_classification, date: +d[0].timestamp, src: 'alternative.me', link: 'https://alternative.me/crypto/fear-and-greed-index/' }); },
-    async () => { const g = (await J('https://api.coingecko.com/api/v3/global')).data; out.push({ id: 'mcap', label: 'Capitalisation crypto', value: g.total_market_cap.usd, unit: '$', chg: g.market_cap_change_percentage_24h_usd, date: g.updated_at, src: 'CoinGecko', link: 'https://www.coingecko.com/fr/global-charts' }); out.push({ id: 'btcd', label: 'Part du bitcoin', value: g.market_cap_percentage.btc, unit: '%', date: g.updated_at, src: 'CoinGecko', link: 'https://www.coingecko.com/fr/global-charts' }); },
+    async () => { const g = (await J('https://api.coingecko.com/api/v3/global')).data; out.push({ id: 'mcap', label: 'Capitalisation crypto', value: g.total_market_cap.usd, unit: '$', chg: await capCrypto() ?? g.market_cap_change_percentage_24h_usd, date: g.updated_at, src: 'CoinGecko', link: 'https://www.coingecko.com/fr/global-charts' }); out.push({ id: 'btcd', label: 'Part du bitcoin', value: g.market_cap_percentage.btc, unit: '%', date: g.updated_at, src: 'CoinGecko', link: 'https://www.coingecko.com/fr/global-charts' }); },
     async () => { const d = await ecb('FM/D.U2.EUR.4F.KR.DFR.LEV'); out.push({ id: 'bce', label: 'Taux de dépôt BCE', value: d.v, unit: '%', date: Date.parse(d.d) / 1000, src: 'BCE', link: 'https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.fr.html' }); },
     async () => { const j = await J('https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?geo=EA&coicop18=TOTAL&unit=RCH_A&lastTimePeriod=1'); const per = Object.keys(j.dimension.time.category.index)[0]; out.push({ id: 'hicp', label: 'Inflation zone euro', value: j.value[Object.keys(j.value)[0]], unit: '%', note: 'sur un an, ' + per, date: Date.parse(per + '-01') / 1000, src: 'Eurostat', link: 'https://ec.europa.eu/eurostat/web/hicp' }); },
     async () => { const d = (await J('https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?sort=-record_date&page[size]=1')).data[0]; out.push({ id: 'dette', label: 'Dette publique des États-Unis', value: +d.tot_pub_debt_out_amt, unit: '$', date: Date.parse(d.record_date) / 1000, src: 'Trésor américain', link: 'https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/' }); },
@@ -655,6 +761,7 @@ async function main() {
   let actus = null, newsAt = Math.floor(Date.now() / 1000);
   if (prev && prev.news && prev.newsAt && Date.now() / 1000 - prev.newsAt < NEWS_MIN * 60) { actus = prev.news; newsAt = prev.newsAt; console.log('Actualités reprises du relevé précédent.'); }
   if (!actus) actus = await news(prev && prev.news || []);
+  for (const g of actus) for (const i of g.items) { i.sc = score(i, Date.now() / 1000); i.w = score(i, Date.now() / 1000, { halfLife: Infinity }); i.urg = isUrgent(i, Date.now() / 1000); }
   const [posts, indic, cal] = await Promise.all([social(), indicateurs(), calendrier(prev)]);
 
   // Traductions des titres et des posts dans les 9 langues du site ; celles déjà faites sont reprises
@@ -662,7 +769,7 @@ async function main() {
   for (const i of (prev && prev.news || []).flatMap(g => g.items || [])) if (i.tr) oldTr.set(i.link, i.tr);
   for (const p of (prev && prev.social || [])) if (p.tr) oldTr.set(p.url, p.tr);
   const items = actus.flatMap(g => g.items);
-  const entries = [...items.map(i => ({ key: i.link, ts: i.t, text: i.title, lang: i.lang || 'fr', cached: i.tr || oldTr.get(i.link) })),
+  const entries = [...items.map(i => ({ key: i.link, ts: (i.t || 0) + (i.buzz > 1 ? 86400 : 0) /* les sujets de la une d'abord */, text: i.title, lang: i.lang || 'fr', cached: i.tr || oldTr.get(i.link) })),
     ...posts.map(p => ({ key: p.url, ts: p.t, text: p.text, lang: p.lang, cached: oldTr.get(p.url) })),
     ...cal.ev.map(e => ({ key: 'cal:' + e.title, text: e.title, lang: 'en', cached: e.tr || calTr(prev, e.title) }))].filter(e => e.key && e.text);
   const tr = await translateAll(entries, { budgetMs: 90000 });
@@ -679,19 +786,9 @@ async function main() {
     for (const a of out) { const h = pv.get(a.id); if (h && h.lh) Object.assign(a, { c1y: h.c1y, c5y: h.c5y, cmax: h.cmax, since: h.since, lh: 1 }); }
   }
   const data = { generated: Math.floor(Date.now() / 1000), newsAt, eurusd, assets: out, news: actus, social: posts, indic, cal };
-  const tpl = await readFile(join(here, 'template.html'), 'utf8');
   const outDir = process.env.OUT_DIR || here;
   await mkdir(outDir, { recursive: true });
-  // la page charge data.json elle-même (squelettes pendant le chargement) ; le kit d'animations ui/ est intégré
-  const ixCss = await readFile(join(here, 'ui', 'interactions.css'), 'utf8'), ixJs = await readFile(join(here, 'ui', 'interactions.js'), 'utf8');
-  const ui = {}; for (const l of LANGS) { try { ui[l] = JSON.parse(await readFile(join(here, 'i18n', l + '.json'), 'utf8')); } catch { /* langue absente */ } }
-  const i18n = JSON.stringify({ ui, assets: JSON.parse(await readFile(join(here, 'i18n', 'assets.json'), 'utf8')) }).replace(/</g, '\\u003c');
-  const logos = (await readFile(join(here, 'logos', 'index.json'), 'utf8')).trim();
-  const page = tpl.replace('/*__LOGOS__*/{}', () => logos).replace('/*__I18N__*/{ui:{en:{}},assets:{}}', () => i18n).replace('/*__IXCSS__*/', () => ixCss).replace('/*__IXJS__*/', () => ixJs.replace(/<\/script/gi, '<\\/script')); // fonctions : pas d'interprétation de « $' »
-  await writeFile(join(outDir, 'index.html'), withCsp(prerender(page, data)));
-  await writeFile(join(outDir, 'sitemap.xml'), sitemap());
-  // fichiers fixes du site : polices hébergées chez nous, mentions légales
-  if (outDir !== here) { await cp(join(here, 'fonts'), join(outDir, 'fonts'), { recursive: true }); await cp(join(here, 'legal.html'), join(outDir, 'legal.html')); await cp(join(here, 'logos'), join(outDir, 'logos'), { recursive: true }); await cp(join(here, 'og.png'), join(outDir, 'og.png')); }
+  await writePage(outDir, data);
   await writeFile(join(outDir, 'data.json'), JSON.stringify(data)); // la page en ligne le relit toute seule
   console.log(`index.html écrit : ${out.length} actifs (${coins} cryptos), ${actus.reduce((n, x) => n + x.items.length, 0)} actualités (${actus.reduce((n, x) => n + x.items.filter(i => i.img).length, 0)} avec image), ${posts.length} posts officiels, ${indic.length} indicateurs.`);
 }

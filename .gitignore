@@ -4,7 +4,11 @@ index.html
 data.json
 sitemap.xml
 hist/
+prev.json
 node_modules/
 .cache/
 tr-cache.json
 days/
+lang/
+x/
+sitemap.xml
