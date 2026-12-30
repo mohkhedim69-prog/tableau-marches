@@ -723,12 +723,13 @@ btn.addEventListener('click', async () => {
   const r = await Promise.race([Promise.allSettled([loadData(true), refresh()]), new Promise(r => setTimeout(() => r(null), 6000))]);
   btn.disabled = false; if (r && !r[0].value) IX.toast(tx('uptodate'), {type:'success', timeout:2000});
 });
+let ready = false; // rien ne s'affiche avant que la langue soit chargée
 (async () => {
   const lang = L; if (lang !== 'en' && !await loadPack(lang)) L = 'en';
-  applyLang(); route();
+  ready = true; applyLang(); route();
   await loadData(); refresh();
 })();
 setInterval(() => { if (DATA && !document.hidden) keepFocus(briefView); }, 30000);
-setInterval(async () => { if (!document.hidden) { await loadData(); await refresh(); } }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) loadData(); });
+setInterval(async () => { if (ready && !document.hidden) { await loadData(); await refresh(); } }, 60000);
+document.addEventListener('visibilitychange', () => { if (ready && !document.hidden) loadData(); });
 }
