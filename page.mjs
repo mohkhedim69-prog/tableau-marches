@@ -1,6 +1,6 @@
 // Assemblage de la page : template.html + styles + textes + scripts → index.html et fichiers fixes du site.
 // Utilisé par build.mjs après chaque relevé, ou seul (« node page.mjs ») pour refaire la page avec le data.json présent.
-import { readFile, writeFile, mkdir, cp } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, cp, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,6 +29,9 @@ export async function writePage(outDir, data) {
   await mkdir(join(outDir, 'app'), { recursive: true });
   for (const a of APPS) { try { const s = await txt('app', a + '.js'); ver['app/' + a] = hash(s); if (outDir !== here) await writeFile(join(outDir, 'app', a + '.js'), s); } catch { /* module absent */ } }
   try { ver.world = hash(await txt('static', 'world.json')); } catch { /* pas de carte */ }
+
+  // sociétés sans logo rond dans logos/co : la carte thermique affiche alors seulement le code
+  try { const has = new Set(await readdir(join(here, 'logos', 'co'))); ver.noco = (data.assets || []).filter(a => a.cat === 'action' && !has.has(a.id.replace(/[^A-Za-z0-9.-]/g, '_') + '.webp')).map(a => a.id); } catch { /* pas de logos */ }
 
   const safe = s => s.replace(/</g, '\\u003c');
   const put = { '/*__CORE__*/': await txt('ui', 'core.js'),

@@ -670,7 +670,7 @@ async function fillTr(){
 }
 
 // ---------- pour les pages chargées à la demande ----------
-window.MS = {$, esc, tx, has, nf, nc, pct, px, dt, flag, fmtP, fmtC, fmtV, cls, cv, parts, iso, hm, when, ago, dur, span, aname, indName, secName, byId, ttl, href, EXT, LOC, SYM, spark, sparkOf, series, longHist, starBtn, mkRow, moveOk, norm,
+window.MS = {VER, $, esc, tx, has, nf, nc, pct, px, dt, flag, fmtP, fmtC, fmtV, cls, cv, parts, iso, hm, when, ago, dur, span, aname, indName, secName, byId, ttl, href, EXT, LOC, SYM, spark, sparkOf, series, longHist, starBtn, mkRow, moveOk, norm,
   regionName, exState, EXCH, IDX_EX, contOf, ME, calEv, hot, okLang, srcLang, trBtn, allItems, PH, IMG, sharp, primary, xdata, xnow, fileOnce, go, assetHref, dd, store, ACATS, usdPer, load, openPage, title, ptitle,
   page: (n, f) => { MODS[n] = f; },
   get L(){ return L; }, get A(){ return A; }, get DATA(){ return DATA; }, get CUR(){ return CUR; }, get favs(){ return favs; }, get VIEW(){ return VIEW; }};

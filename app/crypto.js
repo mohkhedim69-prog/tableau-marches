@@ -1,7 +1,7 @@
 // Crypto : vue d'ensemble, cours, plateformes d'échange, DeFi, stablecoins, dérivés.
 {
 const {esc, tx, fmtC, fmtV, cls, nf, nc, pct, px, dt, byId} = MS, K = MS.kit;
-const SUB = () => [['', tx('sub.overview')], ['coins', tx('sub.coins')], ['platforms', tx('sub.venues')], ['defi', 'DeFi'], ['stablecoins', 'Stablecoins'], ['derivatives', tx('sub.deriv')]];
+const SUB = () => [['', tx('sub.overview')], ['heatmap', tx('sub.heat')], ['coins', tx('sub.coins')], ['platforms', tx('sub.venues')], ['defi', 'DeFi'], ['stablecoins', 'Stablecoins'], ['derivatives', tx('sub.deriv')]];
 MS.ptitle.crypto = ([s = '']) => s ? (SUB().find(x => x[0] === s) || [, ''])[1] + ', ' + tx('nav.crypto') : tx('nav.crypto');
 let coin = 'BTC', q = '';
 const live = c => { const a = byId(c.id); return a ? {...c, p:a.price ?? c.p, c24:a.c24 ?? c.c24, c7:a.c7 ?? c.c7, c30:a.c30 ?? c.c30} : c; };
@@ -61,6 +61,7 @@ const pgs = {
     K.table('dv', box.querySelector('.t1'), [{k:'sym', l:tx('col.asset'), v:x => x.sym, h:x => `<b>${esc(x.sym)}</b>`}, {k:'fund8h', l:tx('dv.fund'), v:x => x.fund8h, cls:x => cls(x.fund8h), h:x => x.fund8h == null ? '—' : esc(MS.iso((x.fund8h > 0 ? '+' : x.fund8h < 0 ? '−' : '') + nf(Math.abs(x.fund8h), 4) + ' %'))}, {k:'oi', l:tx('dv.oi'), v:x => x.oi, h:x => esc(fmtV(x.oi))}, {k:'basis', l:tx('dv.basis'), hide:1, v:x => x.basis, h:x => x.basis == null ? '—' : esc(pct(x.basis, 3))}], (C.deriv && (C.deriv.list || C.deriv)) || [], {sort:'oi'});
   }};
 MS.page('crypto', async (box, [sub = ''], soft) => {
+  if (sub === 'heatmap') { await MS.load('markets'); return MS.heat(box, SUB()); }
   const C = await MS.xdata('crypto.json'), k = pgs[sub] ? sub : ''; if (!soft) q = '';
   if (soft && k === 'coins' && document.activeElement && document.activeElement.id === 'cq') return;
   box.innerHTML = K.head(tx('nav.crypto')) + K.sub('crypto', k, SUB()); if (!C) { box.innerHTML += `<p class="empty">${esc(tx('error'))}</p>`; return; }
