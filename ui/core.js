@@ -490,7 +490,7 @@ function journalView(){
 const XC = new Map();
 async function xdata(f, maxAge = 300){
   const c = XC.get(f); if (c && (c.p || Date.now() - c.at < maxAge * 1000)) return c.p || c.d;
-  const p = (async () => { let d = null; try { const r = await fetch(BASE + 'x/' + f + '?m=' + Math.floor(Date.now() / 300000), {signal:AbortSignal.timeout(12000)}); if (r.ok) d = await r.json(); if (f === 'crypto.json') d = flatCrypto(d); if (f === 'stocks.json') d = flatStocks(d); } catch {}
+  const p = (async () => { let d = null; try { const r = await fetch(BASE + 'x/' + f + '?m=' + Math.floor(Date.now() / 300000), {signal:AbortSignal.timeout(12000)}); if (r.ok) d = await r.json(); if (f === 'crypto.json') liveCoins(d = flatCrypto(d)); if (f === 'stocks.json') d = flatStocks(d); } catch {}
     d = d || (c && c.d) || null; XC.set(f, {d, at: d ? Date.now() : 0}); return d; })();
   XC.set(f, {d: c && c.d, p, at:0}); return p;
 }
@@ -529,7 +529,7 @@ function route(){
   if ((changed || sub) && routed) { if (changed) window.scrollTo(0, 0); }
   if (routed && changed) { const h = boxOf(v).querySelector('h2'); if (h) { h.tabIndex = -1; h.style.outline = 'none'; h.focus({preventScroll:true}); } }
   routed = true; title(); openPage();
-  if (DATA) fillTr();
+  if (DATA) { fillTr(); if (ready && cryptoPage() && Date.now() / 1000 - lastWide > 45) (rBusy || Promise.resolve()).then(() => { if (cryptoPage() && Date.now() / 1000 - lastWide > 45) refresh(); }); } // la page s'ouvre avec les cours du moment
 }
 let routed = false;
 // ouvre (ou rafraîchit) la page chargée à la demande
@@ -619,17 +619,27 @@ async function loadData(manual){
   fillTr();
   return true;
 }
-// cryptos en direct (CoinGecko)
-async function refresh(){
-  // les 40 premières cryptos (au-delà, l'API gratuite refuse la requête) + celles suivies
-  const ids = A.filter(a => a.cat === 'crypto' && ((a.rank || 999) <= 40 || favs.has(a.id))).map(a => a.id).slice(0, 50); if (!ids.length) return false;
+// cryptos en direct (CoinGecko), chaque minute : bandeau et listes, et sur les pages crypto les 250 premières d'un coup
+const LC = new Map(); let lastWide = 0, wideAt = 0, rBusy = null; // wideAt : heure des cours, donnée par CoinGecko
+const cryptoPage = () => VIEW === 'crypto' || (VIEW === 'markets' && ARGS[0] === 'heatmap');
+// reporte le direct dans x/crypto.json, pour que cartes et tableaux disent la même chose que le bandeau
+function liveCoins(d){
+  if (!d || !Array.isArray(d.coins)) return; const at = (d.at || {}).coins || 0;
+  for (const c of d.coins) { const q = LC.get(c.id); if (q && q.t > at) Object.assign(c, q.v); }
+}
+function refresh(){ return rBusy || (rBusy = refreshNow().finally(() => { rBusy = null; })); }
+async function refreshNow(){
+  // hors pages crypto : les 40 premières + celles suivies (une liste d'identifiants plus longue est refusée)
+  const wide = cryptoPage(), ids = A.filter(a => a.cat === 'crypto' && ((a.rank || 999) <= 40 || favs.has(a.id))).map(a => a.id).slice(0, 50); if (!ids.length) return false;
   try {
-    const r = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=' + ids.join(',') + '&price_change_percentage=24h,7d,30d', {signal:AbortSignal.timeout(6000)});
+    const r = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&' + (wide ? 'order=market_cap_desc&per_page=250&page=1' : 'ids=' + ids.join(',')) + '&price_change_percentage=1h,24h,7d,30d,1y', {cache:'no-store', signal:AbortSignal.timeout(wide ? 9000 : 6000)});
     if (!r.ok) throw new Error(r.status);
     const j = await r.json(), now = Math.floor(Date.now() / 1000);
-    for (const c of j) { const a = byId(c.id); if (!a || c.current_price == null) continue;
-      Object.assign(a, {t:now, price:c.current_price, c24:c.price_change_percentage_24h_in_currency, c7:c.price_change_percentage_7d_in_currency, c30:c.price_change_percentage_30d_in_currency, vol:c.total_volume}); }
-    live = true; lastLive = now; prices(); status(); if (VIEW === 'crypto' || VIEW === 'asset') openPage(true); return true;
+    for (const c of j) { if (c.current_price == null) continue; const a = byId(c.id), ch = k => c['price_change_percentage_' + k + '_in_currency'];
+      const v = {p:c.current_price, c1:ch('1h'), c24:ch('24h'), c7:ch('7d'), c30:ch('30d'), c1y:ch('1y'), mcap:c.market_cap, vol:c.total_volume}; for (const k in v) if (v[k] == null) delete v[k];
+      LC.set(c.id, {t:now, v});
+      if (a) Object.assign(a, {t:now, price:c.current_price, c24:ch('24h'), c7:ch('7d'), c30:ch('30d'), vol:c.total_volume}); }
+    live = true; lastLive = now; if (wide) { lastWide = now; wideAt = Math.max(0, ...j.slice(0, 20).map(c => Date.parse(c.last_updated) / 1000 || 0)); } liveCoins(xnow('crypto.json')); prices(); status(); if (cryptoPage() || VIEW === 'asset') openPage(true); return true;
   } catch { live = false; status(); return false; }
 }
 
@@ -670,7 +680,7 @@ async function fillTr(){
 }
 
 // ---------- pour les pages chargées à la demande ----------
-window.MS = {VER, $, esc, tx, has, nf, nc, pct, px, dt, flag, fmtP, fmtC, fmtV, cls, cv, parts, iso, hm, when, ago, dur, span, aname, indName, secName, byId, ttl, href, EXT, LOC, SYM, spark, sparkOf, series, longHist, starBtn, mkRow, moveOk, norm,
+window.MS = {VER, $, fresh:c => c ? Math.max(wideAt, ((xnow('crypto.json') || {}).at || {}).coins || 0) : DATA ? DATA.generated : 0, esc, tx, has, nf, nc, pct, px, dt, flag, fmtP, fmtC, fmtV, cls, cv, parts, iso, hm, when, ago, dur, span, aname, indName, secName, byId, ttl, href, EXT, LOC, SYM, spark, sparkOf, series, longHist, starBtn, mkRow, moveOk, norm,
   regionName, exState, EXCH, IDX_EX, contOf, ME, calEv, hot, okLang, srcLang, trBtn, allItems, PH, IMG, sharp, primary, xdata, xnow, fileOnce, go, assetHref, dd, store, ACATS, usdPer, load, openPage, title, ptitle,
   page: (n, f) => { MODS[n] = f; },
   get L(){ return L; }, get A(){ return A; }, get DATA(){ return DATA; }, get CUR(){ return CUR; }, get favs(){ return favs; }, get VIEW(){ return VIEW; }};
@@ -731,5 +741,5 @@ let ready = false; // rien ne s'affiche avant que la langue soit chargée
 })();
 setInterval(() => { if (DATA && !document.hidden) keepFocus(briefView); }, 30000);
 setInterval(async () => { if (ready && !document.hidden) { await loadData(); await refresh(); } }, 60000);
-document.addEventListener('visibilitychange', () => { if (ready && !document.hidden) loadData(); });
+document.addEventListener('visibilitychange', () => { if (ready && !document.hidden) { loadData(); if (Date.now() / 1000 - (lastLive || 0) > 45) refresh(); } });
 }
